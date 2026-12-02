@@ -244,3 +244,31 @@ table.result th { background: var(--card-2); }
 @media (max-width: 720px) { .bank-filters { grid-template-columns: 1fr 1fr; } .bank-filters input { grid-column: 1 / -1; } }
 .bank-row { display: flex; align-items: center; gap: 10px; }
 .bank-row .links { display: flex; gap: 6px; flex-shrink: 0; }
+
+/* bite-size lessons */
+.bites { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 76px; }
+.bite-quiz .option:disabled { opacity: 1; cursor: default; color: var(--text); }
+.bite-progress { display: flex; gap: 4px; }
+.bite-progress .dot { flex: 1; height: 8px; min-width: 6px; padding: 0; border: 0; border-radius: 999px; background: var(--line); }
+.bite-progress .dot.done { background: #8cc9bf; }
+.bite-progress .dot.on { background: var(--accent); }
+.bite-progress .dot:disabled { cursor: default; opacity: 1; }
+.bite-title { margin: 4px 0 0; font-size: 1.45rem; }
+.bite-emoji { font-size: 1.6rem; }
+.bite-quiz { border: 2px dashed var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--card); }
+.bite-q { font-weight: 700; }
+.bite-q p, .bite-quiz .option p { margin: 0; }
+.bite-nav { padding-top: 12px; border-top: 1px solid var(--line); }
+.bite-block { border-top: 1px solid var(--line); padding-top: 8px; }
+.new-words, .word-list { border: 1px solid #b9d9d2; background: #eef7f4; border-radius: 12px; padding: 12px 14px; }
+.new-words dl, .word-list dl { margin: 6px 0 0; display: grid; gap: 8px; }
+.new-words dt, .word-list dt { font-weight: 700; }
+.new-words dd, .word-list dd { margin: 0; color: var(--text); }
+.word-list { display: flex; flex-direction: column; gap: 8px; max-height: 60vh; overflow: auto; }
+.wwh { display: grid; gap: 10px; border-left: 4px solid var(--accent); background: #f4f9f7; border-radius: 0 12px 12px 0; padding: 12px 14px; }
+.wwh .wwh-label { display: block; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.3px; color: var(--accent); margin-bottom: 2px; }
+.wwh p { margin: 0; }
+.dictionary { margin: 0; display: grid; gap: 14px; }
+.dictionary dt { font-weight: 800; font-size: 1.05rem; }
+.dictionary dd { margin: 2px 0 0; }
+.dictionary > div { scroll-margin-top: 80px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }

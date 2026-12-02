@@ -10,6 +10,7 @@ const contentDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".
 const LESSON_FILES = { core: "lessons-core.json", developer: "lessons-developer.json", analyst: "lessons-analyst.json" };
 const PROBLEM_FILES = { a: "problems-a.json", b: "problems-b.json" };
 const INDEX_ID = "virtual:content-index";
+const GLOSSARY_ID = "virtual:glossary";
 const LOADERS_ID = "virtual:lesson-loaders";
 const LESSON_PREFIX = "virtual:lesson/";
 
@@ -30,7 +31,7 @@ function contentModules(): Plugin {
   return {
     name: "content-modules",
     resolveId(id) {
-      if (id === INDEX_ID || id === LOADERS_ID || id.startsWith(LESSON_PREFIX)) return "\0" + id;
+      if (id === INDEX_ID || id === LOADERS_ID || id === GLOSSARY_ID || id.startsWith(LESSON_PREFIX)) return "\0" + id;
       return undefined;
     },
     load(id) {
@@ -46,6 +47,20 @@ function contentModules(): Plugin {
         );
         return `export const lessonIndex = ${JSON.stringify(lessons)};\nexport const problemIndex = ${JSON.stringify(problems)};\n`;
       }
+      if (vid === GLOSSARY_ID) {
+        // Every lesson's glossary merged into one dictionary: first definition wins, all teaching lessons listed.
+        const byTerm = new Map<string, { term: string; meaning: string; lessons: { id: string; title: string }[] }>();
+        for (const l of allLessons()) {
+          for (const g of (l.glossary as { term: string; meaning: string }[] | undefined) ?? []) {
+            const key = g.term.toLowerCase();
+            const entry = byTerm.get(key) ?? { term: g.term, meaning: g.meaning, lessons: [] };
+            entry.lessons.push({ id: String(l.id), title: String(l.title) });
+            byTerm.set(key, entry);
+          }
+        }
+        const list = [...byTerm.values()].sort((a, b) => a.term.localeCompare(b.term, "en", { sensitivity: "base" }));
+        return `export const glossary = ${JSON.stringify(list)};\n`;
+      }
       if (vid === LOADERS_ID) {
         const entries = allLessons().map((l) => `  ${JSON.stringify(l.id)}: () => import(${JSON.stringify(LESSON_PREFIX + String(l.id))}),`);
         return `export const lessonLoaders = {\n${entries.join("\n")}\n};\n`;
@@ -54,7 +69,9 @@ function contentModules(): Plugin {
         const lessonId = vid.slice(LESSON_PREFIX.length);
         const lesson = allLessons().find((l) => l.id === lessonId);
         if (!lesson) this.error(`Unknown lesson ${lessonId}`);
-        return `export default ${JSON.stringify(lesson)};\n`;
+        // With bites the long-form body is an archive the app never shows; leave it out of the bundle.
+        const shipped = Array.isArray(lesson!.bites) && (lesson!.bites as unknown[]).length ? { ...lesson, body: "" } : lesson;
+        return `export default ${JSON.stringify(shipped)};\n`;
       }
       return undefined;
     },

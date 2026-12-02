@@ -6,7 +6,8 @@ Why this path, with sources: [docs/research.md](docs/research.md). Project histo
 
 ## What it does
 
-- **Every lesson is a study session**: first watch a short YouTube lecture that introduces the idea (embedded, 93 verified videos), then read a full beginner-first lesson (about 15 minutes; every term defined, step-by-step worked examples, code explained line by line, common mistakes, answers to try-it exercises hidden until you click), then answer three understanding questions aloud or typed. The AI coach grades each answer against a rubric and teaches the missing piece; an average of 6/10 passes the lesson. Without an API key you rate yourself against the rubric.
+- **Every lesson is a study session**: first watch a short YouTube lecture that introduces the idea (embedded, 93 verified videos); then read the lesson in bite-size parts, one idea per screen with a progress bar, written for someone with no computing background: each idea opens with a What / How / Why card, every term is explained where it first appears and collected in a "New words" card and the lesson's word list, worked examples are traced step by step, and most bites end with a quick tap-to-answer question with instant feedback; then answer three understanding questions aloud or typed. The AI coach grades each answer against a rubric and teaches the missing piece; an average of 6/10 passes the lesson. Without an API key you rate yourself against the rubric.
+- **Words**: a searchable dictionary of every term from every lesson, in plain English, each linked to the lessons that teach it.
 - **A 29-unit path over 8 weeks** (core + developer + analyst tracks). Units unlock in order; each week ends with a **boss mock interview** that gates the next week (override allowed, recorded).
 - **Duolingo mechanics**: daily XP goal, streak, levels, mixed short exercises (multiple choice, fill the blank, order the steps, predict the output, pick the Big-O, fix the bug, write code, write SQL, answer aloud), spaced review (SM-2), wrong answers re-queued.
 - **Coding practice (the Code tab)**: all 120 problems in one bank, filterable by topic, difficulty and status, with a random-problem button. "Just code" opens the editor straight away: Run checks the visible tests, Submit runs the hidden ones and records the solve, "Run with your own input" calls your function on any arguments and shows `print()` output. Every lesson and unit links to its problems.
@@ -68,7 +69,8 @@ Validate after editing content:
 npm run content:check
 python3 -I scripts/verify_problems.py content/problems-a.json
 python3 -I scripts/verify_problems_b.py content/problems-b.json
-python3 -I scripts/verify_lessons.py      # lessons meet content/LESSON_STYLE.md
+python3 -I scripts/verify_lessons.py      # long-form lessons meet content/LESSON_STYLE.md
+python3 -I scripts/verify_bites.py --all  # bite-size lessons meet the Bite format rules
 ```
 
 ## Deploying the server edition (Fly.io)

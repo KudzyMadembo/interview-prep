@@ -33,6 +33,26 @@ for name in files:
             if c is not None:
                 if not (isinstance(c, list) and 2 <= len(c) <= 4 and all(isinstance(x, dict) and x.get("q") and isinstance(x.get("rubric"), list) and 2 <= len(x["rubric"]) <= 5 for x in c)):
                     print(f"{name}: {iid} has a malformed check"); errors += 1
+            g = item.get("glossary")
+            if g is not None and not (isinstance(g, list) and all(isinstance(t, dict) and t.get("term") and t.get("meaning") for t in g)):
+                print(f"{name}: {iid} has a malformed glossary"); errors += 1
+            b = item.get("bites")
+            if b is not None:
+                if not (isinstance(b, list) and len(b) >= 4):
+                    print(f"{name}: {iid} bites must be a list of 4+"); errors += 1
+                else:
+                    for j, x in enumerate(b):
+                        if not (isinstance(x, dict) and x.get("title") and x.get("emoji") and isinstance(x.get("body"), str) and x["body"].strip()):
+                            print(f"{name}: {iid} bite {j} needs title, emoji and body"); errors += 1; continue
+                        if x.get("words") is not None and not (isinstance(x["words"], list) and all(isinstance(w, str) and w for w in x["words"])):
+                            print(f"{name}: {iid} bite {j} has malformed words"); errors += 1
+                        ex = x.get("explain")
+                        if ex is not None and not (isinstance(ex, dict) and all(isinstance(ex.get(k), str) and ex[k].strip() for k in ("what", "how", "why"))):
+                            print(f"{name}: {iid} bite {j} explain needs what, how and why"); errors += 1
+                        qz = x.get("quiz")
+                        if qz is not None and not (isinstance(qz, dict) and qz.get("q") and isinstance(qz.get("options"), list) and 2 <= len(qz["options"]) <= 5
+                                                   and isinstance(qz.get("answer"), int) and 0 <= qz["answer"] < len(qz["options"]) and qz.get("why")):
+                            print(f"{name}: {iid} bite {j} has a malformed quiz"); errors += 1
         if name.startswith("problems"):
             for k in ("functionName", "starter", "solution", "tests", "hiddenTests", "complexity", "hints"):
                 if k not in item: print(f"{name}: {iid} missing {k}"); errors += 1

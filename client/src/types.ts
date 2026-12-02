@@ -31,6 +31,32 @@ export interface CheckQuestion {
   rubric: string[];
 }
 
+/** A quick tap-to-answer question at the end of a bite. `answer` is the index of the right option. */
+export interface BiteQuiz {
+  q: string;
+  options: string[];
+  answer: number;
+  why: string;
+}
+
+/** One small screen of a lesson: a single idea, explained from zero. */
+export interface LessonBite {
+  title: string;
+  emoji: string;
+  body: string;
+  /** The idea in three plain answers, shown as a card before the details. */
+  explain?: { what: string; how: string; why: string };
+  /** Glossary terms this bite introduces (shown as a "New words" card). */
+  words?: string[];
+  quiz?: BiteQuiz;
+}
+
+/** A term and its plain-English meaning. */
+export interface GlossaryTerm {
+  term: string;
+  meaning: string;
+}
+
 export interface Lesson {
   id: string;
   unitId: string;
@@ -44,6 +70,10 @@ export interface Lesson {
   video?: LessonVideo | null;
   /** Understanding questions graded by the AI coach (self-assessed without a key). */
   check?: CheckQuestion[];
+  /** The reading split into small screens, one idea each. When present it replaces `body` in the Read step. */
+  bites?: LessonBite[];
+  /** Every term the lesson uses, explained for someone with no computing background. */
+  glossary?: GlossaryTerm[];
 }
 
 /** Lesson without its body and resources; what lists, the path and Home need. */

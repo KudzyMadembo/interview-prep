@@ -7,6 +7,7 @@ import Markdown, { headingsOf } from "../components/Markdown";
 import Chat from "../components/Chat";
 import Video from "../components/Video";
 import LessonCheck from "../components/LessonCheck";
+import BitePlayer from "../components/BitePlayer";
 
 type StepId = "read" | "watch" | "check";
 const LABEL: Record<StepId, string> = { watch: "🎬 Watch", read: "📖 Read", check: "✅ Check" };
@@ -42,7 +43,8 @@ export default function Lesson() {
   const step: StepId = picked ?? steps[0];
   const after = (s: StepId): StepId | undefined => steps[steps.indexOf(s) + 1];
   const sections = full ? headingsOf(full.body) : [];
-  const words = full ? full.body.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length : 0;
+  const bites = full?.bites ?? [];
+  const words = full ? (bites.length ? bites.map((b) => b.body).join(" ") : full.body).replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length : 0;
   const minutes = Math.max(1, Math.round(words / 200));
   const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const go = (s: StepId) => {
@@ -76,7 +78,25 @@ export default function Lesson() {
           </div>
         )}
 
-        {step === "read" && (
+        {step === "read" && full && bites.length > 0 && (
+          <>
+            <div className="small muted" style={{ marginBottom: 6 }}>📖 {bites.length} bite-size parts · about {minutes} min · each ends with a quick question</div>
+            <BitePlayer
+              key={lesson.id}
+              lessonId={lesson.id}
+              bites={bites}
+              glossary={full.glossary ?? []}
+              finishLabel={after("read") === "check" ? "Done reading: check my understanding →" : done ? "Done ✓" : "✓ Finish lesson (+15 XP)"}
+              onFinish={() => {
+                if (after("read") === "check") go("check");
+                else if (!done) void lessonDone(lesson.id, lesson.unitId);
+              }}
+            />
+            {done && <div className="row" style={{ marginTop: 10 }}>{nextLink}</div>}
+          </>
+        )}
+
+        {step === "read" && !(full && bites.length > 0) && (
           <>
             {full && (
               <div className="row small muted" style={{ marginBottom: 10 }}>

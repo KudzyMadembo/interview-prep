@@ -13,6 +13,7 @@ const Lesson = lazy(() => import("./pages/Lesson"));
 const Practice = lazy(() => import("./pages/Practice"));
 const Problem = lazy(() => import("./pages/Problem"));
 const Problems = lazy(() => import("./pages/Problems"));
+const Words = lazy(() => import("./pages/Words"));
 const Review = lazy(() => import("./pages/Review"));
 const Mock = lazy(() => import("./pages/Mock"));
 const Resume = lazy(() => import("./pages/Resume"));
@@ -67,6 +68,7 @@ export default function App() {
           ))}
           <NavLink to="/resume" className={isActive("/resume") ? "active" : ""}>Resume</NavLink>
           <NavLink to="/review" className={isActive("/review") ? "active" : ""}>Review</NavLink>
+          <NavLink to="/words" className={isActive("/words") ? "active" : ""}>Words</NavLink>
           <NavLink to="/why" className={isActive("/why") ? "active" : ""}>Why</NavLink>
           <NavLink to="/settings" className={isActive("/settings") ? "active" : ""}>Settings</NavLink>
         </nav>
@@ -90,6 +92,7 @@ export default function App() {
           <Route path="/practice" element={<Practice />} />
           <Route path="/problem/:problemId" element={<Problem />} />
           <Route path="/problems" element={<Problems />} />
+          <Route path="/words" element={<Words />} />
           <Route path="/review" element={<Review />} />
           <Route path="/mock" element={<Mock />} />
           <Route path="/resume" element={<Resume />} />
