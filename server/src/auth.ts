@@ -9,6 +9,33 @@ const MAX_AGE_S = 60 * 60 * 24 * 30;
 /** When no password hash is configured (local development) the app is open. */
 export const authEnabled = HASH.length > 0;
 
+/**
+ * A deployed copy is on the public internet and spends real money on AI calls,
+ * so production refuses to start without a password and a real session secret.
+ */
+export function productionAuthProblem(): string | null {
+  if (process.env.NODE_ENV !== "production") return null;
+  if (!authEnabled) return "APP_PASSWORD_HASH is not set. Generate it with: npm run hash-password -- 'your password'";
+  if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET.length < 32 || SECRET === "change-me") return "SESSION_SECRET must be a random string of at least 32 characters (for example: openssl rand -hex 32).";
+  return null;
+}
+
+/** Login throttle: at most 8 wrong passwords per address per 15 minutes, 40 overall. */
+const WINDOW_MS = 15 * 60_000;
+const failures = new Map<string, number[]>();
+function recent(key: string, now: number): number[] {
+  const list = (failures.get(key) ?? []).filter((t) => now - t < WINDOW_MS);
+  failures.set(key, list);
+  return list;
+}
+export function loginBlocked(ip: string, now = Date.now()): boolean {
+  return recent(ip, now).length >= 8 || recent("*", now).length >= 40;
+}
+export function noteLoginFailure(ip: string, now = Date.now()): void {
+  recent(ip, now).push(now);
+  recent("*", now).push(now);
+}
+
 /** Stored format: scrypt / saltHex / hashHex, joined with "$". */
 export function hashPassword(password: string): string {
   const salt = randomBytes(16);

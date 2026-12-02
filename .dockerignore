@@ -7,3 +7,4 @@ data
 .github
 .claude
 docs
+!docs/research.md

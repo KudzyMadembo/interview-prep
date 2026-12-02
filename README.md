@@ -6,7 +6,7 @@ Why this path, with sources: [docs/research.md](docs/research.md). Project histo
 
 ## What it does
 
-- **Every lesson is a study session**: read a full beginner-first lesson (about 15 minutes; every term defined, step-by-step worked examples, code explained line by line, common mistakes, answers to try-it exercises hidden until you click), then watch a short YouTube lecture on the same idea (embedded, 93 verified videos), then answer three understanding questions aloud or typed. The AI coach grades each answer against a rubric and teaches the missing piece; an average of 6/10 passes the lesson. Without an API key you rate yourself against the rubric.
+- **Every lesson is a study session**: first watch a short YouTube lecture that introduces the idea (embedded, 93 verified videos), then read a full beginner-first lesson (about 15 minutes; every term defined, step-by-step worked examples, code explained line by line, common mistakes, answers to try-it exercises hidden until you click), then answer three understanding questions aloud or typed. The AI coach grades each answer against a rubric and teaches the missing piece; an average of 6/10 passes the lesson. Without an API key you rate yourself against the rubric.
 - **A 29-unit path over 8 weeks** (core + developer + analyst tracks). Units unlock in order; each week ends with a **boss mock interview** that gates the next week (override allowed, recorded).
 - **Duolingo mechanics**: daily XP goal, streak, levels, mixed short exercises (multiple choice, fill the blank, order the steps, predict the output, pick the Big-O, fix the bug, write code, write SQL, answer aloud), spaced review (SM-2), wrong answers re-queued.
 - **Coding practice (the Code tab)**: all 120 problems in one bank, filterable by topic, difficulty and status, with a random-problem button. "Just code" opens the editor straight away: Run checks the visible tests, Submit runs the hidden ones and records the solve, "Run with your own input" calls your function on any arguments and shows `print()` output. Every lesson and unit links to its problems.
@@ -84,12 +84,10 @@ fly volumes create data --size 1 --region <nearest-region>
 ```
 
 ```bash
-npm run hash-password -- 'your password'
+bash scripts/fly-secrets.sh
 ```
 
-```bash
-fly secrets set ANTHROPIC_API_KEY=... APP_PASSWORD_HASH='scrypt$...' SESSION_SECRET="$(openssl rand -hex 32)"
-```
+That script reads the API key from `.env`, asks you for the app password (only its hash is uploaded) and generates a session secret, without printing any of them. In production the server refuses to start without a password hash and a 32+ character session secret, and it locks an address out for 15 minutes after 8 wrong passwords.
 
 ```bash
 fly deploy

@@ -2,13 +2,30 @@ import express from "express";
 import path from "node:path";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { authEnabled, checkPassword, isAuthed, requireAuth, setSessionCookie, clearSessionCookie } from "./auth.ts";
+import { authEnabled, checkPassword, isAuthed, loginBlocked, noteLoginFailure, productionAuthProblem, requireAuth, setSessionCookie, clearSessionCookie } from "./auth.ts";
 import { progressRouter } from "./progress.ts";
 import { aiRouter } from "./ai.ts";
+
+const authProblem = productionAuthProblem();
+if (authProblem) {
+  console.error(`Refusing to start in production: ${authProblem}`);
+  process.exit(1);
+}
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 app.disable("x-powered-by");
+// Behind Fly's proxy the client address arrives in Fly-Client-IP / X-Forwarded-For.
+app.set("trust proxy", 1);
+app.use((_req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "same-origin");
+  res.setHeader("X-Frame-Options", "DENY");
+  next();
+});
+
+// Health check stays outside the password gate so the host can see the app is up.
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
 app.use(express.json({ limit: "8mb" }));
 
 // Auth (single password, optional)
@@ -16,7 +33,12 @@ app.get("/api/auth/status", (req, res) => res.json({ enabled: authEnabled, authe
 app.post("/api/auth/login", (req, res) => {
   const { password } = (req.body ?? {}) as { password?: string };
   if (!authEnabled) return res.json({ ok: true });
+  const ip = String(req.headers["fly-client-ip"] ?? req.ip ?? "unknown");
+  if (loginBlocked(ip)) {
+    return res.status(429).json({ ok: false, error: "too_many_attempts", message: "Too many wrong passwords. Wait 15 minutes and try again." });
+  }
   if (typeof password !== "string" || !checkPassword(password)) {
+    noteLoginFailure(ip);
     return res.status(401).json({ ok: false, error: "wrong_password" });
   }
   setSessionCookie(res);
@@ -30,7 +52,6 @@ app.post("/api/auth/logout", (_req, res) => {
 app.use("/api", requireAuth);
 app.use("/api", progressRouter);
 app.use("/api/ai", aiRouter);
-app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
 // Production: serve the built client. In dev, Vite serves it on :5173 and proxies /api here.
 const dist = path.resolve(here, "../../client/dist");

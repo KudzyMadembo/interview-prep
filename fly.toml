@@ -1,7 +1,7 @@
 # Fly.io configuration for the server edition (API + built client + SQLite on a volume).
 # `fly launch --copy-config` reads this; replace the app name and region with yours.
-app = "interview-prep"
-primary_region = "jnb"
+app = "interview-prep-z87xb"
+primary_region = "iad"
 
 [build]
   dockerfile = "Dockerfile"

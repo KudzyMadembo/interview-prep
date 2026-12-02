@@ -9,19 +9,19 @@ import Video from "../components/Video";
 import LessonCheck from "../components/LessonCheck";
 
 type StepId = "read" | "watch" | "check";
-const LABEL: Record<StepId, string> = { read: "📖 Read", watch: "🎬 Watch", check: "✅ Check" };
+const LABEL: Record<StepId, string> = { watch: "🎬 Watch", read: "📖 Read", check: "✅ Check" };
 
-/** A lesson is a short session: read it, watch a lecture on it, then prove you understood it. */
+/** A lesson is a short session: watch a lecture that introduces the idea, read the full explanation, then prove you understood it. */
 export default function Lesson() {
   const { lessonId = "" } = useParams();
   const { state, lessonDone } = useApp();
   const lesson = lessonById.get(lessonId);
   const [full, setFull] = useState<LessonRecord | undefined>();
-  const [step, setStep] = useState<StepId>("read");
+  const [picked, setStep] = useState<StepId | null>(null);
   useEffect(() => {
     let live = true;
     setFull(undefined);
-    setStep("read");
+    setStep(null);
     window.scrollTo({ top: 0 });
     void loadLesson(lessonId).then((l) => live && setFull(l));
     return () => {
@@ -37,7 +37,9 @@ export default function Lesson() {
   const done = state.progress.find((p) => p.item_id === lesson.id)?.status === "done";
   const video = full?.video ?? null;
   const questions = full?.check ?? [];
-  const steps: StepId[] = ["read", ...(video ? (["watch"] as StepId[]) : []), ...(questions.length ? (["check"] as StepId[]) : [])];
+  // The lesson index knows whether a video exists before the full lesson loads, so the first step is right immediately.
+  const steps: StepId[] = [...(lesson.hasVideo ? (["watch"] as StepId[]) : []), "read", ...(lesson.hasCheck ? (["check"] as StepId[]) : [])];
+  const step: StepId = picked ?? steps[0];
   const after = (s: StepId): StepId | undefined => steps[steps.indexOf(s) + 1];
   const sections = full ? headingsOf(full.body) : [];
   const words = full ? full.body.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length : 0;
@@ -116,7 +118,6 @@ export default function Lesson() {
             <hr />
             <div className="row">
               <button className="btn-sm" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑ Top</button>
-              {after("read") === "watch" && <button className="btn-primary" onClick={() => go("watch")}>Next: watch the lecture →</button>}
               {after("read") === "check" && <button className="btn-primary" onClick={() => go("check")}>Next: check your understanding →</button>}
               {full && !after("read") && !done && <button className="btn-primary" onClick={() => void lessonDone(lesson.id, lesson.unitId)}>✓ Mark as read (+15 XP)</button>}
               {(done || (full && !after("read"))) && nextLink}
@@ -124,14 +125,14 @@ export default function Lesson() {
           </>
         )}
 
-        {step === "watch" && video && (
+        {step === "watch" && (
           <div className="stack">
-            <p className="small muted">A short lecture on the same idea. Watch for the parts the lesson only mentioned, then explain them back in the check.</p>
-            <Video video={video} />
+            <p className="small muted">Start here: a short lecture that introduces the idea. Don't worry if parts go fast; the reading that follows explains every step slowly, with worked examples.</p>
+            {video ? <Video video={video} /> : <p className="muted">Loading video…</p>}
             <hr />
             <div className="row">
-              <button className="btn-sm" onClick={() => go("read")}>← Back to the text</button>
-              {after("watch") === "check" && <button className="btn-primary" onClick={() => go("check")}>I've watched it: check my understanding →</button>}
+              <button className="btn-primary" onClick={() => go("read")}>I've watched it: now read the lesson →</button>
+              <button className="btn-sm btn-ghost" onClick={() => go("read")}>Skip the video</button>
               {done && nextLink}
             </div>
           </div>
