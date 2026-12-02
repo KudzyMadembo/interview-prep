@@ -12,6 +12,7 @@ const Unit = lazy(() => import("./pages/Unit"));
 const Lesson = lazy(() => import("./pages/Lesson"));
 const Practice = lazy(() => import("./pages/Practice"));
 const Problem = lazy(() => import("./pages/Problem"));
+const Problems = lazy(() => import("./pages/Problems"));
 const Review = lazy(() => import("./pages/Review"));
 const Mock = lazy(() => import("./pages/Mock"));
 const Resume = lazy(() => import("./pages/Resume"));
@@ -23,6 +24,7 @@ const NAV = [
   { to: "/", label: "Home", icon: "🏠" },
   { to: "/path", label: "Path", icon: "🗺️" },
   { to: "/practice?mode=daily", label: "Practice", icon: "⚡" },
+  { to: "/problems", label: "Code", icon: "💻" },
   { to: "/mock", label: "Mock", icon: "🎙️" },
   { to: "/readiness", label: "Ready?", icon: "🎯" },
 ];
@@ -87,6 +89,7 @@ export default function App() {
           <Route path="/lesson/:lessonId" element={<Lesson />} />
           <Route path="/practice" element={<Practice />} />
           <Route path="/problem/:problemId" element={<Problem />} />
+          <Route path="/problems" element={<Problems />} />
           <Route path="/review" element={<Review />} />
           <Route path="/mock" element={<Mock />} />
           <Route path="/resume" element={<Resume />} />

@@ -105,7 +105,7 @@ hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
   .topbar nav { display: none; }
   .topbar .stats .hide-sm { display: none; }
   .bottomnav {
-    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: grid; grid-template-columns: repeat(5, 1fr);
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 10; display: grid; grid-template-columns: repeat(6, 1fr);
     background: rgba(250, 247, 239, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line);
     padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
   }
@@ -232,3 +232,15 @@ table.result th { background: var(--card-2); }
 .toc summary::before { content: "☰ "; }
 .toc ol { position: absolute; z-index: 5; margin: 6px 0 0; padding: 10px 14px 10px 30px; min-width: 240px; background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 6px 20px rgba(0,0,0,0.08); }
 .toc li { margin: 4px 0; }
+
+/* segmented toggle (problem page mode) */
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; padding: 6px 12px; font-size: 0.85rem; font-weight: 600; background: var(--card); color: var(--muted); }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button.active { background: var(--accent); color: #ffffff; }
+
+/* problem bank */
+.bank-filters { display: grid; grid-template-columns: 2fr 1.4fr 1fr 1fr; gap: 8px; }
+@media (max-width: 720px) { .bank-filters { grid-template-columns: 1fr 1fr; } .bank-filters input { grid-column: 1 / -1; } }
+.bank-row { display: flex; align-items: center; gap: 10px; }
+.bank-row .links { display: flex; gap: 6px; flex-shrink: 0; }

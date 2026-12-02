@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "../state";
-import { lessonById, lessonsFor, loadLesson, unitById } from "../content";
+import { lessonById, lessonsFor, loadLesson, problemsFor, unitById } from "../content";
 import type { Lesson as LessonRecord } from "../types";
 import Markdown, { headingsOf } from "../components/Markdown";
 import Chat from "../components/Chat";
@@ -30,6 +30,7 @@ export default function Lesson() {
   }, [lessonId]);
   if (!lesson || !state) return <div className="card">Unknown lesson.</div>;
   const unit = unitById.get(lesson.unitId);
+  const practice = problemsFor(lesson.unitId).slice(0, 6);
   const siblings = lessonsFor(lesson.unitId);
   const idx = siblings.findIndex((l) => l.id === lesson.id);
   const next = siblings[idx + 1];
@@ -149,6 +150,23 @@ export default function Lesson() {
           </div>
         )}
       </div>
+      {practice.length > 0 && (
+        <div className="card">
+          <h2>💻 Code it yourself</h2>
+          <p className="small muted">Coding problems from {unit?.title ?? "this unit"}. Each opens the editor straight away; your code runs in the browser against real tests.</p>
+          <div className="list">
+            {practice.map((p) => {
+              const st = state?.progress.find((r) => r.item_id === p.id);
+              return (
+                <Link key={p.id} to={`/problem/${p.id}?mode=code`} className="item">
+                  <span className="status">{(st?.step ?? 0) >= 3 ? "🟢" : st ? "🟡" : "○"}</span>
+                  <span style={{ flex: 1 }}><b>{p.title}</b> <span className={`badge-diff ${p.difficulty}`}>{p.difficulty}</span></span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <div className="card">
         <h2>🤖 Ask the coach</h2>
         <Chat role="tutor" compact placeholder="Something unclear? Ask." context={{ lesson: lesson.title, unit: unit?.title, summary: lesson.summary, keyPoints: full?.keyPoints }} />

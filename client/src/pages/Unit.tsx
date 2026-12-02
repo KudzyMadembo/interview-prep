@@ -41,6 +41,7 @@ export default function Unit() {
         )}
         <div className="row" style={{ marginTop: 10 }}>
           {exercises.length > 0 && <Link className="btn btn-primary" to={`/practice?mode=unit&unit=${unit.id}`}>⚡ Practice ({exDone}/{exercises.length} done)</Link>}
+          {problems.length > 0 && <Link className="btn" to={`/problems?unit=${unit.id}`}>💻 Code the problems ({problems.length})</Link>}
           {cards.length > 0 && <Link className="btn" to={`/review?unit=${unit.id}`}>🃏 Flashcards ({cards.length})</Link>}
         </div>
       </div>
@@ -73,13 +74,14 @@ export default function Unit() {
                 const row = pm.get(p.id);
                 const step = row?.step ?? 0;
                 return (
-                  <Link key={p.id} to={`/problem/${p.id}`} className="item">
+                  <div key={p.id} className="item bank-row">
                     <span className="status">{step >= 5 ? "✅" : step >= 3 ? "🟢" : row ? "🟡" : "○"}</span>
-                    <span style={{ flex: 1 }}>
+                    <Link to={`/problem/${p.id}`} style={{ flex: 1, minWidth: 0, color: "inherit" }}>
                       <b>{p.title}</b> <span className={`badge-diff ${p.difficulty}`}>{p.difficulty}</span>
                       <div className="muted tiny">{titleCase(p.pattern)}{step ? ` · ${stepLabel[step]}` : ""}{row?.status === "failed" ? " · re-queued" : ""}</div>
-                    </span>
-                  </Link>
+                    </Link>
+                    <span className="links"><Link className="btn btn-sm" to={`/problem/${p.id}?mode=code`} title="Open the editor straight away">💻 Code</Link></span>
+                  </div>
                 );
               })}
             </div>

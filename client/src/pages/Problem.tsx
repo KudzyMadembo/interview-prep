@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useApp } from "../state";
 import { loadProblem, problemById, problemsFor, unitById } from "../content";
 import Markdown from "../components/Markdown";
@@ -21,6 +21,8 @@ type CxGrade = { correct: boolean; explanation: string; atScale: string };
 
 export default function Problem() {
   const { problemId = "" } = useParams();
+  const [sp, setSp] = useSearchParams();
+  const codeMode = sp.get("mode") === "code";
   const { state, attempt, toast, setting } = useApp();
   const meta = problemById.get(problemId);
   const [p, setP] = useState<ProblemRecord | undefined>();
@@ -48,12 +50,15 @@ export default function Problem() {
   const [timed, setTimed] = useState(setting("timed") === "on");
   const [elapsed, setElapsed] = useState(0);
   const [showSolution, setShowSolution] = useState(false);
+  const [myArgs, setMyArgs] = useState("");
+  const [myOut, setMyOut] = useState<{ ok: boolean; text: string; stdout: string } | null>(null);
   const t0 = useRef(performance.now());
   const aiOn = Boolean(state?.ai.configured);
 
   useEffect(() => {
     let live = true;
     setP(undefined);
+    setRes(null); setHidden(null); setHints(0); setShowSolution(false); setMyOut(null); setMyArgs("");
     void loadProblem(problemId).then((full) => {
       if (!live || !full) return;
       setP(full);
@@ -93,6 +98,18 @@ export default function Problem() {
     setBusy(true);
     setRes(await runTests(code, P.functionName, P.tests, P.unordered));
     setBusy(false);
+  }
+  async function runMine() {
+    const a = tryJson(`[${myArgs}]`);
+    if (!a.ok) { setMyOut({ ok: false, text: "Arguments are not valid JSON. Write them like: [2,7,11,15], 9", stdout: "" }); return; }
+    setBusy(true);
+    const r = await runTests(code, P.functionName, [{ args: a.value as unknown[], expected: undefined }], P.unordered);
+    setBusy(false);
+    const t = r.results[0];
+    if (!r.compiled) setMyOut({ ok: false, text: r.error ?? "Your code did not compile.", stdout: r.stdout });
+    else if (!t) setMyOut({ ok: false, text: "Could not run.", stdout: r.stdout });
+    else if (t.error) setMyOut({ ok: false, text: t.error, stdout: r.stdout });
+    else setMyOut({ ok: true, text: `${P.functionName}(${myArgs}) returned ${JSON.stringify(t.got)}`, stdout: r.stdout });
   }
   async function submitCode() {
     setBusy(true);
@@ -185,13 +202,20 @@ export default function Problem() {
             <span className={`pill ${overTime ? "danger" : ""}`}>⏱ {fmtMs(elapsed)}{timed ? " / 35:00" : ""}</span>
           </div>
         </div>
-        <div className="steps" style={{ marginTop: 12 }}>
+        <div className="row small" style={{ marginTop: 10 }}>
+          <span className="seg">
+            <button className={codeMode ? "active" : ""} onClick={() => setSp({ mode: "code" }, { replace: true })}>💻 Just code</button>
+            <button className={!codeMode ? "active" : ""} onClick={() => setSp({}, { replace: true })}>🎤 Interview flow (5 steps)</button>
+          </span>
+          <span className="tiny muted">{codeMode ? "Editor, Run and Submit straight away." : "Clarify, plan, code, edge cases, complexity."}</span>
+        </div>
+        {!codeMode && <div className="steps" style={{ marginTop: 12 }}>
           {STEPS.map((s, i) => (
             <button key={s} className={`step ${i === step ? "active" : ""} ${(row?.step ?? 0) > i ? "done" : ""}`} onClick={() => i <= (row?.step ?? 0) && setStep(i)} disabled={i > (row?.step ?? 0)}>
               {(row?.step ?? 0) > i ? "✓ " : `${i + 1}. `}{s}
             </button>
           ))}
-        </div>
+        </div>}
         <Markdown text={p.statement} />
         {p.examples?.map((ex, i) => (
           <pre key={i} className="small">Input: {ex.input}{"\n"}Output: {ex.output}{ex.explanation ? `\n${ex.explanation}` : ""}</pre>
@@ -207,7 +231,7 @@ export default function Problem() {
         {hints > 0 && <div className="feedback small" style={{ marginTop: 8 }}>{p.hints.slice(0, hints).map((h, i) => <div key={i}><b>Hint {i + 1}.</b> {h}</div>)}</div>}
       </div>
 
-      {step === 0 && (
+      {!codeMode && step === 0 && (
         <div className="card stack">
           <h2>1. Clarify before you solve</h2>
           <p className="small muted">Mupiwa's first rule. Ask the interviewer about input size, duplicates, empty input, value ranges, and what exactly to return. Two or three good questions, then move on.</p>
@@ -223,7 +247,7 @@ export default function Problem() {
         </div>
       )}
 
-      {step === 1 && (
+      {!codeMode && step === 1 && (
         <div className="card stack">
           <h2>2. Plan in words</h2>
           <p className="small muted">Think aloud. Name the data structure, the approach, the trade-off, and the complexity you expect. No code yet.</p>
@@ -243,16 +267,17 @@ export default function Problem() {
         </div>
       )}
 
-      {step === 2 && (
+      {(codeMode || step === 2) && (
         <div className="card stack">
-          <h2>3. Code it</h2>
-          <p className="small muted">Python runs in your browser. Run the visible tests as often as you like; Submit runs the hidden tests too.</p>
-          <CodeEditor value={code} onChange={setCode} height="320px" />
+          <h2>{codeMode ? "Your code" : "3. Code it"}</h2>
+          <p className="small muted">Python runs in your browser. Run the visible tests as often as you like; Submit runs the hidden tests too. <code>print()</code> output shows under the results.</p>
+          <CodeEditor value={code} onChange={setCode} height={codeMode ? "420px" : "320px"} />
           <div className="row">
             <button onClick={() => void runVisible()} disabled={busy}>▶ Run visible tests</button>
             <button className="btn-primary" onClick={() => void submitCode()} disabled={busy}>Submit</button>
             {busy && <span className="small muted">Running…</span>}
-            <button className="btn-sm btn-ghost right" onClick={() => setShowSolution((s) => !s)}>{showSolution ? "Hide" : "Show"} solution (no XP for this step)</button>
+            <button className="btn-sm btn-ghost right" onClick={() => { if (code !== P.starter && !window.confirm("Replace your code with the starter code?")) return; setCode(P.starter); setRes(null); setHidden(null); }}>↺ Reset</button>
+            <button className="btn-sm btn-ghost" onClick={() => setShowSolution((s) => !s)}>{showSolution ? "Hide" : "Show"} solution (no XP for this step)</button>
           </div>
           {(hidden ?? res) && (() => {
             const r = hidden ?? res!;
@@ -273,11 +298,28 @@ export default function Problem() {
               </div>
             );
           })()}
+          <details className="small">
+            <summary style={{ cursor: "pointer" }}>Run with your own input</summary>
+            <div className="row" style={{ marginTop: 8 }}>
+              <span className="mono tiny">{p.functionName}(</span>
+              <input className="mono" style={{ flex: 1, minWidth: 160 }} placeholder={p.tests[0] ? p.tests[0].args.map((a) => JSON.stringify(a)).join(", ") : "arguments as JSON"} value={myArgs} onChange={(e) => setMyArgs(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter" && myArgs.trim()) void runMine(); }} />
+              <span className="mono tiny">)</span>
+              <button className="btn-sm" disabled={busy || !myArgs.trim()} onClick={() => void runMine()}>▶ Run</button>
+            </div>
+            {myOut && <pre className="small" style={{ color: myOut.ok ? undefined : "var(--danger)", marginTop: 8 }}>{myOut.text}{myOut.stdout ? `\n\n${myOut.stdout}` : ""}</pre>}
+          </details>
+          {hidden && hidden.compiled && hidden.results.every((x) => x.pass) && (
+            <div className="row">
+              {codeMode
+                ? <>{next ? <Link className="btn btn-primary" to={`/problem/${next.id}?mode=code`}>Next: {next.title} →</Link> : <Link className="btn btn-primary" to="/problems">Back to the problem bank</Link>}<button className="btn" onClick={() => setSp({}, { replace: true })}>Do the interview steps for this one</button></>
+                : <button className="btn btn-primary" onClick={() => setStep(3)}>→ Edge cases</button>}
+            </div>
+          )}
           {showSolution && <div><div className="small muted">Reference solution</div><pre className="small"><code>{p.solution}</code></pre></div>}
         </div>
       )}
 
-      {step === 3 && (
+      {!codeMode && step === 3 && (
         <div className="card stack">
           <h2>4. Break your own code</h2>
           <p className="small muted">Write test cases that would break a naive solution: empty input, one element, duplicates, negatives, the biggest allowed input. Arguments as JSON separated by commas, like <span className="kbd">[3,1,2], 4</span>. Expected is optional; the reference solution fills it in.</p>
@@ -304,7 +346,7 @@ export default function Problem() {
         </div>
       )}
 
-      {step === 4 && (
+      {!codeMode && step === 4 && (
         <div className="card stack">
           <h2>5. State the complexity</h2>
           <p className="small muted">Time and extra space of your solution. Then say out loud what happens at a million and a billion inputs.</p>
@@ -328,12 +370,12 @@ export default function Problem() {
         </div>
       )}
 
-      {step >= 1 && aiOn && (
+      {(codeMode || step >= 1) && aiOn && (
         <div className="card">
           <details>
             <summary style={{ cursor: "pointer", fontWeight: 700 }}>🤖 Stuck? Ask the coach (explains, never solves)</summary>
             <div style={{ marginTop: 10 }}>
-              <Chat role="tutor" compact context={{ problem: p.title, statement: p.statement, step: STEPS[step], myCode: step >= 2 ? code.slice(0, 3000) : undefined, myPlan: plan }} />
+              <Chat role="tutor" compact context={{ problem: p.title, statement: p.statement, step: codeMode ? "Code (practice mode)" : STEPS[step], myCode: codeMode || step >= 2 ? code.slice(0, 3000) : undefined, myPlan: plan }} />
             </div>
           </details>
         </div>
