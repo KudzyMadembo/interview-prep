@@ -5,7 +5,8 @@ import Chat from "../components/Chat";
 import CodeEditor from "../components/CodeEditor";
 import type { ChatMessage } from "../api";
 import { api } from "../api";
-import { behavioural, designPrompts, problems, COMPANIES } from "../content";
+import { behavioural, designPrompts, loadProblems, COMPANIES } from "../content";
+import type { Problem } from "../types";
 import { currentWeek, pathStatus } from "../lib/path";
 import { runTests } from "../lib/pyrun";
 import { fmtMs, pick, titleCase } from "../lib/util";
@@ -34,11 +35,18 @@ export default function Mock() {
 
   const week = state ? currentWeek(state) : 1;
 
+  // Full problems (statements, tests) are a separate chunk; fetch them only for coding mocks.
+  const [problems, setProblems] = useState<Problem[] | null>(null);
+  useEffect(() => {
+    if (type === "coding" && !problems) void loadProblems().then(setProblems);
+  }, [type, problems]);
+
   // Pick the interview prompt for this mock
   const picked = useMemo(() => {
     if (!state) return null;
     const unlocked = new Set(pathStatus(state).filter((s) => s.unlocked).map((s) => s.unit.id));
     if (type === "coding") {
+      if (!problems) return null;
       const pool = problems.filter((p) => unlocked.has(p.unitId) && (week >= 3 ? p.difficulty !== "easy" : true));
       const p = promptId ? problems.find((x) => x.id === promptId) : pick(pool.length ? pool : problems, 1)[0];
       if (!p) return null;
@@ -58,7 +66,7 @@ export default function Mock() {
     }
     return { id: "resume", title: "Resume deep-dive", prompt: "Grill the candidate on their resume.", notes: "" };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type, company, promptId, state?.today, phase === "setup"]);
+  }, [type, company, promptId, state?.today, phase === "setup", problems]);
 
   useEffect(() => {
     if (phase !== "live") return;

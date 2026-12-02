@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { useApp } from "../state";
-import { problemById, problemsFor, unitById } from "../content";
+import { loadProblem, problemById, problemsFor, unitById } from "../content";
 import Markdown from "../components/Markdown";
 import CodeEditor from "../components/CodeEditor";
 import Chat from "../components/Chat";
@@ -10,7 +10,7 @@ import { api } from "../api";
 import { runTests } from "../lib/pyrun";
 import type { RunResult } from "../lib/pyrun";
 import { fmtMs, titleCase, tryJson } from "../lib/util";
-import type { TestCase } from "../types";
+import type { Problem as ProblemRecord, TestCase } from "../types";
 
 const STEPS = ["Clarify", "Plan", "Code", "Edge cases", "Complexity"];
 const STEP_XP = [5, 10, 25, 10, 10];
@@ -22,7 +22,8 @@ type CxGrade = { correct: boolean; explanation: string; atScale: string };
 export default function Problem() {
   const { problemId = "" } = useParams();
   const { state, attempt, toast, setting } = useApp();
-  const p = problemById.get(problemId);
+  const meta = problemById.get(problemId);
+  const [p, setP] = useState<ProblemRecord | undefined>();
   const row = state?.progress.find((r) => r.item_id === problemId);
   const saved = useMemo(() => {
     try { return row?.data ? (JSON.parse(row.data) as { code?: string; plan?: string }) : {}; } catch { return {}; }
@@ -51,11 +52,19 @@ export default function Problem() {
   const aiOn = Boolean(state?.ai.configured);
 
   useEffect(() => {
-    if (!p) return;
-    setStep(Math.min(row?.step ?? 0, 4));
-    setCode(saved.code ?? p.starter);
-    setPlan(saved.plan ?? "");
-    t0.current = performance.now();
+    let live = true;
+    setP(undefined);
+    void loadProblem(problemId).then((full) => {
+      if (!live || !full) return;
+      setP(full);
+      setStep(Math.min(row?.step ?? 0, 4));
+      setCode(saved.code ?? full.starter);
+      setPlan(saved.plan ?? "");
+      t0.current = performance.now();
+    });
+    return () => {
+      live = false;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [problemId]);
 
@@ -64,7 +73,8 @@ export default function Problem() {
     return () => clearInterval(t);
   }, []);
 
-  if (!p || !state) return <div className="card">Unknown problem.</div>;
+  if (!meta) return <div className="card">Unknown problem.</div>;
+  if (!p || !state) return <div className="card muted">Loading problem…</div>;
   const P = p;
   const unit = unitById.get(p.unitId);
   const siblings = problemsFor(p.unitId);

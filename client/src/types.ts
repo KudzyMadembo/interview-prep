@@ -30,6 +30,9 @@ export interface Lesson {
   resources: Resource[];
 }
 
+/** Lesson without its body and resources; what lists, the path and Home need. */
+export type LessonMeta = Pick<Lesson, "id" | "unitId" | "order" | "title" | "summary" | "keyPoints"> & { file: "core" | "developer" | "analyst" };
+
 export interface TestCase {
   args: unknown[];
   expected: unknown;
@@ -98,6 +101,9 @@ export interface Problem {
   videoUrl?: string;
   clarifyingQuestions: string[];
 }
+
+/** Problem without statement, tests or solution; what lists, the path and Home need. */
+export type ProblemMeta = Pick<Problem, "id" | "unitId" | "pattern" | "order" | "title" | "difficulty"> & { file: "a" | "b" };
 
 export interface Flashcard {
   id: string;

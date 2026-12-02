@@ -68,12 +68,34 @@ python3 -I scripts/verify_problems.py content/problems-a.json
 python3 -I scripts/verify_problems_b.py content/problems-b.json
 ```
 
-## Deploying (week 2 plan)
+## Deploying the server edition (Fly.io)
 
-Fly.io or Railway with a persistent volume mounted at `/data` (`DATA_DIR=/data`). Set `ANTHROPIC_API_KEY`, `APP_PASSWORD_HASH`, `SESSION_SECRET`, `DAILY_COST_CAP_USD`, `NODE_ENV=production`. A `Dockerfile` is included.
+The repo carries a `Dockerfile`, `.dockerignore` and `fly.toml`. Progress lives on a persistent volume at `/data`; secrets never go in the repo. One-time setup, from the project folder, after installing `flyctl` and signing in:
+
+```bash
+fly launch --no-deploy --copy-config --name <your-app-name> --region <nearest-region>
+```
+
+```bash
+fly volumes create data --size 1 --region <nearest-region>
+```
+
+```bash
+npm run hash-password -- 'your password'
+```
+
+```bash
+fly secrets set ANTHROPIC_API_KEY=... APP_PASSWORD_HASH='scrypt$...' SESSION_SECRET="$(openssl rand -hex 32)"
+```
+
+```bash
+fly deploy
+```
+
+Then open the URL `fly deploy` prints, install it on the phone and log in with the password. Redeploy with `fly deploy` after pulling new commits. The machine stops when idle and starts on the first request, so the free allowance covers one user. Railway or Render work the same way with the `Dockerfile`: mount a volume at `/data` and set the same secrets plus `NODE_ENV=production`.
 
 ## Phone edition on GitHub Pages
 
 Open [Interview Prep](https://kudzymadembo.github.io/interview-prep/) in your phone browser. Study progress is stored in that browser. Use Settings to export a backup. AI tutoring, live mocks, and server progress sync require the Express edition.
 
-Build a Pages update with `npm exec -w client -- vite build --mode pages` and publish the contents of `client/dist` to the root of the `gh-pages` branch with a `.nojekyll` file.
+Every push to `main` rebuilds and publishes it through the GitHub Actions workflow in `.github/workflows/pages.yml`. To publish by hand: `npm exec -w client -- vite build --mode pages`, then put the contents of `client/dist` at the root of the `gh-pages` branch with a `.nojekyll` file.

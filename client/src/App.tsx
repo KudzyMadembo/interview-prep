@@ -1,20 +1,23 @@
+import { Suspense, lazy } from "react";
 import { NavLink, Route, Routes, useLocation } from "react-router-dom";
 import { useApp } from "./state";
 import { levelFor } from "./lib/path";
 import { usd } from "./lib/util";
 import Login from "./pages/Login";
 import Home from "./pages/Home";
-import Path from "./pages/Path";
-import Unit from "./pages/Unit";
-import Lesson from "./pages/Lesson";
-import Practice from "./pages/Practice";
-import Problem from "./pages/Problem";
-import Review from "./pages/Review";
-import Mock from "./pages/Mock";
-import Resume from "./pages/Resume";
-import Readiness from "./pages/Readiness";
-import Why from "./pages/Why";
-import Settings from "./pages/Settings";
+
+// Everything beyond Home loads on first visit so the initial bundle stays small (the editor, Pyodide glue and the research page are heavy).
+const Path = lazy(() => import("./pages/Path"));
+const Unit = lazy(() => import("./pages/Unit"));
+const Lesson = lazy(() => import("./pages/Lesson"));
+const Practice = lazy(() => import("./pages/Practice"));
+const Problem = lazy(() => import("./pages/Problem"));
+const Review = lazy(() => import("./pages/Review"));
+const Mock = lazy(() => import("./pages/Mock"));
+const Resume = lazy(() => import("./pages/Resume"));
+const Readiness = lazy(() => import("./pages/Readiness"));
+const Why = lazy(() => import("./pages/Why"));
+const Settings = lazy(() => import("./pages/Settings"));
 
 const NAV = [
   { to: "/", label: "Home", icon: "🏠" },
@@ -76,6 +79,7 @@ export default function App() {
         </div>
       </header>
       <main>
+        <Suspense fallback={<div className="card muted">Loading…</div>}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/path" element={<Path />} />
@@ -91,6 +95,7 @@ export default function App() {
           <Route path="/settings" element={<Settings />} />
           <Route path="*" element={<div className="card">Not found. <NavLink to="/">Home</NavLink></div>} />
         </Routes>
+        </Suspense>
       </main>
       <nav className="bottomnav">
         {NAV.map((n) => (
