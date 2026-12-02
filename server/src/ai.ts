@@ -212,7 +212,7 @@ const Complexity = z.object({
   atScale: z.string().describe("One sentence on what happens at 1 million and 1 billion inputs"),
 });
 
-type GradeKind = "edgecases" | "spoken" | "plan" | "mock_score" | "complexity";
+type GradeKind = "edgecases" | "spoken" | "check" | "plan" | "mock_score" | "complexity";
 
 aiRouter.post("/grade", async (req: Request, res: Response) => {
   if (!guard(res)) return;
@@ -229,6 +229,10 @@ aiRouter.post("/grade", async (req: Request, res: Response) => {
       case "spoken":
         format = zodOutputFormat(Spoken);
         prompt = `Interview question: ${p.question}\nRubric (what a strong answer includes): ${JSON.stringify(p.rubric ?? [])}\n${p.company ? `Company: ${p.company}. ` : ""}${p.principle ? `Amazon Leadership Principle: ${p.principle}. ` : ""}\n\nKudzai's answer (transcribed speech, so ignore disfluencies):\n${p.answer}\n\nScore it 0-10 as a big-tech interviewer would (STAR structure, specifics and numbers, their own role, reflection). Be concrete in improvements.`;
+        break;
+      case "check":
+        format = zodOutputFormat(Spoken);
+        prompt = `Lesson: ${p.lesson}\nKey points of the lesson: ${JSON.stringify(p.keyPoints ?? [])}\nUnderstanding question: ${p.question}\nRubric (what a strong answer includes): ${JSON.stringify(p.rubric ?? [])}\n\nKudzai's answer (may be transcribed speech, so ignore disfluencies):\n${p.answer}\n\nYou are a patient tutor checking understanding after a lesson, not an interviewer. Score 0-10 for whether Kudzai actually understands the idea: 8-10 covers the rubric with correct reasoning, 6-7 mostly right with a gap, 4-5 partly right or vague, 0-3 wrong or empty. Strengths and improvements must be concrete and refer to the rubric; the model outline should teach the missing piece in plain words.`;
         break;
       case "plan":
         format = zodOutputFormat(Plan);

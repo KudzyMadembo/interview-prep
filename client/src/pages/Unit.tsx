@@ -55,7 +55,7 @@ export default function Unit() {
                 <Link key={l.id} to={`/lesson/${l.id}`} className="item">
                   <span className="status">{done ? "✅" : "○"}</span>
                   <span style={{ flex: 1 }}>
-                    <div><b>{l.title}</b></div>
+                    <div><b>{l.title}</b> <span className="tiny muted">📖{l.hasVideo ? " 🎬" : ""}{l.hasCheck ? " ✅" : ""}</span></div>
                     <div className="muted small">{l.summary}</div>
                   </span>
                 </Link>

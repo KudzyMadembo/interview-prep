@@ -19,8 +19,11 @@ Unlocking is by `order` within the path plus the weekly boss mock (see app).
 { "id": "arrays-basics", "unitId": "arrays-strings", "order": 1, "title": "...",
   "summary": "2-3 sentences", "keyPoints": ["..."],
   "body": "markdown, 300-900 words, teach it properly with small Python snippets",
-  "resources": [ { "title": "...", "url": "https://...", "type": "article|video|course|book|tool|practice", "free": true } ] }
+  "resources": [ { "title": "...", "url": "https://...", "type": "article|video|course|book|tool|practice", "free": true } ],
+  "video": { "youtubeId": "11-char id, verified via the YouTube oEmbed endpoint", "title": "...", "channel": "...", "start": 0 } | null,
+  "check": [ { "q": "understanding question answered aloud or typed", "rubric": ["3-4 points a strong answer makes"] } ] }   # exactly 3; graded by the AI coach (kind "check"), average 6/10 passes the lesson
 ```
+A lesson is a session: read, watch the lecture, then pass the check.
 
 ## exercises.json  (short Duolingo-style items; `snack: true` means fine on a phone in 5 minutes)
 Common: `{ "id", "unitId", "type", "prompt": "markdown", "explanation": "markdown", "snack": true, "xp": 10 }`

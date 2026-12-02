@@ -19,6 +19,18 @@ export interface Resource {
   free?: boolean;
 }
 
+export interface LessonVideo {
+  youtubeId: string;
+  title: string;
+  channel: string;
+  start?: number;
+}
+
+export interface CheckQuestion {
+  q: string;
+  rubric: string[];
+}
+
 export interface Lesson {
   id: string;
   unitId: string;
@@ -28,10 +40,14 @@ export interface Lesson {
   keyPoints: string[];
   body: string;
   resources: Resource[];
+  /** Short lecture to watch after reading; null when none fits. */
+  video?: LessonVideo | null;
+  /** Understanding questions graded by the AI coach (self-assessed without a key). */
+  check?: CheckQuestion[];
 }
 
 /** Lesson without its body and resources; what lists, the path and Home need. */
-export type LessonMeta = Pick<Lesson, "id" | "unitId" | "order" | "title" | "summary" | "keyPoints"> & { file: "core" | "developer" | "analyst" };
+export type LessonMeta = Pick<Lesson, "id" | "unitId" | "order" | "title" | "summary" | "keyPoints"> & { file: "core" | "developer" | "analyst"; hasVideo: boolean; hasCheck: boolean };
 
 export interface TestCase {
   args: unknown[];

@@ -32,6 +32,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "i7twT3x5yv8",
+      "title": "System Design Interview: A Step-By-Step Guide",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "Your interviewer says 'design a photo-sharing app' and goes quiet. Talk through what you do in the first five minutes and why you refuse to draw anything yet.",
+        "rubric": [
+          "Split requirements into functional (what it does) and non-functional (scale, latency, availability vs consistency)",
+          "Ask clarifying questions about users, read/write ratio and which features are in scope rather than assuming",
+          "Explain that scoping is being graded and that drawing first risks solving the wrong problem or over-engineering",
+          "Write the agreed scope or the step plan on the board so you can defer topics to the deep dive"
+        ]
+      },
+      {
+        "q": "You are 25 minutes in, the high-level diagram is done, and the interviewer asks how you keep IDs unique. Why is this the moment the framework was built for, and how do you handle the time budget?",
+        "rubric": [
+          "Recognise this as the deep-dive step where depth on one bottleneck is scored",
+          "Reason through options with trade-offs rather than guessing a single answer",
+          "Keep to roughly the planned 12 minutes and signal remaining items (trade-offs, wrap-up) so the clock works for you",
+          "Let the interviewer steer which component to go deep on"
+        ]
+      },
+      {
+        "q": "A friend says the way to pass is to memorise the Twitter architecture. Explain why that strategy fails against the four things interviewers actually score.",
+        "rubric": [
+          "Interviewers score scoping, structure, depth and trade-offs, not recall of a specific architecture",
+          "A memorised design does not adapt to the prompt's actual requirements and scale",
+          "Presenting choices as the only way loses trade-off credit; there is no single right answer",
+          "Mention the two classic failures: too shallow (server + database) or premature complexity (Kafka for a thousand users)"
+        ]
+      }
     ]
   },
   {
@@ -68,6 +102,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "SqcXvc3ZmRU",
+      "title": "System Design Primer ⭐️: How to start with distributed systems?",
+      "channel": "Gaurav Sen"
+    },
+    "check": [
+      {
+        "q": "A product page is read a million times a day and updated twice. Which building block do you reach for first, where does it sit, and what new problem does it create?",
+        "rubric": [
+          "Choose a cache (Redis or Memcached) between the app servers and the database using cache-aside with a TTL",
+          "Justify it by the read-heavy ratio and tolerance for slightly stale data",
+          "Name the cost: stale data and the need for invalidation on write",
+          "Optionally mention thundering herd when a hot key expires"
+        ]
+      },
+      {
+        "q": "Explain why a load balancer only works well when the application servers are stateless, and what you would do with session data as a result.",
+        "rubric": [
+          "Any server must be able to serve any request, so no request can depend on memory on one specific server",
+          "Move session data to a shared store such as a database or cache",
+          "Stateless servers allow horizontal scaling and simple failover",
+          "Note the balancer itself should be replicated to avoid becoming the single point of failure"
+        ]
+      },
+      {
+        "q": "A user uploads a video and your design makes them wait while a thumbnail is generated. Redesign the flow and explain the trade-off you accepted.",
+        "rubric": [
+          "Put the slow work on a message queue and let background workers process it",
+          "The request path writes a message and returns quickly to the user",
+          "Accept eventual completion: the thumbnail appears a little later and the UI must handle the pending state",
+          "Store the video bytes in object storage, not the database, with only the key in the database"
+        ]
+      }
     ]
   },
   {
@@ -102,6 +170,40 @@
         "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "UC5xf8FbdJc",
+      "title": "Back-Of-The-Envelope Estimation / Capacity Planning",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "A service has 50 million daily active users who each make 20 requests a day. Walk through the arithmetic aloud to a peak requests-per-second figure and say what that number decides.",
+        "rubric": [
+          "Requests per day is 50M x 20 = 1 billion",
+          "Divide by about 100,000 seconds per day to get roughly 10,000 requests per second",
+          "Multiply by 2 to 5 for peak, giving 20k to 50k per second, and design for peak",
+          "Conclude it needs more than one server and database, so caching, replicas and probably sharding are justified"
+        ]
+      },
+      {
+        "q": "Why does the lesson say memory is a thousand times faster than SSD and a hundred thousand times faster than disk, and how does that change where you put a hot data set?",
+        "rubric": [
+          "Approximate latencies: memory ~100 ns, SSD read ~100 us, disk seek ~10 ms",
+          "Hot or frequently read data belongs in an in-memory cache, not on disk",
+          "Network round trips (~0.5 ms in a data centre) cost more than most local work, so minimise them",
+          "Use the 80/20 rule to size the cache to the hot subset rather than the full data set"
+        ]
+      },
+      {
+        "q": "Your estimate comes out to 90 TB of storage over five years and the interviewer looks sceptical. How do you defend a rough number and why is precision not the goal?",
+        "rubric": [
+          "Show the method: writes per day x bytes per record x retention days",
+          "State the assumptions (record size, growth) and offer to adjust them",
+          "The goal is the right power of ten to decide between one machine and many, not exact arithmetic",
+          "Relate the number back to a design decision, for example sharding or object storage"
+        ]
       }
     ]
   },
@@ -138,6 +240,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "VdrEq0cODu4",
+      "title": "CAP Theorem in System Design Interviews",
+      "channel": "Hello Interview"
+    },
+    "check": [
+      {
+        "q": "Two replicas lose contact with each other mid-request. Explain the choice CAP forces on you here and give one feature that should pick each side.",
+        "rubric": [
+          "Partitions are not optional, so the real choice is consistency versus availability during a partition",
+          "Choosing consistency means refusing or delaying answers until replicas agree; choosing availability means serving possibly stale data",
+          "Payments or ledgers should pick consistency; like-counts or feeds should pick availability",
+          "State that choosing per feature is more credible than one answer for the whole system"
+        ]
+      },
+      {
+        "q": "A user posts a comment and immediately refreshes but does not see it. Diagnose the likely cause and describe two ways to fix the experience.",
+        "rubric": [
+          "Replication lag: the write went to the primary and the read came from a replica that has not caught up",
+          "Route that user's next reads to the primary for a short window (read-your-writes)",
+          "Or have the client show its own write locally until replication catches up",
+          "Explain that eventual consistency is fine for other viewers but not for the author"
+        ]
+      },
+      {
+        "q": "A payment request times out and the client retries. What goes wrong without an idempotency key, and how does the key fix it in practice?",
+        "rubric": [
+          "Without it the charge may execute twice because the first request may have succeeded",
+          "The client sends a unique key with the request and the server stores the result under that key",
+          "A retry with the same key returns the stored result instead of charging again",
+          "Mention this pairs with timeouts, retries with backoff and other failure-handling measures"
+        ]
+      }
     ]
   },
   {
@@ -172,6 +308,40 @@
         "url": "https://github.com/ByteByteGoHq/system-design-101",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "HHUi8F_qAXM",
+      "title": "How Does a URL Shortener Work?",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "Compare generating short codes by hashing the long URL versus encoding a database counter in base62. Which would you lead with and what weakness do you have to mitigate?",
+        "rubric": [
+          "Hashing is simple but needs a collision check on every create and may need salting",
+          "Counter plus base62 is guaranteed unique but sequential codes are guessable and a single counter bottlenecks writes",
+          "Mitigation: pre-allocated ranges or a key generation service so many servers can issue codes without coordination",
+          "Mention seven base62 characters give about 3.5 trillion codes, enough for the ten-year estimate"
+        ]
+      },
+      {
+        "q": "Why does a 301 redirect versus a 302 matter for this product, and which would you pick if the customer wants click analytics?",
+        "rubric": [
+          "301 is permanent and browsers cache it, so later clicks never reach your servers",
+          "302 is temporary, so every click comes through and can be counted",
+          "Pick 302 when analytics matter; 301 reduces load if analytics are not required",
+          "Note the trade-off between server load and visibility"
+        ]
+      },
+      {
+        "q": "Redirect traffic grows to 50,000 reads per second. Walk through the order in which you scale the read path and why.",
+        "rubric": [
+          "Cache hot codes in Redis first because reads dominate and hot codes are a small set",
+          "Add database read replicas to spread remaining reads",
+          "Shard by code when a single node cannot hold the data or write load",
+          "Keep redirects fast and highly available because a broken redirect is a broken link on someone else's site"
+        ]
       }
     ]
   },
@@ -208,6 +378,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "YXkOdWBwqaA",
+      "title": "Rate Limiter System Design: Token Bucket, Leaky Bucket, Scaling",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "Explain how a token bucket lets a client burst while still enforcing an average rate, and say how you would store it per client.",
+        "rubric": [
+          "Bucket has capacity B and refills at R tokens per second; each request consumes a token and empty means reject",
+          "Bursts up to B are allowed while the long-run rate is capped at R",
+          "Store tokens and last refill time per client and compute the refill lazily on each request",
+          "Keep state in Redis so all API servers share one view of the client"
+        ]
+      },
+      {
+        "q": "Two API servers both read a counter at 99, both allow, and 101 requests go through against a limit of 100. Explain the bug and the fix.",
+        "rubric": [
+          "It is a read-modify-write race across servers on shared state",
+          "Make the operation atomic in Redis with INCR plus EXPIRE or a Lua script",
+          "Explain that atomicity means the check and update happen as one step",
+          "Note that a small over-admission may be acceptable, but say so explicitly"
+        ]
+      },
+      {
+        "q": "Redis becomes unreachable. Should the limiter fail open or fail closed, and how would you argue for your choice in an interview?",
+        "rubric": [
+          "Fail open keeps the product available but removes protection; fail closed protects backends but rejects legitimate traffic",
+          "Choice depends on what the limiter protects: abuse prevention versus paid quota enforcement",
+          "State the choice explicitly and mention it is a conscious trade-off",
+          "Mention returning 429 with Retry-After headers so clients can back off"
+        ]
+      }
     ]
   },
   {
@@ -242,6 +446,40 @@
         "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/instagram",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "Qj4-GruzyDU",
+      "title": "Design FB News Feed System Design Interview w/ ex: Meta Senior Manager",
+      "channel": "Hello Interview"
+    },
+    "check": [
+      {
+        "q": "Explain fan-out on write versus fan-out on read in terms of what work happens when, and which one makes feed loads feel instant.",
+        "rubric": [
+          "Fan-out on write pushes each new post id into every follower's feed cache at post time",
+          "Fan-out on read queries recent posts from everyone you follow at request time",
+          "Push gives O(1) reads so feeds feel instant; pull is cheap on writes but slow on reads",
+          "Push wastes work for inactive users and is painful for huge follower counts"
+        ]
+      },
+      {
+        "q": "A celebrity with 50 million followers posts. What breaks in a pure push design and how does the hybrid approach fix it?",
+        "rubric": [
+          "One post becomes 50 million cache writes that take minutes and flood the workers",
+          "Hybrid: push for normal users, pull for celebrity accounts above a follower threshold",
+          "Merge the precomputed feed with celebrity posts at read time",
+          "Followers of the celebrity still see the post with low latency because the merge is a small query"
+        ]
+      },
+      {
+        "q": "Why does the lesson insist on cursor-based pagination and on storing only post ids in the feed cache?",
+        "rubric": [
+          "Page numbers break when new posts arrive and shift positions; a cursor (last seen id or timestamp) is stable",
+          "Storing ids keeps the per-user feed small and lets post content be hydrated from a shared post cache",
+          "Media lives in object storage behind a CDN, so the feed never carries bytes",
+          "Separating ids from content means an edit to a post does not require rewriting every follower's feed"
+        ]
       }
     ]
   },
@@ -278,6 +516,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "vvhC64hQZMk",
+      "title": "WHATSAPP System Design: Chat Messaging Systems for Interviews",
+      "channel": "Gaurav Sen"
+    },
+    "check": [
+      {
+        "q": "Why is plain HTTP request-response the wrong transport for chat, and what does a WebSocket change about the server's responsibilities?",
+        "rubric": [
+          "HTTP is client-initiated so the server cannot push; polling from millions of devices is mostly wasted requests",
+          "WebSockets keep one open connection per device so the server can push instantly",
+          "Chat servers now hold many long-lived connections, so you need a registry mapping user to server",
+          "Long polling is the fallback where WebSockets are blocked"
+        ]
+      },
+      {
+        "q": "Walk through Alice sending a message to Bob when Bob is on a different chat server, and say where the single and double ticks come from.",
+        "rubric": [
+          "Alice's server persists the message to the store first, then acks Alice (one tick)",
+          "Look up Bob's server in the session registry and forward the message to it",
+          "Bob's server pushes to Bob and Bob's client acks; the delivered status is written back (two ticks)",
+          "If Bob is offline the message waits in the store and a push notification is sent"
+        ]
+      },
+      {
+        "q": "Bob's phone was offline for an hour. How does your design ensure he gets every message exactly once and in order when he reconnects?",
+        "rubric": [
+          "The message store is the source of truth, so nothing is lost while he is offline",
+          "Per-conversation sequence numbers give a total order",
+          "The client asks for messages since its last sequence number and de-duplicates on sequence",
+          "Mention the storage layout: partition by conversation id, clustered by message id, so the range read is cheap"
+        ]
+      }
     ]
   },
   {
@@ -312,6 +584,40 @@
         "url": "https://github.com/ByteByteGoHq/system-design-101",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "Qi3Kzq_rlKQ",
+      "title": "Design Dropbox/Google Drive | Systems Design Questions 3.0 With Ex-Google SWE",
+      "channel": "Jordan has no life"
+    },
+    "check": [
+      {
+        "q": "Why should file bytes never pass through your application servers, and what mechanism lets the client upload directly to object storage safely?",
+        "rubric": [
+          "Streaming large files through app servers wastes bandwidth and makes them the bottleneck",
+          "The block service issues presigned URLs scoped to a specific object and time window",
+          "The client uploads straight to object storage and then commits the version to the metadata service",
+          "Metadata stays small and relational while content lives in cheap durable object storage"
+        ]
+      },
+      {
+        "q": "Explain three distinct benefits of splitting files into fixed 4 MB chunks, using a 10 GB upload that drops at 90 percent as your example.",
+        "rubric": [
+          "Resumable uploads: only the missing chunks are re-sent, not the whole file",
+          "De-duplication: identical chunks are stored once, keyed by content hash",
+          "Delta sync: editing a document re-uploads only the changed chunks",
+          "The metadata holds the ordered chunk list for each file version"
+        ]
+      },
+      {
+        "q": "Two devices edit the same file while offline and both sync. Why is last-writer-wins a bad default here and what would you do instead?",
+        "rubric": [
+          "Last-writer-wins silently discards one user's work",
+          "Keep both versions, create a conflict copy, and let the user resolve it",
+          "Version history in the metadata makes this possible",
+          "Metadata needs strong consistency so you never see a file that does not exist, while content can be eventually consistent"
+        ]
       }
     ]
   },
@@ -354,6 +660,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "xvb5hGLoK0A",
+      "title": "Protocol Or ABC In Python - When to Use Which One?",
+      "channel": "ArjanCodes"
+    },
+    "check": [
+      {
+        "q": "You are modelling a parking ticket and a licence plate. Which becomes a frozen dataclass and which a regular class, and what rule decides it?",
+        "rubric": [
+          "Licence plate is a value object with no identity or rules, so a frozen dataclass fits and is hashable",
+          "Ticket has identity, lifecycle and invariants, so a regular class with methods that protect state",
+          "Rule: dataclass for plain records, a class when there is a rule that must always hold about the data",
+          "Encapsulation means callers use intent-revealing methods rather than poking attributes"
+        ]
+      },
+      {
+        "q": "Explain when you would reach for abc.ABC with abstractmethod versus typing.Protocol in Python, with a one-line example of each situation.",
+        "rubric": [
+          "ABC enforces the interface at instantiation time and suits code where you own all implementations and want early errors",
+          "Protocol is structural typing: anything with the right methods qualifies, suiting third-party or duck-typed objects",
+          "Both express 'anything that can do these operations will do'",
+          "Mention that ABC requires inheritance while Protocol does not"
+        ]
+      },
+      {
+        "q": "A junior proposes `class ElectricCar(Car)` and `class Car(Engine)`. Which inheritance is wrong and how would composition fix it?",
+        "rubric": [
+          "Car is not an Engine, so Car(Engine) fails the is-a test; a car has an engine",
+          "Composition: Car holds an Engine instance and delegates to it",
+          "Inheritance is only right when the subtype truly is a supertype and can be substituted",
+          "Composition makes swapping the engine implementation easy, for example for tests"
+        ]
+      }
     ]
   },
   {
@@ -389,6 +729,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "pTB30aXS77U",
+      "title": "Uncle Bob’s SOLID Principles Made Easy 🍀 - In Python!",
+      "channel": "ArjanCodes"
+    },
+    "check": [
+      {
+        "q": "A `Report` class fetches data, computes totals and renders a PDF. Name the principle it violates, the smell that reveals it, and how you would split it.",
+        "rubric": [
+          "Single responsibility: it has three reasons to change (schema, business rule, layout)",
+          "Smell: a description with 'and', or methods using disjoint subsets of attributes",
+          "Split into repository (fetch), calculator (totals) and renderer (layout)",
+          "Each piece becomes small and testable in isolation"
+        ]
+      },
+      {
+        "q": "Walk through why `Square` inheriting from `Rectangle` breaks Liskov substitution, and what you would do instead.",
+        "rubric": [
+          "Code that sets width on a Rectangle expects height to stay unchanged; Square must change both",
+          "The subclass breaks the parent's promise, so callers get surprising results",
+          "Fix: do not inherit; give both a Shape interface or make shapes immutable",
+          "Smell to watch for: isinstance checks in callers or overrides that raise NotImplementedError"
+        ]
+      },
+      {
+        "q": "Your area function has a growing if/elif chain on shape type. Explain which principle this violates, the fix, and why the fix also helps testing.",
+        "rubric": [
+          "Open/closed: adding a shape forces editing working code",
+          "Fix with polymorphism: each shape implements its own area method behind a Shape interface",
+          "Adding a triangle becomes new code, not a modification of tested code",
+          "Depending on the abstraction also lets you inject test doubles (dependency inversion)"
+        ]
+      }
     ]
   },
   {
@@ -423,6 +797,40 @@
         "url": "https://realpython.com/solid-principles-python/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "NtMvNh0WFVM",
+      "title": "Amazon System Design Interview: Design Parking Garage",
+      "channel": "Aced (formerly Exponent)"
+    },
+    "check": [
+      {
+        "q": "Before writing any class for the parking lot, what do you ask the interviewer, and how do the answers change the design?",
+        "rubric": [
+          "Vehicle types and spot sizes, which determine the fit rules",
+          "Floors, entrances and payment model, which determine which classes exist and whether concurrency matters",
+          "Write the agreed scope in one sentence before coding",
+          "Explain that clarifying first prevents designing for requirements that do not exist"
+        ]
+      },
+      {
+        "q": "Explain why `Floor` owns `find_spot` rather than `ParkingLot`, and what sorting spots smallest-first achieves.",
+        "rubric": [
+          "The class that owns the data (the spots) does the work on it",
+          "Keeps ParkingLot focused on entry and exit orchestration across floors",
+          "Sorting smallest-first means a motorcycle takes a small spot and leaves large spots for trucks",
+          "Say this design decision aloud because it is a policy that could change"
+        ]
+      },
+      {
+        "q": "Pricing changes from hourly to a flat weekend rate. Why does a PricingStrategy interface mean you touch no existing class, and how would you test the new rule?",
+        "rubric": [
+          "The lot depends on the strategy abstraction, not a concrete formula",
+          "Add a new strategy class and inject it; the lot and ticket code are unchanged",
+          "Test the strategy in isolation with a ticket and exit time, including boundaries like exactly one hour",
+          "This is the open/closed principle applied where change is likely"
+        ]
       }
     ]
   },
@@ -465,6 +873,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "EIV_ixKGPmc",
+      "title": "How to Write Great Unit Tests in Python",
+      "channel": "ArjanCodes"
+    },
+    "check": [
+      {
+        "q": "A team has 300 end-to-end browser tests and 20 unit tests. Explain what the pyramid predicts about this suite and how you would rebalance it.",
+        "rubric": [
+          "Inverted pyramid gives a slow, flaky suite that nobody trusts",
+          "Unit tests are fast, isolated and pinpoint the broken function; keep thousands of them at the base",
+          "Keep a handful of end-to-end tests for critical paths and move most checks down to unit or integration level",
+          "Integration tests catch what units cannot, such as wrong SQL column names"
+        ]
+      },
+      {
+        "q": "You need to test `to_base62` at 0, 61, 62 and 3843. Why is parametrize better than one test with four asserts, and how do you decide which values to include?",
+        "rubric": [
+          "Each parametrised case passes or fails independently, so one failure does not hide the others",
+          "Values come from edge-case thinking: zero, boundaries (61 and 62), and the largest value you care about",
+          "Readable table of expected outputs documents the behaviour",
+          "Plain assert plus pytest's rewriting shows both sides on failure"
+        ]
+      },
+      {
+        "q": "Your checkout function calls a payment API and reads the current time. What do you mock, what do you not mock, and why?",
+        "rubric": [
+          "Mock the boundaries: the network call and the clock",
+          "Do not mock the pricing logic you are testing, or the test proves nothing",
+          "Mocking boundaries keeps unit tests fast and deterministic",
+          "A fixture can supply the fake clock and payment client without copy-paste"
+        ]
+      }
     ]
   },
   {
@@ -499,6 +941,40 @@
         "url": "https://realpython.com/pytest-python-testing/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "B1j6k2j2eJg",
+      "title": "Test-Driven Development In Python // The Power of Red-Green-Refactor",
+      "channel": "ArjanCodes"
+    },
+    "check": [
+      {
+        "q": "Explain why a test you have never seen fail proves nothing, and how the red step guards against it.",
+        "rubric": [
+          "A test that passes immediately may be testing nothing or asserting the wrong thing",
+          "Red requires running the test first and seeing it fail for the right reason (missing feature, not a typo)",
+          "Then write the smallest code to pass, then refactor with the suite green",
+          "This gives a regression suite and a known-good state to return to"
+        ]
+      },
+      {
+        "q": "Take `average(numbers)`. List the breaking cases you would write before implementation and say what each one is hunting for.",
+        "rubric": [
+          "Empty list: division by zero",
+          "Single element: off-by-one errors",
+          "Negative numbers and huge lists: sign handling and performance or recursion limits",
+          "Malformed input such as strings or None: type handling and clear errors"
+        ]
+      },
+      {
+        "q": "A colleague's test asserts that an internal helper was called twice. Explain why this is fragile and how you would rewrite it around behaviour.",
+        "rubric": [
+          "Tests of implementation details break on refactors that preserve behaviour",
+          "Assert on the observable contract: the output or state change the caller sees",
+          "Property-based thinking: what must always be true for any input",
+          "Tests should let you refactor with confidence rather than lock in structure"
+        ]
       }
     ]
   },
@@ -541,6 +1017,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "J8uAiZJMfzQ",
+      "title": "Debugging Like A Pro",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "Read this aloud: a traceback ending in ZeroDivisionError at pricing.py line 12 inside checkout, called from main. Where do you look first and why is the fix probably not on line 12?",
+        "rubric": [
+          "Read bottom-up: the last line is the error, the frame above it is where it happened",
+          "len(prices) being zero means the cart was empty, so the real question is why the caller passed empty data",
+          "Walk up the frames to where the data first became wrong",
+          "Fix the cause and add validation or a regression test"
+        ]
+      },
+      {
+        "q": "A 10,000-row import fails somewhere. Describe how you would bisect it and what the same idea looks like applied to commit history.",
+        "rubric": [
+          "Split the input in half, test each half, and repeat on the failing half until one row remains",
+          "Halving gives logarithmic steps instead of inspecting every row",
+          "git bisect applies the same halving to commits between a known-good and known-bad version",
+          "Form one hypothesis per step and change one thing at a time"
+        ]
+      },
+      {
+        "q": "Explain when you would use breakpoint() over print statements, and what pytest --pdb gives you.",
+        "rubric": [
+          "breakpoint() drops you into pdb to inspect live variables and move up and down the stack",
+          "Prints require guessing in advance what to show and re-running",
+          "pytest --pdb opens the debugger at the exact point a test fails",
+          "Logging with levels and context is the durable alternative for production code"
+        ]
+      }
     ]
   },
   {
@@ -582,6 +1092,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "QlkXji08lno",
+      "title": "AsyncIO VS Threading VS Multiprocessing in Python",
+      "channel": "Indently"
+    },
+    "check": [
+      {
+        "q": "You parallelise a pure-Python hashing job with four threads and it gets slower. Explain why using the GIL, and what you would use instead.",
+        "rubric": [
+          "The GIL lets one thread run Python bytecode at a time, so CPU-bound threads do not run in parallel",
+          "Switching overhead makes it slower than single-threaded",
+          "Use multiprocessing: each process has its own interpreter and GIL",
+          "C extensions like NumPy can release the GIL, which is why threads sometimes help with them"
+        ]
+      },
+      {
+        "q": "Fetching 200 URLs takes 200 seconds sequentially. Why do threads speed this up despite the GIL, and when would you switch to asyncio?",
+        "rubric": [
+          "Waiting on a socket releases the GIL, so other threads run while one waits",
+          "I/O-bound work benefits from threads even in CPython",
+          "asyncio suits thousands of concurrent I/O operations with async libraries on a single thread",
+          "Distinguish concurrency (dealing with many things) from parallelism (doing many things at once)"
+        ]
+      },
+      {
+        "q": "Two threads increment a shared counter and the final value is wrong. Explain the race and two ways to design it away.",
+        "rubric": [
+          "Increment is read-modify-write and threads can interleave between the steps, losing updates",
+          "Protect the shared state with a lock",
+          "Better: avoid shared mutable state by passing immutable messages through a queue",
+          "Processes avoid accidental sharing because they have separate memory"
+        ]
+      }
     ]
   },
   {
@@ -616,6 +1160,40 @@
         "url": "https://docs.python.org/3/library/tracemalloc.html",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "3Kqal7QaCCM",
+      "title": "How the Garbage Collector Works in Java, Python, and Go!",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "A function appends to a list argument and then rebinds the parameter to a new list. What does the caller see afterwards and why?",
+        "rubric": [
+          "The caller sees the appended element because both names reference the same heap object",
+          "Rebinding the parameter only changes the local name, not the caller's variable",
+          "Python passes object references, not copies and not variable aliases",
+          "Mutating versus rebinding is the key distinction"
+        ]
+      },
+      {
+        "q": "Explain how reference counting frees most objects immediately, what it cannot free, and what CPython does about that.",
+        "rubric": [
+          "Each object tracks how many references point to it and is freed when the count hits zero",
+          "Two objects referencing each other keep counts above zero even when unreachable",
+          "The cyclic garbage collector scans container objects in generations to find such cycles",
+          "Most deallocation is deterministic and cheap because of refcounting"
+        ]
+      },
+      {
+        "q": "A recursive solution raises RecursionError on a million-element list. Connect this to stack versus heap and explain the fix.",
+        "rubric": [
+          "Each call pushes a frame on the stack, which has limited depth (about 1,000 in Python by default)",
+          "Heap-allocated objects like lists are not limited that way",
+          "Rewrite iteratively using a loop and an explicit list or stack on the heap",
+          "Mention that stack frames are freed automatically on return while heap objects rely on reference counting"
+        ]
       }
     ]
   },
@@ -657,6 +1235,40 @@
         "url": "https://use-the-index-luke.com/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "AlkDbnbv7dk",
+      "title": "What happens when you type a URL into your browser?",
+      "channel": "ByteByteGo"
+    },
+    "check": [
+      {
+        "q": "Walk through what happens between pressing enter on https://example.com/feed and the first byte of HTML, naming what each protocol layer contributes.",
+        "rubric": [
+          "DNS turns the hostname into an IP, with caching by TTL",
+          "TCP three-way handshake gives an ordered reliable byte stream",
+          "TLS handshake verifies the certificate and encrypts everything after",
+          "HTTP request with headers and cookie, stateless, gets a status line and body back"
+        ]
+      },
+      {
+        "q": "Explain why GET and PUT should be idempotent but POST need not be, and how that connects to safe client retries.",
+        "rubric": [
+          "Idempotent means repeating the request has the same effect as doing it once",
+          "GET reads and PUT replaces, so repeats are harmless; POST creates or triggers, so repeats may duplicate",
+          "Clients and proxies can retry idempotent requests safely after a timeout",
+          "Status codes such as 429 or 503 signal when a retry is appropriate"
+        ]
+      },
+      {
+        "q": "A lookup by code on a billion-row table is slow. Explain what the B-tree index changes, what it costs, and how you would confirm it is being used.",
+        "rubric": [
+          "Without an index the database scans every page; with a B-tree it does O(log n) lookups",
+          "Indexes slow writes and take space because each insert updates the tree",
+          "Composite indexes are used left to right, so column order matters",
+          "Run EXPLAIN to see whether the planner chose an index scan"
+        ]
       }
     ]
   }

@@ -10,7 +10,41 @@
       "A grouped aggregate collapses rows. A window function preserves rows and adds a value computed over a partition. For example, rank orders within a customer using ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC). The second key makes ties deterministic."
     ],
     "body": "Define what one output row represents. If the task asks for one row per customer, grouping by order ID changes the grain. Before joining, check whether the key is unique on each side. A one-to-many join can multiply a customer-level metric.\n\nA grouped aggregate collapses rows. A window function preserves rows and adds a value computed over a partition. For example, rank orders within a customer using ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC). The second key makes ties deterministic.\n\n## Practice\n\nFind the latest order per customer. Hand-check a customer with two orders at the same timestamp and one with no orders.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "D6XNlTfglW4",
+      "title": "Intermediate SQL Tutorial | Partition By",
+      "channel": "Alex The Analyst"
+    },
+    "check": [
+      {
+        "q": "The task asks for one row per customer with their latest order. Explain why a GROUP BY on customer_id with MAX(created_at) is not enough, and what you would write instead.",
+        "rubric": [
+          "GROUP BY collapses rows and cannot carry the other columns of the latest order without extra joins",
+          "A window function keeps every row and adds a rank within each customer partition",
+          "Use ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC) and filter to 1 in an outer query",
+          "The secondary ORDER BY key makes ties deterministic"
+        ]
+      },
+      {
+        "q": "You join customers to orders and sum a customer-level lifetime value column. Why can the result be wrong, and what do you check before trusting it?",
+        "rubric": [
+          "A one-to-many join repeats the customer row once per order, multiplying the customer-level value",
+          "Check whether the join key is unique on each side before joining",
+          "Aggregate orders to the customer grain first, then join",
+          "Define what one output row represents before writing the query"
+        ]
+      },
+      {
+        "q": "Hand-check your latest-order query for a customer with two orders at the same timestamp and a customer with no orders. What should each return and why?",
+        "rubric": [
+          "Same timestamp: the tiebreaker (id DESC) picks exactly one row rather than two",
+          "No orders: the customer only appears if you LEFT JOIN from customers; an INNER join drops them",
+          "Decide which behaviour the task wants and state it",
+          "Hand-checking edge cases is how you validate the grain"
+        ]
+      }
+    ]
   },
   {
     "id": "sql-joins-null-semantics",
@@ -51,6 +85,40 @@
         "url": "https://www.stratascratch.com/",
         "type": "practice",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "lXQzD09BOH0",
+      "title": "Joins in MySQL | Intermediate MySQL",
+      "channel": "Alex The Analyst"
+    },
+    "check": [
+      {
+        "q": "You write LEFT JOIN orders then WHERE o.amount > 100 and the customers with no orders vanish. Explain why and how to fix it.",
+        "rubric": [
+          "NULL amount compared to 100 is unknown, so WHERE drops those rows",
+          "The LEFT JOIN has silently become an INNER JOIN",
+          "Move the condition into the ON clause so matching is filtered but every left row survives",
+          "Alternatively filter in WHERE with OR o.id IS NULL"
+        ]
+      },
+      {
+        "q": "Explain why `WHERE id NOT IN (SELECT customer_id FROM orders)` can return nothing, and the pattern you would use for an anti-join instead.",
+        "rubric": [
+          "If the subquery contains a NULL, NOT IN compares against NULL and every row becomes unknown",
+          "NULL is not a value, so equality with it is never true",
+          "Use NOT EXISTS or LEFT JOIN ... WHERE right.id IS NULL",
+          "Three-valued logic (true, false, unknown) is the underlying cause"
+        ]
+      },
+      {
+        "q": "Orders can have two payments. You join orders to payments and SUM(orders.amount). Predict the error and describe the correct query shape.",
+        "rubric": [
+          "Each order amount is counted once per payment, so revenue is inflated",
+          "Verify uniqueness: GROUP BY order_id HAVING COUNT(*) > 1 on payments",
+          "Aggregate payments to one row per order in a CTE, then join to orders",
+          "Say the expected row count before running the join"
+        ]
       }
     ]
   },
@@ -94,6 +162,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "UC7uvOqcUTs",
+      "title": "CTEs in MySQL | Advanced MySQL Series",
+      "channel": "Alex The Analyst"
+    },
+    "check": [
+      {
+        "q": "Explain the evaluation order of a SQL query and use it to say why you cannot use a SELECT alias in WHERE but can filter aggregates in HAVING.",
+        "rubric": [
+          "FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY and LIMIT",
+          "WHERE runs before SELECT so aliases do not exist yet",
+          "HAVING runs after GROUP BY so it can see aggregates",
+          "WHERE filters rows; HAVING filters groups"
+        ]
+      },
+      {
+        "q": "You need paid revenue, refund count and refund rate per month in one pass. Show the idea with conditional aggregation and name the division trap.",
+        "rubric": [
+          "SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END) and SUM(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END)",
+          "Conditional aggregation builds pivots and funnels without multiple scans or joins",
+          "Integer division truncates (3/4 = 0 in SQLite), so multiply by 1.0 or cast first",
+          "Group by the month expression"
+        ]
+      },
+      {
+        "q": "'Months where the average order value beat the same month last year.' Decompose this into CTEs and say what grain each one has.",
+        "rubric": [
+          "CTE 1: one row per month with AVG(amount)",
+          "CTE 2 or self-join: pair each month with the month twelve periods earlier",
+          "Final query compares the two values and filters",
+          "One CTE per grain change keeps the query readable and checkable"
+        ]
+      }
     ]
   },
   {
@@ -136,6 +238,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "7NBt0V8ebGk",
+      "title": "Window Functions in MySQL | Intermediate MySQL",
+      "channel": "Alex The Analyst"
+    },
+    "check": [
+      {
+        "q": "Amounts 300, 200, 200, 100 ordered descending. Say what ROW_NUMBER, RANK and DENSE_RANK return and when the difference matters for a 'top 3' question.",
+        "rubric": [
+          "ROW_NUMBER: 1,2,3,4; RANK: 1,2,2,4; DENSE_RANK: 1,2,2,3",
+          "Top 3 by ROW_NUMBER drops one of the tied rows arbitrarily unless you add a tiebreaker",
+          "Ask the interviewer whether ties should be included; the question itself earns credit",
+          "Filter on the window result in an outer query or CTE, not in WHERE"
+        ]
+      },
+      {
+        "q": "You compute a running total with SUM(amount) OVER (ORDER BY created_at) and two rows share a timestamp. What happens and how do you fix it?",
+        "rubric": [
+          "Default frame with ORDER BY is RANGE UNBOUNDED PRECEDING, which includes all peers with the same value",
+          "Both tied rows show the same total, so the running total looks double counted",
+          "Specify ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW and add a tiebreaker column",
+          "Running totals need ORDER BY in the window"
+        ]
+      },
+      {
+        "q": "Explain how LAG replaces a self-join for month-over-month change, and what the first row shows unless you handle it.",
+        "rubric": [
+          "LAG(revenue) OVER (ORDER BY month) reads the previous row's value in the same result",
+          "Change is revenue minus LAG, percent change divides by LAG",
+          "The first row has no previous row so LAG is NULL; supply a default like LAG(revenue, 1, 0) or accept NULL",
+          "Reads more clearly and scans the data once compared with a self-join"
+        ]
+      }
     ]
   },
   {
@@ -149,7 +285,41 @@
       "A frequentist confidence procedure aims to cover the true value at its stated rate across repeated samples. Check for dependence, skew, selection bias and missing values before trusting an interval. Increasing sample size narrows sampling uncertainty but leaves systematic bias in place."
     ],
     "body": "Standard deviation measures spread among observations. Standard error measures the uncertainty of an estimator under its sampling assumptions. For independent observations, the standard error of the sample mean is approximately the sample standard deviation divided by the square root of sample size.\n\nA frequentist confidence procedure aims to cover the true value at its stated rate across repeated samples. Check for dependence, skew, selection bias and missing values before trusting an interval. Increasing sample size narrows sampling uncertainty but leaves systematic bias in place.\n\n## Practice\n\nCompare two samples of sizes 100 and 400 with equal sample standard deviations. Estimate the ratio of their standard errors and explain one assumption.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "XNgt7F6FqDU",
+      "title": "The standard error, Clearly Explained!!!",
+      "channel": "StatQuest with Josh Starmer"
+    },
+    "check": [
+      {
+        "q": "Two samples have equal sample standard deviations but sizes 100 and 400. Compare their standard errors and explain the assumption that makes the formula valid.",
+        "rubric": [
+          "Standard error is SD divided by the square root of n",
+          "sqrt(400)/sqrt(100) = 2, so the larger sample's standard error is half the size",
+          "Assumes independent observations; dependence makes the formula understate uncertainty",
+          "Standard deviation itself does not shrink with more data"
+        ]
+      },
+      {
+        "q": "A stakeholder says 'the standard deviation is huge so we cannot trust the average'. Explain the difference between spread and uncertainty in two sentences they would understand.",
+        "rubric": [
+          "Standard deviation describes how different individual observations are from each other",
+          "Standard error describes how uncertain the estimate of the mean is and shrinks with sample size",
+          "A wide spread with a large sample can still give a precise mean",
+          "Report the standard error or a confidence interval when speaking about the mean"
+        ]
+      },
+      {
+        "q": "Your 95 percent confidence interval is narrow, but the sample came from an opt-in survey. Why does more data not rescue it, and what would you check before trusting the interval?",
+        "rubric": [
+          "Increasing n narrows sampling uncertainty but leaves systematic bias untouched",
+          "Selection bias means the interval is centred on the wrong value",
+          "Check for dependence, skew, selection bias and missing values before trusting coverage",
+          "A frequentist interval's coverage guarantee holds only under its sampling assumptions"
+        ]
+      }
+    ]
   },
   {
     "id": "stats-descriptive-distributions",
@@ -190,6 +360,40 @@
         "url": "https://www.youtube.com/@statquest",
         "type": "video",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "SzZ6GpcfoQY",
+      "title": "Calculating the Mean, Variance and Standard Deviation, Clearly Explained!!!",
+      "channel": "StatQuest with Josh Starmer"
+    },
+    "check": [
+      {
+        "q": "Average revenue per user rose 20 percent last quarter. What do you check before calling it good news, and what statistics do you report alongside the mean?",
+        "rubric": [
+          "Check whether the median moved or a few large accounts pulled the mean",
+          "Revenue is right-skewed, so report median, percentiles or a trimmed mean alongside the mean",
+          "Look at the histogram before quoting any summary",
+          "Mention that mean is sensitive to outliers while median is not"
+        ]
+      },
+      {
+        "q": "Explain why a t-test can be valid on heavily skewed revenue data once samples are large, and when you would still hesitate.",
+        "rubric": [
+          "Central Limit Theorem: the sampling distribution of the mean becomes approximately normal regardless of the data's shape",
+          "Needs a reasonably large n per group, a few hundred for typical product data",
+          "Heavy tails or extreme whales slow convergence; consider trimmed means or a rank test",
+          "The test concerns the mean, not the raw distribution"
+        ]
+      },
+      {
+        "q": "Match each situation to a distribution and justify it: count of conversions out of 1,000 visitors, number of server errors per hour, session lengths.",
+        "rubric": [
+          "Conversions out of n trials: binomial",
+          "Rare event counts per interval: Poisson",
+          "Positive skewed quantities like session length: log-normal",
+          "Choosing the distribution tells you which summary statistic and test are appropriate"
+        ]
       }
     ]
   },
@@ -233,6 +437,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "lG4VkPoG3ko",
+      "title": "The medical test paradox, and redesigning Bayes' rule",
+      "channel": "3Blue1Brown"
+    },
+    "check": [
+      {
+        "q": "A bot classifier is 95 percent accurate and 1 percent of users are bots. A user is flagged. Walk through with natural frequencies why the user is probably not a bot.",
+        "rubric": [
+          "Take 10,000 users: 100 bots, of which about 95 are flagged",
+          "9,900 humans, of which 5 percent, about 495, are flagged",
+          "Flagged users are 590 and only 95 are bots, so roughly 16 percent",
+          "The low base rate dominates the accuracy figure"
+        ]
+      },
+      {
+        "q": "Explain the difference between P(positive given disease) and P(disease given positive), and why interviewers set traps around it.",
+        "rubric": [
+          "The first is test sensitivity, a property of the test; the second is what the patient wants to know",
+          "Bayes connects them through the base rate and the overall positive rate",
+          "Confusing them is the most common probability error",
+          "Set up events explicitly and draw a tree or 2x2 table before computing"
+        ]
+      },
+      {
+        "q": "How many matching pairs do you expect when 10 people's hats are shuffled and handed back? Explain the linearity trick and why dependence does not break it.",
+        "rubric": [
+          "Define an indicator for each person getting their own hat, each with probability 1/10",
+          "Expectation of a sum is the sum of expectations, giving 10 x 1/10 = 1",
+          "Linearity holds even though the indicators are dependent",
+          "Offer to verify with a simulation of many random trials"
+        ]
+      }
     ]
   },
   {
@@ -275,6 +513,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "vemZtEM63GY",
+      "title": "p-values: What they are and how to interpret them",
+      "channel": "StatQuest with Josh Starmer"
+    },
+    "check": [
+      {
+        "q": "A PM reads p = 0.03 and says 'there is a 97 percent chance the feature works'. Correct them precisely and say what you would report instead.",
+        "rubric": [
+          "p is the probability of data at least this extreme if the null were true, not the probability the null is false",
+          "It says nothing about effect size",
+          "Report the effect with a 95 percent confidence interval, which shows the range of plausible lifts",
+          "Add whether the effect is practically significant"
+        ]
+      },
+      {
+        "q": "Your test needs a 2 percent relative lift to be worth shipping but the team wants to detect 1 percent. What happens to the required sample size and why?",
+        "rubric": [
+          "Sample size scales with variance over the square of the effect size",
+          "Halving the minimum detectable effect quadruples the sample",
+          "Trade-off among alpha, power, effect size and sample size",
+          "The MDE should be a business decision about what is worth detecting"
+        ]
+      },
+      {
+        "q": "You compare conversion rates in one test and revenue per user in another. Which test for each, and what assumption lets you use it on skewed revenue?",
+        "rubric": [
+          "Conversion: two-sample z-test or chi-squared on the 2x2 table",
+          "Revenue: Welch's t-test, which does not assume equal variances",
+          "CLT justifies the t-test on skewed data once each group has a few hundred users",
+          "With heavy tails, consider trimmed means or Mann-Whitney and say why"
+        ]
+      }
     ]
   },
   {
@@ -288,7 +560,41 @@
       "Check the assignment ratio and instrumentation before interpreting lift. Compare cohorts using the planned analysis and report absolute effect, relative effect and uncertainty. Repeatedly checking significance and stopping early requires a sequential design."
     ],
     "body": "Choose the treatment, randomization unit, primary outcome, guardrails and minimum effect worth detecting. For a checkout interface, randomize by user to keep repeated visits in the same group. Specify how long to run and how to handle users who never see checkout.\n\nCheck the assignment ratio and instrumentation before interpreting lift. Compare cohorts using the planned analysis and report absolute effect, relative effect and uncertainty. Repeatedly checking significance and stopping early requires a sequential design.\n\n## Practice\n\nConversion moves from 8% to 9%. State absolute and relative lift, then name a guardrail that might change your recommendation.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "IH2YdosJEZM",
+      "title": "Randomization Units in A/B Testing: Easy Explanation for Data Science Interviews",
+      "channel": "Emma Ding"
+    },
+    "check": [
+      {
+        "q": "You are testing a new checkout page. Explain why you randomise by user rather than by session or page view, and what goes wrong if you do not.",
+        "rubric": [
+          "A user who visits several times would see different variants and the experience would be inconsistent",
+          "Outcomes are measured per user, so assignment and measurement should share a unit",
+          "Session-level randomisation inflates sample size and understates variance",
+          "Define how users who never reach checkout are handled"
+        ]
+      },
+      {
+        "q": "Conversion moved from 8 to 9 percent. State the absolute and relative lift, and give one guardrail that could change your recommendation to ship.",
+        "rubric": [
+          "Absolute lift is 1 percentage point; relative lift is 12.5 percent",
+          "Report both plus an uncertainty interval",
+          "A guardrail such as refund rate, page load time or support contacts could veto the win",
+          "Decide the ship rule and guardrails before looking at outcomes"
+        ]
+      },
+      {
+        "q": "A stakeholder checks the dashboard daily and wants to stop as soon as p drops below 0.05. Explain the problem and the legitimate alternative.",
+        "rubric": [
+          "Repeated looks with a fixed threshold inflate the false-positive rate well above 5 percent",
+          "Either fix the duration in advance and read once, or use a sequential design built for repeated looks",
+          "Looking is fine; deciding on an early look is not",
+          "Also check assignment ratio and instrumentation before interpreting any lift"
+        ]
+      }
+    ]
   },
   {
     "id": "ab-test-design-end-to-end",
@@ -329,6 +635,40 @@
         "url": "https://www.lennysnewsletter.com/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "VuKIN9S8Ivs",
+      "title": "A/B Testing Made Easy: Real-Life Example and Step-by-Step Walkthrough for Data Scientists!",
+      "channel": "Emma Ding"
+    },
+    "check": [
+      {
+        "q": "Turn 'show delivery dates on the product page' into a full hypothesis statement, and explain what the mechanism clause buys you.",
+        "rubric": [
+          "Format: if we change X for users Y, metric Z moves by at least W because of M",
+          "Mechanism tells you which metric should move and which segment should move most",
+          "It also tells you what would falsify the idea",
+          "Example: purchase conversion rises because uncertainty about delivery causes abandonment"
+        ]
+      },
+      {
+        "q": "Why is purchase conversion a better primary metric than revenue or clicks on the new widget, and what role do guardrails and diagnostics play?",
+        "rubric": [
+          "Primary metric should be sensitive, attributable and tied to value; revenue is noisier and clicks measure engagement not outcome",
+          "Guardrails are things that must not get worse and can veto a win",
+          "Diagnostics explain the mechanism but do not decide",
+          "Write the ship rule down before launch to prevent rationalisation"
+        ]
+      },
+      {
+        "q": "Explain why you run an experiment for whole weeks and why you would run an A/A test or sample ratio check before trusting the pipeline.",
+        "rubric": [
+          "Whole weeks capture weekly seasonality and let novelty fade",
+          "Duration must also reach the planned sample size",
+          "An A/A test or ratio check verifies assignment and logging work before any real readout",
+          "The MDE is a business choice and sample size follows from it"
+        ]
       }
     ]
   },
@@ -372,6 +712,40 @@
         "type": "course",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "dLwH1kp03kE",
+      "title": "A/B Testing Mistakes to Avoid in Your Data Science Interview: Tips and Tricks!",
+      "channel": "Emma Ding"
+    },
+    "check": [
+      {
+        "q": "You planned 50/50 and observe 500,000 versus 496,000 users. Why is this a problem even though it looks close, and what do you do with the metric readout?",
+        "rubric": [
+          "A chi-squared test shows this imbalance is extremely unlikely by chance",
+          "Something systematically removes users from one arm: bot filters, crashes, logging drops, caching",
+          "Any lift is confounded by whoever went missing",
+          "Treat the test as invalid until the SRM is explained and fixed"
+        ]
+      },
+      {
+        "q": "A redesigned button shows a 10 percent lift in week one and 1 percent by week three. Name the effect and describe how you would have detected it earlier.",
+        "rubric": [
+          "Novelty effect: users click new things because they are new",
+          "Compare lift by week of exposure and split new versus returning users",
+          "Run at least two weeks and read the trend, not just the aggregate",
+          "Primacy is the opposite pattern where effects appear later"
+        ]
+      },
+      {
+        "q": "The readout table has 20 metrics and 10 segments and three are significant. Explain in what order you read the table and how you treat those three.",
+        "rubric": [
+          "Order: validity checks, primary metric with CI, guardrails, diagnostics, then segments",
+          "At 5 percent alpha, several false positives are expected among 30 comparisons",
+          "The pre-registered primary decides; the others are hypotheses for follow-up or need correction",
+          "End with a decision and state what you are unsure about"
+        ]
+      }
     ]
   },
   {
@@ -385,7 +759,41 @@
       "Missing values can mean unknown, unrecorded, or inapplicable. Inspect missingness by group before filling it. A missing refund is only equivalent to zero when the data contract says so. Use groupby with explicit aggregation names to make the output grain readable."
     ],
     "body": "Decide which keys identify each observation. Use merge(validate=\"many_to_one\") when every event may match one row in a lookup table. Check unmatched keys and compare row counts before and after the merge.\n\nMissing values can mean unknown, unrecorded, or inapplicable. Inspect missingness by group before filling it. A missing refund is only equivalent to zero when the data contract says so. Use groupby with explicit aggregation names to make the output grain readable.\n\n## Practice\n\nJoin purchase rows to a product lookup, detect unknown products, and compute revenue by category without discarding unmatched purchases silently.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "iYWKfUOtGaw",
+      "title": "How do I merge DataFrames in pandas?",
+      "channel": "Data School"
+    },
+    "check": [
+      {
+        "q": "You merge purchases to a product lookup and revenue totals jump. Explain how validate='many_to_one' would have caught it and what you check around the merge.",
+        "rubric": [
+          "validate raises if the lookup side has duplicate keys instead of silently multiplying rows",
+          "Compare row counts before and after the merge",
+          "Check unmatched keys with an indicator or an anti-join",
+          "Decide which keys identify each observation before merging"
+        ]
+      },
+      {
+        "q": "Refund amounts are missing for 30 percent of rows. Why is fillna(0) not automatically correct, and how do you decide?",
+        "rubric": [
+          "Missing can mean unknown, unrecorded or not applicable, and each needs different handling",
+          "Inspect missingness by group to see if it is concentrated",
+          "Treat missing as zero only when the data contract says a missing refund means no refund",
+          "Document the decision so totals can be reconciled"
+        ]
+      },
+      {
+        "q": "Some purchases reference products not in the lookup. Walk through computing revenue by category without silently dropping them.",
+        "rubric": [
+          "Use a left merge from purchases so unmatched rows survive",
+          "Label unmatched category as unknown rather than letting them vanish",
+          "Use groupby with named aggregations so the output grain is readable",
+          "Report how many unmatched rows there are and why"
+        ]
+      }
+    ]
   },
   {
     "id": "pandas-core-idioms",
@@ -426,6 +834,40 @@
         "url": "https://www.stratascratch.com/",
         "type": "practice",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "txMdrV1Ut64",
+      "title": "Python Pandas Tutorial (Part 8): Grouping and Aggregating - Analyzing and Exploring Your Data",
+      "channel": "Corey Schafer"
+    },
+    "check": [
+      {
+        "q": "Explain when you use groupby().agg versus groupby().transform, with a one-line example of each on an orders table.",
+        "rubric": [
+          "agg collapses to one row per group, e.g. revenue per customer",
+          "transform returns a same-length result aligned to the original rows, e.g. each order's share of its customer's total",
+          "transform is the window-function equivalent",
+          "Named aggregation keeps column names flat"
+        ]
+      },
+      {
+        "q": "A colleague writes df[df.a > 0]['b'] = 1 and nothing changes. Explain what happened and the correct idiom.",
+        "rubric": [
+          "Chained indexing may operate on a copy, so the assignment is lost and a SettingWithCopy warning appears",
+          "Use df.loc[df.a > 0, 'b'] = 1 to select rows and columns in one operation",
+          "Use .loc for labels and .iloc for positions",
+          "Wrap each boolean condition in parentheses when combining with & and |"
+        ]
+      },
+      {
+        "q": "Why is df.apply with a Python lambda a loop in disguise, and how would you rewrite a row-wise discount calculation to be vectorised?",
+        "rubric": [
+          "apply calls the Python function once per row, which is slow",
+          "Vectorised column arithmetic runs in C across the whole column",
+          "Use np.where or boolean masks for conditional logic, e.g. np.where(df.amount > 100, df.amount * 0.9, df.amount)",
+          "Reserve apply for logic that truly cannot be expressed on columns"
+        ]
       }
     ]
   },
@@ -469,6 +911,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "Liv6eeb1VfE",
+      "title": "Exploratory Data Analysis in Pandas | Python Pandas Tutorials",
+      "channel": "Alex The Analyst"
+    },
+    "check": [
+      {
+        "q": "Weekly active sellers fell 8 percent. Before computing anything, what do you inspect in the CSV and what could make the drop an artefact?",
+        "rubric": [
+          "Shape, dtypes, head, null counts, duplicate keys and date range",
+          "Check whether the last day or week is partial, which looks like a drop",
+          "Parse dates with errors='coerce' and count failures",
+          "Confirm the metric definition matches the dashboard before reproducing it"
+        ]
+      },
+      {
+        "q": "You reproduce the headline number. Explain why you decompose it by segment next and what pattern tells you where the change lives.",
+        "rubric": [
+          "Reproducing the headline proves your definition matches before you explain anything",
+          "Cut by country, category and seller tenure to see whether the drop is concentrated or uniform",
+          "A concentrated drop points to a specific cause; a uniform drop points to a global or data issue",
+          "Sanity check that segment totals reconcile to the headline"
+        ]
+      },
+      {
+        "q": "Write the closing paragraph you would give a stakeholder, and explain what each sentence must contain.",
+        "rubric": [
+          "First sentence: the actionable finding",
+          "Then the evidence with numbers and the comparison baseline",
+          "Then the caveats such as partial data or definition assumptions",
+          "A proposed next step or check"
+        ]
+      }
     ]
   },
   {
@@ -482,7 +958,41 @@
       "When a metric changes, check instrumentation and cohort composition first. Compare within device, acquisition channel or geography to see whether an overall trend reflects changed behavior or a shift toward a different population."
     ],
     "body": "Specify the eligible population, event, time window and unit. For day-seven retention, define when the cohort starts, what counts as return activity, and whether day seven means a calendar day or a 24-hour interval. Exclude cohorts that have not had a full observation window.\n\nWhen a metric changes, check instrumentation and cohort composition first. Compare within device, acquisition channel or geography to see whether an overall trend reflects changed behavior or a shift toward a different population.\n\n## Practice\n\nOverall retention fell after an acquisition campaign. Outline checks that distinguish weaker retention within channels from a change in channel mix.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "nPJKFWMiIC8",
+      "title": "Crack Metric/Business Case/Product Sense Problems for Data Scientists | Data Science Interviews",
+      "channel": "Emma Ding"
+    },
+    "check": [
+      {
+        "q": "Define day-seven retention precisely enough that two analysts would get the same number. What decisions are hidden in the definition?",
+        "rubric": [
+          "Eligible population and when the cohort starts",
+          "What counts as return activity (any open, or a meaningful action)",
+          "Whether day seven is a calendar day or a 24-hour window",
+          "Exclude cohorts that have not yet had a full observation window"
+        ]
+      },
+      {
+        "q": "Overall retention fell after an acquisition campaign. Explain how you distinguish weaker retention within channels from a change in channel mix.",
+        "rubric": [
+          "Compare retention within each channel before and after the campaign",
+          "Check whether the share of users from low-retention channels grew",
+          "If within-channel rates are stable but mix shifted, the cause is composition, not behaviour",
+          "Check instrumentation first in case logging changed"
+        ]
+      },
+      {
+        "q": "Why does the lesson say to check instrumentation and cohort composition before explaining a metric movement with a product story?",
+        "rubric": [
+          "Many sudden movements are logging, pipeline or definition changes",
+          "Composition shifts can move an aggregate without any user changing behaviour (Simpson's paradox)",
+          "Comparing within device, channel or geography isolates real behaviour change",
+          "Telling a story first risks anchoring on a false cause"
+        ]
+      }
+    ]
   },
   {
     "id": "metrics-north-star-inputs-guardrails",
@@ -523,6 +1033,40 @@
         "url": "https://www.stratascratch.com/",
         "type": "practice",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "ZwrRJlhJBrE",
+      "title": "How to Set a Great North Star Metric",
+      "channel": "Aced (formerly Exponent)"
+    },
+    "check": [
+      {
+        "q": "Why does the lesson argue revenue is usually a poor North Star for a product team, and what properties make a better one?",
+        "rubric": [
+          "Revenue is a lagging output that can rise while the product gets worse, e.g. through ad load",
+          "A North Star measures delivered user value and leads revenue",
+          "It must be movable by the product teams who own it",
+          "Examples are counts of value events such as nights booked or lessons completed"
+        ]
+      },
+      {
+        "q": "Decompose weekly watch minutes for a short-video product into input metrics and say which team could own each lever.",
+        "rubric": [
+          "Weekly viewers x sessions per viewer x reels per session x seconds per reel, or similar breadth, depth, frequency",
+          "Breadth is owned by growth, frequency by notifications or engagement, depth by recommendations",
+          "Retention is the long-term lever that keeps breadth from leaking",
+          "Each input should be arithmetically or logically linked to the North Star"
+        ]
+      },
+      {
+        "q": "A signup funnel loses 60 percent at step one and 30 percent at step four, but step four has far fewer users. Where do you look first and why?",
+        "rubric": [
+          "Compute the absolute number of users lost at each stage, not just the percentage",
+          "The biggest absolute leak is the first place to look",
+          "Every metric needs numerator, denominator, time window and filter written out",
+          "Guardrails ensure fixing one stage does not harm quality or trust"
+        ]
       }
     ]
   },
@@ -566,6 +1110,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "-TNeIdOc1F8",
+      "title": "Product manager METRICS interview - \"Engagement drops 10%\" (with ex-Meta PM)",
+      "channel": "IGotAnOffer: Product management"
+    },
+    "check": [
+      {
+        "q": "DAU is down 10 percent since yesterday. What do you ask before touching data, and how does a step versus a slope change your hypotheses?",
+        "rubric": [
+          "How is the metric defined and compared to what: yesterday, same weekday last week, forecast",
+          "How big is 10 percent relative to normal variation",
+          "A step suggests a release or outage; a slope suggests behaviour, seasonality or competition",
+          "Rule out data problems before product stories"
+        ]
+      },
+      {
+        "q": "Explain mix shift versus rate change with a concrete example, and why Simpson's paradox is the risk when you skip this step.",
+        "rubric": [
+          "Rate change: users within a segment behave differently",
+          "Mix shift: the composition changed, e.g. more low-engagement new users, while within-segment rates held",
+          "Simpson's paradox: the aggregate can move opposite to every segment",
+          "Compare within-segment rates and segment shares separately"
+        ]
+      },
+      {
+        "q": "You find the drop is concentrated in Android users on one app version in one country. How do you finish the investigation and present it?",
+        "rubric": [
+          "Check internal causes: releases, experiments, outages, policy changes on that version",
+          "Check external causes: holidays, platform changes, news in that country",
+          "Present a ranked hypothesis with evidence for and against",
+          "State the next concrete check, such as crash logs for that version"
+        ]
+      }
     ]
   },
   {
@@ -608,6 +1186,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "Xh6uGFgHruA",
+      "title": "How To Answer Estimation Questions Like A Product Manager",
+      "channel": "Aced (formerly Exponent)"
+    },
+    "check": [
+      {
+        "q": "Estimate the number of videos uploaded to a large video platform per day, speaking the decomposition before any numbers, and name your weakest assumption.",
+        "rubric": [
+          "Write the equation first: internet users x platform penetration x share who upload x uploads per uploader",
+          "Fill terms with stated anchors and assumptions, rounding to one significant figure",
+          "Flag the share-who-upload assumption as the most uncertain",
+          "Give a range rather than a single number"
+        ]
+      },
+      {
+        "q": "Your top-down estimate is 17 million and your bottom-up is 4 million. What do you say to the interviewer and why is this not a failure?",
+        "rubric": [
+          "A factor of four gap is normal for Fermi estimates",
+          "Identify which assumption explains the gap",
+          "Reconcile into a range, e.g. 5 to 15 million, and state what would narrow it",
+          "Doing both methods and reconciling is the strongest possible answer"
+        ]
+      },
+      {
+        "q": "Why does the lesson tell you to round aggressively and finish with a sanity check and a stakeholder unit?",
+        "rubric": [
+          "Precision you cannot justify is a liability and slows arithmetic",
+          "Carrying powers of ten carefully matters more than digits",
+          "A sanity check against a known quantity catches order-of-magnitude errors",
+          "Convert to dollars, servers or hours so the stakeholder can act on it"
+        ]
+      }
     ]
   },
   {
@@ -621,7 +1233,41 @@
       "Present magnitude, comparison period and strongest supporting evidence. Say what remains uncertain and propose one action that can resolve it. For an observational finding, describe plausible confounders and the check or experiment you would run next."
     ],
     "body": "Restate the decision and identify the audience. A product lead asking why orders fell may need to decide where to investigate first. Decompose orders into eligible visits, conversion and completed checkouts so you can locate the change before proposing causes.\n\nPresent magnitude, comparison period and strongest supporting evidence. Say what remains uncertain and propose one action that can resolve it. For an observational finding, describe plausible confounders and the check or experiment you would run next.\n\n## Practice\n\nOrders are down 10% while visits are flat. Give a concise update that names the next breakdown and one plausible alternative explanation.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "r5_34YnCmMY",
+      "title": "Telling Stories with Data in 3 Steps (Quick Study)",
+      "channel": "Harvard Business Review"
+    },
+    "check": [
+      {
+        "q": "Orders are down 10 percent while visits are flat. Give the first two sentences of your update to the product lead and explain why you decomposed before explaining.",
+        "rubric": [
+          "Restate the decision the lead needs to make and the magnitude versus the comparison period",
+          "Decompose orders into eligible visits x conversion x completed checkouts to locate the change",
+          "Flat visits point to conversion or checkout completion, so name the next breakdown",
+          "Offer one plausible alternative explanation such as a tracking change"
+        ]
+      },
+      {
+        "q": "Your finding is observational: users who enabled notifications retain better. How do you present it without overclaiming, and what do you propose next?",
+        "rubric": [
+          "Separate what the data shows from what you infer",
+          "Name plausible confounders such as motivated users being more likely to enable notifications",
+          "Propose an experiment or a matched comparison to test causality",
+          "State what remains uncertain and one action that would resolve it"
+        ]
+      },
+      {
+        "q": "Why does the lesson insist on identifying the audience and the decision before presenting any numbers?",
+        "rubric": [
+          "Different audiences need different levels of detail and different actions",
+          "Framing around the decision keeps the analysis from becoming a tour of everything you found",
+          "It determines which evidence is strongest and which caveats matter",
+          "Analysis nobody acts on is wasted"
+        ]
+      }
+    ]
   },
   {
     "id": "case-interview-structure",
@@ -662,6 +1308,40 @@
         "url": "https://www.khanacademy.org/math/statistics-probability",
         "type": "course",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "Pn6z5PlL78E",
+      "title": "Case Interview Framework – Broad Then Deep",
+      "channel": "Aced (formerly Exponent)"
+    },
+    "check": [
+      {
+        "q": "Driver supply in one city fell 15 percent. Build the first level of your driver tree and explain why it must be mutually exclusive and collectively exhaustive.",
+        "rubric": [
+          "Supply equals drivers times hours per driver, so branches are fewer joining, more leaving, or same drivers working fewer hours",
+          "MECE prevents double counting and ensures no cause is missed",
+          "Say which branch you will start with and why",
+          "Write the tree where the interviewer can see it"
+        ]
+      },
+      {
+        "q": "What do you clarify in the first three minutes of a case, and what kind of question should you avoid asking?",
+        "rubric": [
+          "Restate the goal in one sentence and confirm the metric of success",
+          "Ask about baseline, period, scope, recent changes and what decision the analysis informs",
+          "Avoid fishing for every number; ask only what changes the shape of the problem",
+          "Checkpoint with the interviewer before framing"
+        ]
+      },
+      {
+        "q": "You have analysed two of four branches and time is short. How do you prioritise, what do you say about the skipped branches, and how do you close?",
+        "rubric": [
+          "Prioritise by impact and confidence",
+          "Explicitly name the branches you are skipping and why",
+          "Recommend a decision with the quantified reason, the two biggest risks and the next analysis or experiment",
+          "Do the arithmetic aloud so the reasoning is visible"
+        ]
       }
     ]
   },
@@ -704,6 +1384,40 @@
         "url": "https://matplotlib.org/stable/users/explain/text/annotations.html",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "8EMW7io4rSI",
+      "title": "Storytelling with Data | Cole Nussbaumer Knaflic | Talks at Google",
+      "channel": "Talks at Google"
+    },
+    "check": [
+      {
+        "q": "Rewrite 'Churn analysis' as a slide headline and explain what makes the new version an action title.",
+        "rubric": [
+          "State the finding with a number, e.g. basic-plan month-two churn doubled from 6 to 12 percent",
+          "A reader of headlines alone should get the whole story",
+          "The chart beneath exists to prove the claim",
+          "Headlines state findings, not topics"
+        ]
+      },
+      {
+        "q": "Why do you open with the answer instead of narrating your process, and what structure follows the opening sentence?",
+        "rubric": [
+          "People remember the conclusion and whether they trust you",
+          "Inverted pyramid: answer, two or three supporting findings, then detail and caveats",
+          "Those who need only the headline can leave early; challengers know where the evidence is",
+          "If you cannot write the one-sentence answer you are not done analysing"
+        ]
+      },
+      {
+        "q": "You need to show that churn is concentrated in one segment over time. Which chart do you choose, what do you remove, and how do you say the number aloud?",
+        "rubric": [
+          "Line chart for change over time with the one segment coloured and others muted, or a bar chart for categories",
+          "Remove gridlines, extra legend entries, meaningless decimals and dual axes",
+          "Say the change, the baseline, the comparison and what it means in users or dollars",
+          "Separate what the data shows from inference and recommendation"
+        ]
       }
     ]
   }

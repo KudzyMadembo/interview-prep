@@ -5,15 +5,24 @@ import { lessonById, lessonsFor, loadLesson, unitById } from "../content";
 import type { Lesson as LessonRecord } from "../types";
 import Markdown from "../components/Markdown";
 import Chat from "../components/Chat";
+import Video from "../components/Video";
+import LessonCheck from "../components/LessonCheck";
 
+type StepId = "read" | "watch" | "check";
+const LABEL: Record<StepId, string> = { read: "📖 Read", watch: "🎬 Watch", check: "✅ Check" };
+
+/** A lesson is a short session: read it, watch a lecture on it, then prove you understood it. */
 export default function Lesson() {
   const { lessonId = "" } = useParams();
   const { state, lessonDone } = useApp();
   const lesson = lessonById.get(lessonId);
   const [full, setFull] = useState<LessonRecord | undefined>();
+  const [step, setStep] = useState<StepId>("read");
   useEffect(() => {
     let live = true;
     setFull(undefined);
+    setStep("read");
+    window.scrollTo({ top: 0 });
     void loadLesson(lessonId).then((l) => live && setFull(l));
     return () => {
       live = false;
@@ -25,46 +34,100 @@ export default function Lesson() {
   const idx = siblings.findIndex((l) => l.id === lesson.id);
   const next = siblings[idx + 1];
   const done = state.progress.find((p) => p.item_id === lesson.id)?.status === "done";
+  const video = full?.video ?? null;
+  const questions = full?.check ?? [];
+  const steps: StepId[] = ["read", ...(video ? (["watch"] as StepId[]) : []), ...(questions.length ? (["check"] as StepId[]) : [])];
+  const after = (s: StepId): StepId | undefined => steps[steps.indexOf(s) + 1];
+  const go = (s: StepId) => {
+    setStep(s);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+  const nextLink = next ? (
+    <Link className="btn" to={`/lesson/${next.id}`}>Next lesson: {next.title} →</Link>
+  ) : (
+    <Link className="btn" to={`/practice?mode=unit&unit=${lesson.unitId}`}>⚡ Practice this unit</Link>
+  );
 
   return (
     <div className="grid" style={{ gridTemplateColumns: "minmax(0, 1fr)", maxWidth: 820, margin: "0 auto" }}>
       <div className="card">
-        <div className="tiny muted" style={{ textTransform: "uppercase", letterSpacing: 1 }}>
-          <Link to={`/unit/${lesson.unitId}`}>{unit?.title}</Link> · lesson {idx + 1} of {siblings.length}
+        <div className="row between">
+          <div className="tiny muted" style={{ textTransform: "uppercase", letterSpacing: 1 }}>
+            <Link to={`/unit/${lesson.unitId}`}>{unit?.title}</Link> · lesson {idx + 1} of {siblings.length}
+          </div>
+          {done && <span className="pill ok">✓ Passed</span>}
         </div>
         <h1>{lesson.title}</h1>
         <p className="muted">{lesson.summary}</p>
-        {lesson.keyPoints?.length > 0 && (
-          <div className="feedback" style={{ marginBottom: 14 }}>
-            <b>Key points</b>
-            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-              {lesson.keyPoints.map((k, i) => <li key={i}>{k}</li>)}
-            </ul>
+        {steps.length > 1 && (
+          <div className="steps">
+            {steps.map((s) => (
+              <button key={s} className={`step ${s === step ? "active" : ""} ${done && s === "check" ? "done" : ""}`} onClick={() => go(s)}>
+                {LABEL[s]}
+              </button>
+            ))}
           </div>
         )}
-        {full ? <Markdown text={full.body} /> : <p className="muted">Loading lesson…</p>}
-        {full && full.resources?.length > 0 && (
+
+        {step === "read" && (
           <>
+            {lesson.keyPoints?.length > 0 && (
+              <div className="feedback" style={{ marginBottom: 14 }}>
+                <b>Key points</b>
+                <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
+                  {lesson.keyPoints.map((k, i) => <li key={i}>{k}</li>)}
+                </ul>
+              </div>
+            )}
+            {full ? <Markdown text={full.body} /> : <p className="muted">Loading lesson…</p>}
+            {full && full.resources?.length > 0 && (
+              <>
+                <hr />
+                <h3>Go deeper</h3>
+                <ul style={{ paddingLeft: 18 }}>
+                  {full.resources.map((r) => (
+                    <li key={r.url}>
+                      <a href={r.url} target="_blank" rel="noreferrer">{r.title}</a> <span className="muted tiny">{r.type}{r.free === false ? " · paid" : ""}</span>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
             <hr />
-            <h3>Go deeper</h3>
-            <ul style={{ paddingLeft: 18 }}>
-              {full.resources.map((r) => (
-                <li key={r.url}>
-                  <a href={r.url} target="_blank" rel="noreferrer">{r.title}</a> <span className="muted tiny">{r.type}{r.free === false ? " · paid" : ""}</span>
-                </li>
-              ))}
-            </ul>
+            <div className="row">
+              {after("read") === "watch" && <button className="btn-primary" onClick={() => go("watch")}>Next: watch the lecture →</button>}
+              {after("read") === "check" && <button className="btn-primary" onClick={() => go("check")}>Next: check your understanding →</button>}
+              {full && !after("read") && !done && <button className="btn-primary" onClick={() => void lessonDone(lesson.id, lesson.unitId)}>✓ Mark as read (+15 XP)</button>}
+              {(done || (full && !after("read"))) && nextLink}
+            </div>
           </>
         )}
-        <hr />
-        <div className="row">
-          {!done ? (
-            <button className="btn-primary" onClick={() => void lessonDone(lesson.id, lesson.unitId)}>✓ Mark as read (+15 XP)</button>
-          ) : (
-            <span className="pill ok">✓ Read</span>
-          )}
-          {next ? <Link className="btn" to={`/lesson/${next.id}`}>Next: {next.title} →</Link> : <Link className="btn" to={`/practice?mode=unit&unit=${lesson.unitId}`}>⚡ Practice this unit</Link>}
-        </div>
+
+        {step === "watch" && video && (
+          <div className="stack">
+            <p className="small muted">A short lecture on the same idea. Watch for the parts the lesson only mentioned, then explain them back in the check.</p>
+            <Video video={video} />
+            <hr />
+            <div className="row">
+              <button className="btn-sm" onClick={() => go("read")}>← Back to the text</button>
+              {after("watch") === "check" && <button className="btn-primary" onClick={() => go("check")}>I've watched it: check my understanding →</button>}
+              {done && nextLink}
+            </div>
+          </div>
+        )}
+
+        {step === "check" && questions.length > 0 && full && (
+          <div className="stack">
+            <p className="small muted">Three questions, answered aloud or typed. An average of 6/10 passes the lesson and earns the XP; anything less sends you back to the text with the gaps named.</p>
+            <LessonCheck key={lesson.id} lesson={full} questions={questions} passed={done} onPass={async () => { await lessonDone(lesson.id, lesson.unitId); }} />
+            <hr />
+            <div className="row">
+              <button className="btn-sm" onClick={() => go("read")}>← Re-read</button>
+              {video && <button className="btn-sm" onClick={() => go("watch")}>← Re-watch</button>}
+              {done && nextLink}
+            </div>
+          </div>
+        )}
       </div>
       <div className="card">
         <h2>🤖 Ask the coach</h2>

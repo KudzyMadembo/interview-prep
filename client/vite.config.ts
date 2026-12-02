@@ -29,7 +29,7 @@ function contentIndex(): Plugin {
       if (id !== RESOLVED_ID) return undefined;
       for (const f of [...Object.values(LESSON_FILES), ...Object.values(PROBLEM_FILES)]) this.addWatchFile(path.join(contentDir, f));
       const lessons = Object.entries(LESSON_FILES).flatMap(([file, f]) =>
-        read(f).map((l) => ({ id: l.id, unitId: l.unitId, order: l.order, title: l.title, summary: l.summary, keyPoints: l.keyPoints, file })),
+        read(f).map((l) => ({ id: l.id, unitId: l.unitId, order: l.order, title: l.title, summary: l.summary, keyPoints: l.keyPoints, file, hasVideo: Boolean(l.video), hasCheck: Array.isArray(l.check) && l.check.length > 0 })),
       );
       const problems = Object.entries(PROBLEM_FILES).flatMap(([file, f]) =>
         read(f).map((p) => ({ id: p.id, unitId: p.unitId, pattern: p.pattern, order: p.order, title: p.title, difficulty: p.difficulty, file })),

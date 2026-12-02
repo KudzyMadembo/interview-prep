@@ -33,6 +33,40 @@
         "free": true,
         "note": "Free interactive textbook. Good if Python is your main language."
       }
+    ],
+    "video": {
+      "youtubeId": "B2KusJcbVIg",
+      "title": "Array Data Structure Tutorial - Array Time Complexity",
+      "channel": "Tech With Tim"
+    },
+    "check": [
+      {
+        "q": "Why is reading the element at index i of an array O(1) while inserting a new element at index i is O(n)? Explain what the computer actually has to do in each case.",
+        "rubric": [
+          "Elements sit in one contiguous block, so the address of index i is base plus i times the element size, a single arithmetic step",
+          "Inserting in the middle has to shift every element after position i one slot to the right to make room",
+          "In the worst case (inserting at the front) that is n moves, hence O(n)",
+          "Appending at the end avoids the shift, which is why append is cheap"
+        ]
+      },
+      {
+        "q": "A colleague builds a string by writing result += piece inside a loop over n pieces. Explain why this can be quadratic and what you would do instead.",
+        "rubric": [
+          "Strings are immutable, so each += may allocate a new string and copy the whole prefix built so far",
+          "Copying prefixes of length 1, 2, ..., n sums to roughly n squared over 2 characters, so O(n^2) in the worst case",
+          "Collect the pieces in a list and call join once, which computes the total length and copies each character once",
+          "The join approach is O(total output length)"
+        ]
+      },
+      {
+        "q": "You are given an unsorted array and asked to find a value, then told the array will be queried thousands of times. How does sorting change your options, and what does it cost?",
+        "rubric": [
+          "On unsorted data each search is a linear scan, O(n), and there is no way around it with a single pass",
+          "Sorting once costs O(n log n) but then every query can use binary search in O(log n)",
+          "Sorted data also enables two-pointer techniques that would otherwise need nested loops",
+          "The trade-off only pays off when there are many queries relative to the one-time sort"
+        ]
+      }
     ]
   },
   {
@@ -68,6 +102,40 @@
         "url": "https://www.techinterviewhandbook.org/algorithms/array/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "PhgtNY_-CiY",
+      "title": "Prefix Sums - Problems, Code in C++ & Python",
+      "channel": "Errichto Algorithms"
+    },
+    "check": [
+      {
+        "q": "Explain why a prefix-sum array lets you answer the sum of any range l..r in O(1), and why the array is built with one extra slot at index 0.",
+        "rubric": [
+          "pre[i] stores the total of the first i elements, so the sum of l..r inclusive is pre[r+1] minus pre[l]",
+          "Every range sum becomes a single subtraction after one O(n) pass to build the array",
+          "The leading zero slot means a range starting at index 0 needs no special case because pre[0] is 0",
+          "The trade-off is O(n) extra memory in exchange for O(1) per query"
+        ]
+      },
+      {
+        "q": "Walk through the write-pointer technique on the array [3, 1, 3, 2] when removing every 3. Say where read and write are after each step and what the array looks like at the end.",
+        "rubric": [
+          "read scans every index; write only advances when an element is kept",
+          "Step by step: 3 skipped (write stays 0); 1 kept at index 0 (write 1); 3 skipped; 2 kept at index 1 (write 2)",
+          "The first write elements [1, 2] are the answer and write equals the new length, 2",
+          "Elements beyond write are garbage and the input has been mutated"
+        ]
+      },
+      {
+        "q": "When would you refuse to use the in-place write-pointer approach even though it saves memory? What question do you ask the interviewer first?",
+        "rubric": [
+          "In-place destroys the original input, so it is wrong if the caller still needs the data or the input is shared or read-only",
+          "Ask whether mutating the input is allowed before committing to it",
+          "If not allowed, use a new output list at O(n) extra space, or note that order constraints may rule out some in-place tricks",
+          "State the trade-off aloud: O(1) extra space versus preserving the input"
+        ]
       }
     ]
   },
@@ -110,6 +178,40 @@
         "url": "https://neetcode.io/problems/is-anagram",
         "type": "practice",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "k9TUPpGqYTo",
+      "title": "Python Tutorial for Beginners 2: Strings - Working with Textual Data",
+      "channel": "Corey Schafer"
+    },
+    "check": [
+      {
+        "q": "Why does Python string immutability matter for the complexity of your solution, and how does it change the way you build an output string?",
+        "rubric": [
+          "Because a string cannot be modified, every apparent modification creates a brand new string and copies the old contents",
+          "Doing that in a loop can cost O(n^2) in the worst case",
+          "Build a list of pieces and join once so each character is copied a constant number of times, O(n)",
+          "You should not rely on CPython's occasional in-place optimisation; interviewers will not credit it"
+        ]
+      },
+      {
+        "q": "For checking whether two words are anagrams, explain when you would use a 26-element count array versus collections.Counter, and what the space complexity is in each case.",
+        "rubric": [
+          "A 26-slot array works when the alphabet is fixed lowercase ASCII, indexing by ord(ch) minus ord('a')",
+          "That gives O(n) time and O(1) space because the array size does not depend on input length",
+          "Counter handles arbitrary characters including Unicode, with O(k) space for k distinct characters",
+          "Asking 'ASCII or Unicode?' is the clarifying question that decides which to use"
+        ]
+      },
+      {
+        "q": "Why is the two-pointer approach preferred over s[::-1] for a palindrome check that must ignore non-alphanumeric characters? Mention cost and what breaks with the slice approach.",
+        "rubric": [
+          "s[::-1] allocates a full copy of the string, O(n) extra memory, and compares every position even junk ones",
+          "With filtering you would first need to build a cleaned copy, adding another O(n) pass and allocation",
+          "Two pointers from each end skip non-alphanumeric characters as they go and compare in place at O(1) extra space",
+          "Both are O(n) time, but the two-pointer version uses no extra memory and handles the filtering naturally"
+        ]
       }
     ]
   },
@@ -156,6 +258,40 @@
         "free": true,
         "note": "Clear whiteboard explanations of analysis and classic algorithms."
       }
+    ],
+    "video": {
+      "youtubeId": "D6xkbGLQesk",
+      "title": "Introduction to Big O Notation and Time Complexity (Data Structures & Algorithms #7)",
+      "channel": "CS Dojo"
+    },
+    "check": [
+      {
+        "q": "A function runs a loop over n items, then a separate nested double loop over the same n items. Explain how you derive its Big-O and why the first loop disappears from the answer.",
+        "rubric": [
+          "Sequential sections add: O(n) plus O(n^2)",
+          "Nested loops over the same input multiply: n times n gives O(n^2)",
+          "Big-O keeps only the dominant term as n grows, so the O(n) part is dropped",
+          "Constants and lower-order terms are discarded because they do not change the growth rate"
+        ]
+      },
+      {
+        "q": "Explain intuitively why an algorithm that halves its input each step is O(log n), and give an example of such an algorithm.",
+        "rubric": [
+          "Each step cuts the remaining problem in half, so after k steps only n over 2^k remains",
+          "It stops when that reaches 1, meaning k is about log base 2 of n",
+          "Binary search on a sorted array or descending a balanced tree are examples",
+          "Doubling n adds only one more step, which is why log n grows so slowly"
+        ]
+      },
+      {
+        "q": "What is the difference between O(n log n) and O(log n), and why would you say which case, best, average or worst, you are quoting?",
+        "rubric": [
+          "O(log n) is a handful of steps even for huge n; O(n log n) still touches every element at least once, roughly a sort",
+          "O(n log n) is n times larger than O(log n), so they are not interchangeable",
+          "Best, average and worst can differ for the same algorithm, such as quicksort being O(n log n) average but O(n^2) worst",
+          "Stating which case you mean avoids overclaiming and shows you understand where the bound comes from"
+        ]
+      }
     ]
   },
   {
@@ -186,6 +322,40 @@
         "type": "article",
         "free": true,
         "note": "What list, dict and set operations actually cost."
+      }
+    ],
+    "video": {
+      "youtubeId": "BgLTDT03QtU",
+      "title": "Big-O Notation - For Coding Interviews",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "After solving a problem, how do you work out its space complexity? Say what counts, what does not, and why recursion matters.",
+        "rubric": [
+          "Count only extra memory your solution allocates, not the input you were handed",
+          "Data structures you build, such as a map or an output list, count by how they scale with n",
+          "Recursion uses the call stack, so maximum recursion depth counts as space",
+          "State the result in Big-O and name what dominates it"
+        ]
+      },
+      {
+        "q": "Your solution is O(n^2). Explain to the interviewer what happens to it at n equals one thousand, one million and one billion, and what you would do about it.",
+        "rubric": [
+          "At a thousand it is about a million operations, instantly fine",
+          "At a million it is about 10^12 operations, minutes to hours; at a billion about 10^18, which will never finish",
+          "The scale check shows whether the brute force is acceptable for the stated input size",
+          "If the inputs are large, propose the O(n) or O(n log n) alternative and state its trade-off"
+        ]
+      },
+      {
+        "q": "You replaced a nested loop with a hash map and got O(n) time. What trade-off should you state aloud, and when does that trade-off stop being acceptable?",
+        "rubric": [
+          "You spent O(n) extra memory to bring time from O(n^2) to O(n)",
+          "Say the trade-off explicitly rather than just the new time complexity",
+          "It stops working when the data does not fit in memory, such as billions of rows",
+          "Then you would process in chunks, stream, sort on disk or use a database instead of an in-memory map"
+        ]
       }
     ]
   },
@@ -222,6 +392,40 @@
         "url": "https://www.bigocheatsheet.com/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "uhYq27iSk9s",
+      "title": "Top 8 Data Structures for Coding Interviews",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "You need fast lookup by key and also need to iterate the keys in sorted order. Why is a plain hash map not enough, and what would you choose instead?",
+        "rubric": [
+          "A hash map gives average O(1) lookup but has no useful ordering",
+          "Sorted iteration would require sorting the keys every time at O(n log n)",
+          "A balanced BST or a sorted array plus binary search gives O(log n) lookup with order built in",
+          "Name the rejected alternative and why, as the interviewer is grading the reasoning"
+        ]
+      },
+      {
+        "q": "Explain how you would decide between a stack, a queue and a heap for a problem, by describing what question each one answers fastest.",
+        "rubric": [
+          "Stack: you need the most recently added item first, as in undo, bracket matching or DFS",
+          "Queue: you need items in arrival order, as in BFS or task processing",
+          "Heap: you repeatedly need the current min or max among changing items in O(log n)",
+          "The choice follows from which element you need to retrieve next, not from how the data arrives"
+        ]
+      },
+      {
+        "q": "The interviewer says the dataset is 10 billion rows. How does that change your structure choice, and what options do you raise?",
+        "rubric": [
+          "An in-memory map or set of 10 billion entries will not fit in RAM, so the usual O(1) answer is off the table",
+          "Consider streaming through the data in one pass keeping only what is needed",
+          "Consider sorting on disk, external merge, or pushing the work to a database",
+          "Say the memory constraint aloud as the reason for rejecting the in-memory structure"
+        ]
       }
     ]
   },
@@ -265,6 +469,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "MTl8djZFWE0",
+      "title": "What is Amortized Time Complexity? - Dynamic Array",
+      "channel": "Gaurav Sen"
+    },
+    "check": [
+      {
+        "q": "Explain why list.append is called amortised O(1) even though some appends copy the whole array, and how amortised differs from average case.",
+        "rubric": [
+          "When the array is full, append allocates a bigger block and copies everything, O(n) for that one call",
+          "Capacity grows geometrically so copies are rare and the total cost of n appends is O(n), giving O(1) per operation",
+          "Amortised is a guarantee over any sequence of operations; average is an expectation over input distributions",
+          "A hash map's O(1) is average case; a dynamic array's append is amortised"
+        ]
+      },
+      {
+        "q": "Given the recurrence T(n) = 2T(n/2) + O(n), explain how you recognise its solution and name an algorithm with that shape. Then contrast it with T(n) = T(n/2) + O(1).",
+        "rubric": [
+          "Splitting into two halves with linear work to combine gives O(n log n): log n levels each doing O(n) total work",
+          "Merge sort is the standard example",
+          "T(n/2) + O(1) halves the problem with constant work, so O(log n), as in binary search",
+          "Recursive time is calls times work per call; space is the maximum depth times frame size"
+        ]
+      },
+      {
+        "q": "Someone writes a loop over n items that calls x in some_list and nums.pop(0) each iteration and claims O(n). What is wrong, and what should they use?",
+        "rubric": [
+          "in on a list is a linear scan, O(n), so the loop is O(n^2)",
+          "pop(0) shifts every remaining element, also O(n) per call",
+          "Use a set for membership (average O(1)) and collections.deque with popleft for O(1) removal from the front",
+          "Other hidden O(n) costs include slicing, min, max, sum and string concatenation in a loop"
+        ]
+      }
     ]
   },
   {
@@ -299,6 +537,40 @@
         "url": "https://visualgo.net/en/hashtable",
         "type": "tool",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "KyUTuwz_b7Q",
+      "title": "Hash Tables and Hash Functions",
+      "channel": "Computer Science Lessons"
+    },
+    "check": [
+      {
+        "q": "Explain how a hash table achieves O(1) average lookup and under what conditions it degrades to O(n).",
+        "rubric": [
+          "A hash function maps the key to a bucket index so lookup jumps straight to the slot instead of scanning",
+          "Collisions are handled by chaining or probing, and with a good hash and load factor each bucket holds a constant number of items",
+          "If many keys hash to the same bucket, such as with a bad hash function or adversarial keys, lookups scan a long chain and become O(n)",
+          "Interviewers accept average O(1) but expect you to know why the worst case exists"
+        ]
+      },
+      {
+        "q": "Walk through how a hash map turns the brute-force Two Sum from O(n^2) into O(n), and state the trade-off you pay.",
+        "rubric": [
+          "Brute force checks every pair, O(n^2)",
+          "Scan once; for each number check whether target minus number is already in the map, then insert the current number",
+          "Each lookup and insert is average O(1), so the whole pass is O(n)",
+          "The cost is O(n) extra memory for the map"
+        ]
+      },
+      {
+        "q": "When would you choose a set over a map, and why can a Python list not be used as a key in either?",
+        "rubric": [
+          "Use a set when you only need to know whether something has been seen, with no associated value",
+          "Use a map when each key needs a value such as a count or an index",
+          "Keys must be hashable, meaning immutable, so the hash cannot change while the key is stored",
+          "Lists are mutable so they are not hashable; convert to a tuple instead"
+        ]
       }
     ]
   },
@@ -342,6 +614,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "vzdNOK2oB2E",
+      "title": "Group Anagrams - Categorize Strings by Count - Leetcode 49",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain the idea of a canonical key and why it lets you group anagrams in one pass instead of comparing every pair of words.",
+        "rubric": [
+          "A canonical key is a value that is identical for everything that belongs together and different for everything else",
+          "For anagrams, the sorted characters or a tuple of 26 letter counts works as that key",
+          "Each word is inserted into a dictionary under its key, so grouping is one dictionary operation per word",
+          "This replaces O(n^2 * k) pairwise comparison with roughly O(n * k) or O(n * k log k)"
+        ]
+      },
+      {
+        "q": "Compare using tuple(sorted(word)) versus a 26-count tuple as the grouping key. What does each cost per word and when does the difference matter?",
+        "rubric": [
+          "Sorting each word costs O(k log k) for word length k",
+          "Counting characters into a 26-slot tuple costs O(k) but assumes a fixed lowercase alphabet",
+          "For short words the difference is negligible; for long strings or many words the count tuple wins",
+          "Say which you chose and why, and note that the key must be immutable, so a tuple not a list"
+        ]
+      },
+      {
+        "q": "Describe the two-pass shape used for 'first non-repeating character' and explain why the space complexity is not simply O(n).",
+        "rubric": [
+          "First pass builds a frequency map of the string in O(n)",
+          "Second pass scans the original string in order and returns the first character whose count is 1",
+          "Space is O(number of distinct keys), which for a fixed alphabet is O(1), not O(n)",
+          "The same shape solves majority element and top-k frequent"
+        ]
+      }
     ]
   },
   {
@@ -378,6 +684,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "fFVZt-6sgyo",
+      "title": "Subarray Sum Equals K - Prefix Sums - Leetcode 560 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "In the prefix-sum-plus-map solution for counting subarrays that sum to k, why do you seed the map with {0: 1}, and what goes wrong if you insert the current prefix before looking it up?",
+        "rubric": [
+          "Every subarray sum is prefix[j] minus prefix[i], so you look up how many earlier prefixes equal current prefix minus k",
+          "The seed {0: 1} represents the empty prefix so subarrays starting at index 0 are counted",
+          "If you insert before looking up, an element pairs with itself when k is 0 and overcounts",
+          "The result is O(n) time and O(n) space, replacing the O(n^2) double loop"
+        ]
+      },
+      {
+        "q": "Explain why the set-based longest consecutive sequence algorithm is O(n) even though it contains a while loop inside a for loop.",
+        "rubric": [
+          "Only numbers with no predecessor in the set start a walk, so each run is counted from its start exactly once",
+          "Every number is visited by at most one upward walk",
+          "Total work across all walks is bounded by n set lookups, each average O(1)",
+          "This beats sorting first, which would be O(n log n)"
+        ]
+      },
+      {
+        "q": "Give two situations where a hash map is the wrong tool and say what you would use instead in each.",
+        "rubric": [
+          "When you need ordering, such as sorted output, min/max or next larger key, a map has no order; use a sorted structure, heap or balanced tree",
+          "When the data will not fit in memory, use streaming, external sorting or a database",
+          "When worst-case guarantees matter under adversarial keys, a balanced tree gives guaranteed O(log n) versus the map's average O(1)",
+          "Python dict insertion order since 3.7 is a feature to use deliberately, not a substitute for a sorted structure"
+        ]
+      }
     ]
   },
   {
@@ -408,6 +748,40 @@
         "free": true,
         "note": "Best practices before, during and after the interview."
       }
+    ],
+    "video": {
+      "youtubeId": "uQdy914JRKQ",
+      "title": "How to Crack a Google Coding Interview - An Ex-Googler’s Guide",
+      "channel": "CS Dojo"
+    },
+    "check": [
+      {
+        "q": "Why does restating the problem in your own words before coding reduce your risk, and what signal does it send to the interviewer?",
+        "rubric": [
+          "It exposes misunderstandings while they are cheap to fix, before you have written code based on them",
+          "The interviewer's nod confirms you are solving the problem they asked",
+          "It shows a habit of checking requirements, which is how real engineering work starts",
+          "It also buys a moment to think before committing to an approach"
+        ]
+      },
+      {
+        "q": "List the clarifying questions you would ask for 'return the index of a target in an array' and explain how each answer could change your algorithm.",
+        "rubric": [
+          "Is the array sorted? Sorted allows binary search at O(log n) instead of a scan",
+          "Are there duplicates, and which index should be returned if so?",
+          "How large is the input and can it be empty? This affects whether O(n) is acceptable and what edge cases exist",
+          "What should be returned on failure: -1, None or an exception?"
+        ]
+      },
+      {
+        "q": "Explain why working through one small example by hand with the interviewer is worth the time, and what makes a good example.",
+        "rubric": [
+          "It makes the expected output concrete so both of you agree on what correct means",
+          "The same example becomes your test case when tracing the code later",
+          "A good example is small enough to trace by hand but not trivial, ideally touching one edge such as a duplicate or boundary",
+          "It often reveals the pattern or structure the solution needs"
+        ]
+      }
     ]
   },
   {
@@ -436,6 +810,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "VspnuqbUFak",
+      "title": "Thinking Out Loud: How Explaining Your Thought Process Can Boost Your Coding Interview Performance",
+      "channel": "Booly from AlgoCademy"
+    },
+    "check": [
+      {
+        "q": "Why should you state the brute-force solution and its complexity before jumping to the optimised one?",
+        "rubric": [
+          "It guarantees you have a working answer on the table even if the optimisation stalls",
+          "It gives you a baseline to improve and a complexity to compare against",
+          "It shows the interviewer your reasoning path rather than a memorised answer",
+          "Interviewers grade reasoning, and there is often no single right answer"
+        ]
+      },
+      {
+        "q": "You are stuck and have been silent for a while. Explain why silence is costly and give an example of what you would say instead.",
+        "rubric": [
+          "The interviewer cannot grade what they cannot hear, so silence reads as no progress",
+          "Narrate the options you are weighing, for example 'I am considering whether sorting first would help'",
+          "Naming the stuck point invites a hint, which is a normal part of the interview",
+          "Thirty seconds of silence is roughly the limit before it becomes a problem"
+        ]
+      },
+      {
+        "q": "Walk through how you would present a choice between a hash map solution and a sort-based solution aloud, including how you decide.",
+        "rubric": [
+          "Name both options with their costs: hash map O(n) time with O(n) space; sorting O(n log n) time with O(1) extra space",
+          "Tie the decision to the constraints given, such as input size or memory limits",
+          "Say which one you pick and why in one sentence",
+          "If the interviewer hints toward one, take the hint graciously"
+        ]
+      }
     ]
   },
   {
@@ -457,6 +865,40 @@
         "url": "https://www.techinterviewhandbook.org/coding-interview-cheatsheet/#after-coding",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "JDGMFwb5330",
+      "title": "How to Dry Run Code with Test Cases in a Coding Interview | AlgoCademy Podcast",
+      "channel": "Booly from AlgoCademy"
+    },
+    "check": [
+      {
+        "q": "You wrote a divide(a, b) function. Explain why testing it with 50/2 and 100/4 is weak, and which inputs you would use instead.",
+        "rubric": [
+          "Those two cases exercise the same happy path and share your assumptions, so they cannot find bugs",
+          "Test b equals 0, negative numbers, floats versus integers, and non-numeric or missing input",
+          "Users do not know your assumptions, so inputs will arrive that you did not picture",
+          "Each case should probe a different way the code could break"
+        ]
+      },
+      {
+        "q": "Why trace your code line by line on the agreed example before saying 'done', rather than just reading it over?",
+        "rubric": [
+          "Reading confirms what you meant; tracing with actual values shows what the code does",
+          "Off-by-one and pointer errors only appear when you track variable values step by step",
+          "It demonstrates verification to the interviewer, which is part of the grade",
+          "Finding your own bug is far better than having the interviewer find it"
+        ]
+      },
+      {
+        "q": "Your function receives an empty list. Explain how you decide between raising, returning None and returning a default, and why you must state the choice.",
+        "rubric": [
+          "The right behaviour depends on what the caller can handle, so make it a deliberate decision",
+          "Raising fails loudly and is good for programmer errors; returning None or a default suits expected empty cases",
+          "Pick one, justify it and apply it consistently",
+          "Stating it aloud shows you considered the edge rather than stumbled into a behaviour"
+        ]
       }
     ]
   },
@@ -494,6 +936,40 @@
         "type": "tool",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "XKu_SEDAykw",
+      "title": "How to: Work at Google — Example Coding/Engineering Interview",
+      "channel": "Life at Google"
+    },
+    "check": [
+      {
+        "q": "Why do you want a volume of practice mocks before the mock with a real engineer, and what makes a self-mock realistic enough to count?",
+        "rubric": [
+          "The real mock should be a measurement of where you are, not a first attempt",
+          "Repetition makes clarifying, narrating and testing automatic under pressure",
+          "A realistic self-mock is timed, around 45 minutes, with camera on and talking aloud throughout",
+          "Peer mocks add the unpredictability of another person"
+        ]
+      },
+      {
+        "q": "After recording a self-mock, what are the specific failure patterns you watch for, and why is recording better than remembering?",
+        "rubric": [
+          "Silence longer than about 30 seconds",
+          "Skipping clarification and jumping straight to code",
+          "Skipping testing or declaring done without a trace",
+          "Memory flatters you; the recording shows what the interviewer actually experienced"
+        ]
+      },
+      {
+        "q": "Explain how you would score a mock with a rubric and use the log over several weeks.",
+        "rubric": [
+          "Score separate dimensions such as clarification, communication, correctness and testing rather than one overall feeling",
+          "Log the scores after every mock so trends are visible",
+          "Pick the lowest-scoring dimension as the focus for the next week's practice",
+          "Aim for consistent scores before booking the real mock"
+        ]
+      }
     ]
   },
   {
@@ -521,6 +997,40 @@
         "url": "https://www.freecodecamp.org/news/data-structure-and-algorithm-patterns-for-leetcode-interviews/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "MK-NZ4hN7rs",
+      "title": "Sliding Window Technique - Algorithmic Mental Models",
+      "channel": "Ryan Schachte"
+    },
+    "check": [
+      {
+        "q": "What words in a problem statement tell you to try a sliding window, and why do those cues point at a window specifically?",
+        "rubric": [
+          "Words like subarray, substring, contiguous, longest or shortest with at most k",
+          "Contiguous means the answer is a range defined by two edges, which is exactly what a window tracks",
+          "The running state over the range can be updated incrementally as edges move instead of recomputed",
+          "That incremental update is what turns O(n^2) into O(n)"
+        ]
+      },
+      {
+        "q": "Explain the difference between a fixed-size window and a variable-size window, and give one problem for each.",
+        "rubric": [
+          "Fixed size: the window length k is given; slide by adding one element and removing one, as in max sum of k consecutive elements",
+          "Variable size: the window grows until a condition breaks and shrinks until it holds again, as in longest substring without repeats",
+          "Fixed windows need no inner loop; variable windows need a shrink loop with a condition check",
+          "Both keep a running state such as a sum or count map"
+        ]
+      },
+      {
+        "q": "Why does the two-pointer technique usually require sorted input when the pointers start at opposite ends? What is lost if the input is unsorted?",
+        "rubric": [
+          "The decision to move left or right depends on knowing that one side holds smaller values and the other larger",
+          "In sorted data, moving a pointer safely discards elements that cannot be part of a better answer",
+          "On unsorted data there is no such guarantee, so you could skip the real answer",
+          "Sorting first costs O(n log n) which you must state; fast/slow pointers are a different variant that does not need sorting"
+        ]
       }
     ]
   },
@@ -558,6 +1068,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "jzZsG8n2R9A",
+      "title": "3Sum - Leetcode 15 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "In two-sum on a sorted array with pointers at both ends, prove why moving the left pointer when the sum is too small cannot skip a valid answer.",
+        "rubric": [
+          "If nums[lo] + nums[hi] is less than the target, nums[lo] is too small to pair with nums[hi]",
+          "Every other candidate partner for nums[lo] lies between lo and hi and is at most nums[hi], so it also gives a sum that is too small",
+          "Therefore nums[lo] cannot be in any answer and discarding it is safe",
+          "The symmetric argument justifies moving hi when the sum is too large"
+        ]
+      },
+      {
+        "q": "Explain how 3Sum reaches O(n^2), where the sort cost goes, and how you avoid duplicate triples.",
+        "rubric": [
+          "Sort first at O(n log n), then fix each nums[i] in an outer loop and run an opposite-ends scan on the rest, O(n) per i",
+          "Total O(n^2), which absorbs the sort cost as a lower-order term",
+          "Skip i when nums[i] equals nums[i-1]",
+          "After finding a triple, advance lo past equal values so the same triple is not reported again"
+        ]
+      },
+      {
+        "q": "Describe the slow/fast same-direction variant and say how it differs from the opposite-ends variant in what the pointers mean.",
+        "rubric": [
+          "Both pointers move left to right; slow marks the end of the processed or kept region, fast scans every element",
+          "When fast finds an element to keep, it is written at slow and slow advances",
+          "Opposite-ends pointers converge and each move discards a candidate; same-direction pointers partition the array into done and unexplored",
+          "Used for remove duplicates, move zeroes and partition problems, O(n) time and O(1) space"
+        ]
+      }
     ]
   },
   {
@@ -594,6 +1138,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "wiGpQwVHdE0",
+      "title": "Longest Substring Without Repeating Characters - Leetcode 3 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "The variable-window template has a while loop inside a for loop. Explain why it is still O(n).",
+        "rubric": [
+          "right advances once per iteration, so each element is added exactly once",
+          "left only moves rightward and never passes right + 1, so each element is removed at most once",
+          "Total pointer movement is bounded by 2n, giving O(n) regardless of the nesting",
+          "The state updates per step must themselves be O(1) for this to hold"
+        ]
+      },
+      {
+        "q": "Why do 'longest' problems record the answer after the shrink loop while 'shortest' problems record inside it?",
+        "rubric": [
+          "After shrinking, the window is guaranteed valid, so that is the moment a longest-valid window can be measured",
+          "For shortest problems the window is valid before you shrink and becomes invalid when you shrink too far",
+          "So you record each valid window size inside the loop just before removing the left element",
+          "Getting this placement wrong gives off-by-one or wrong answers even with correct state tracking"
+        ]
+      },
+      {
+        "q": "How would you solve 'exactly k distinct characters' using the 'at most k' template, and why does that work?",
+        "rubric": [
+          "The direct template handles at most k because the condition is monotonic: shrinking never increases distinct count",
+          "Exactly k is not monotonic, so a single window does not work",
+          "Count windows with at most k and subtract windows with at most k minus 1",
+          "The difference is exactly the windows with precisely k distinct values"
+        ]
+      }
     ]
   },
   {
@@ -621,6 +1199,40 @@
         "url": "https://www.techinterviewhandbook.org/algorithms/stack/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "wjI1WNcIntg",
+      "title": "Data Structures: Stacks and Queues",
+      "channel": "HackerRank"
+    },
+    "check": [
+      {
+        "q": "Why is using a Python list with pop(0) as a queue an interview mistake, and what do you use instead?",
+        "rubric": [
+          "pop(0) shifts every remaining element down, so it is O(n) per dequeue",
+          "A loop that dequeues n items becomes O(n^2)",
+          "collections.deque gives O(1) append and popleft",
+          "A list is fine as a stack because append and pop at the end are O(1)"
+        ]
+      },
+      {
+        "q": "Explain why a stack is the natural structure for matching brackets, and what you check when the input ends.",
+        "rubric": [
+          "The most recently opened bracket must be the first one closed, which is last-in-first-out",
+          "Push opening brackets; on a closing bracket pop and check it matches, failing if the stack is empty or mismatched",
+          "At the end the stack must be empty or there were unclosed brackets",
+          "O(n) time with O(n) worst-case stack space"
+        ]
+      },
+      {
+        "q": "A priority queue is also called a queue. Explain why it is a different structure from a FIFO queue and when you would reach for each.",
+        "rubric": [
+          "A FIFO queue returns items in arrival order with O(1) operations",
+          "A priority queue returns the smallest or largest item regardless of arrival order, usually via a heap at O(log n) per operation",
+          "Use FIFO for BFS and fair processing; use a heap when you repeatedly need the min or max",
+          "Choosing a heap when order of arrival is what matters, or vice versa, gives wrong behaviour"
+        ]
       }
     ]
   },
@@ -664,6 +1276,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "cTBiBSnjO3c",
+      "title": "Daily Temperatures - Monotonic Stack - Leetcode 739 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Walk through the monotonic stack on temperatures [73, 74, 71, 76] aloud, saying what is on the stack after each step and what gets resolved.",
+        "rubric": [
+          "Push index 0 (73). 74 arrives: pop 0 and resolve it to distance 1, then push 1",
+          "71 arrives: smaller than 74 so just push 2; stack is [1, 2] with decreasing values",
+          "76 arrives: pop 2 (distance 1) and pop 1 (distance 2), then push 3",
+          "Index 3 is never resolved so its answer is 0; result [1, 2, 1, 0]"
+        ]
+      },
+      {
+        "q": "Explain why the monotonic stack algorithm is O(n) despite the while loop, and why you store indices rather than values.",
+        "rubric": [
+          "Each index is pushed exactly once and popped at most once, so total pops across the run are at most n",
+          "Nested loops are not automatically quadratic; the amortised argument is what the interviewer wants to hear",
+          "Indices let you compute distances and look up values; values alone cannot recover positions",
+          "Most problems in the family ask about distances or positions"
+        ]
+      },
+      {
+        "q": "Evaluating Reverse Polish notation with a stack, what two details commonly break solutions and why?",
+        "rubric": [
+          "Operand order: when you pop for a binary operator, the first pop is the right operand and the second is the left",
+          "Subtraction and division are not commutative so swapping operands gives wrong answers",
+          "Integer division must truncate toward zero, which Python's // does not do for negatives",
+          "The stack holds partial results and the top is what the next operator consumes"
+        ]
+      }
     ]
   },
   {
@@ -706,6 +1352,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "DfljaUwZsOk",
+      "title": "Sliding Window Maximum - Monotonic Queue - Leetcode 239",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain the two-stack queue and justify the claim that dequeue is amortised O(1) even though one call can be O(n).",
+        "rubric": [
+          "Enqueue pushes onto an inbox stack; dequeue pops from an outbox stack, refilling it from the inbox only when it is empty",
+          "Reversing the inbox into the outbox restores arrival order because two reversals cancel",
+          "Each element moves from inbox to outbox exactly once in its lifetime",
+          "So n operations cost O(n) total, which is amortised O(1) per operation"
+        ]
+      },
+      {
+        "q": "For sliding window maximum, explain what invariant the deque maintains and why the front is always the window maximum.",
+        "rubric": [
+          "The deque holds indices whose values are decreasing from front to back",
+          "Before pushing a new index, pop from the back any index whose value is smaller, because it can never be the maximum while the new element is in the window",
+          "Pop from the front when that index has left the window",
+          "The front is therefore the largest in-window value, and each index enters and leaves once so the whole thing is O(n)"
+        ]
+      },
+      {
+        "q": "Why is collections.deque the right structure for BFS but the wrong one if you need to read the element in the middle? Describe how level-order BFS processes one level at a time.",
+        "rubric": [
+          "deque gives O(1) at both ends but indexing the middle is O(n) because it is a linked list of blocks",
+          "If random access is needed, a list or array is the right choice",
+          "In level-order BFS record len(queue) before the inner loop and process exactly that many nodes",
+          "Nodes enqueued during the inner loop belong to the next level"
+        ]
+      }
     ]
   },
   {
@@ -739,6 +1419,40 @@
         "url": "https://visualgo.net/en/list",
         "type": "tool",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "njTh_OwMljA",
+      "title": "Data Structures: Linked Lists",
+      "channel": "HackerRank"
+    },
+    "check": [
+      {
+        "q": "Compare a linked list and an array for inserting in the middle and for accessing the k-th element. Explain why each wins where it does.",
+        "rubric": [
+          "Linked list insert at a known node is O(1) because you only rewire two pointers; an array shifts elements, O(n)",
+          "Array access by index is O(1) via address arithmetic; a linked list must walk k nodes, O(n)",
+          "Linked lists give up random access to gain cheap insertion and deletion",
+          "Choose based on which operation dominates"
+        ]
+      },
+      {
+        "q": "Explain how a dummy head node simplifies insert and delete, and give one case that would otherwise need special handling.",
+        "rubric": [
+          "The dummy sits before the real head so every real node has a predecessor",
+          "Deleting the first node becomes the same pointer rewiring as deleting any other node",
+          "Without it, deleting the head or inserting into an empty list needs a separate branch",
+          "Return dummy.next as the real head, which may be None"
+        ]
+      },
+      {
+        "q": "List the edge cases you would test for any linked-list function and say why each one tends to break naive code.",
+        "rubric": [
+          "Empty list: head is None and dereferencing head.next crashes",
+          "Single node: loops that assume at least two nodes misbehave",
+          "Operations at the head or tail: the pointer before or after does not exist",
+          "Cycles if the input might contain them, otherwise traversal never terminates"
+        ]
       }
     ]
   },
@@ -782,6 +1496,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "gBTe7lFR3vc",
+      "title": "Linked List Cycle - Floyd's Tortoise and Hare - Leetcode 141 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Walk through iterative reversal on a two-node list A -> B aloud, naming prev, cur and nxt at each step, and say which line is the dangerous one.",
+        "rubric": [
+          "Start prev None, cur A. Save nxt B, set A.next to None, then prev A, cur B",
+          "Save nxt None, set B.next to A, then prev B, cur None; loop ends and prev B is the new head",
+          "The dangerous line is overwriting cur.next before saving nxt, which loses the rest of the list",
+          "Empty and single-node lists work without special code, which is worth saying"
+        ]
+      },
+      {
+        "q": "Explain why fast and slow pointers must meet if there is a cycle, and how you then locate the cycle's entry node.",
+        "rubric": [
+          "Once both are inside the cycle, fast gains one node on slow each step, so the gap shrinks to zero and they meet",
+          "If there is no cycle, fast reaches None and you stop",
+          "After meeting, reset one pointer to head and move both one step at a time; they meet at the cycle entry",
+          "O(n) time and O(1) space, versus O(n) space for a visited set"
+        ]
+      },
+      {
+        "q": "When would you avoid the recursive reversal in Python even though it is elegant, and how does the middle-finding loop behave on even-length lists?",
+        "rubric": [
+          "Recursion uses O(n) call stack and Python's default limit is around 1000, so long lists crash",
+          "Prefer the iterative O(1) space version unless asked otherwise, and say why",
+          "With slow and fast both starting at head, an even-length list returns the second middle node",
+          "Starting fast at head.next returns the first middle; ask the interviewer which they want"
+        ]
+      }
     ]
   },
   {
@@ -818,6 +1566,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "7ABFKPK2hD4",
+      "title": "LRU Cache - Twitch Interview Question - Leetcode 146",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain why an LRU cache needs both a hash map and a doubly linked list, and what each structure contributes.",
+        "rubric": [
+          "The map gives O(1) lookup from key to node",
+          "The doubly linked list keeps recency order so the least recently used item is at one end for O(1) eviction",
+          "Doubly linked is required so a node can be unlinked from the middle in O(1) and moved to the front",
+          "Neither structure alone achieves O(1) for get and put together"
+        ]
+      },
+      {
+        "q": "When merging two sorted linked lists, why splice nodes instead of copying values, and why attach the leftover list in one step?",
+        "rubric": [
+          "Splicing reuses existing nodes, so extra space is O(1) and node identity is preserved",
+          "Copying values would allocate n plus m new nodes",
+          "When one list runs out, the other is already sorted, so tail.next equals the remainder finishes in O(1)",
+          "Using <= when comparing keeps the merge stable"
+        ]
+      },
+      {
+        "q": "For merging k sorted lists, explain why a heap is used and what the complexity is compared with merging pairs naively.",
+        "rubric": [
+          "The heap holds one node from each list so the global minimum is found in O(log k) instead of scanning k heads",
+          "Each of the N total nodes is pushed and popped once, giving O(N log k)",
+          "Merging list 1 with 2, then with 3 and so on reprocesses early nodes repeatedly, O(N * k) in the worst case",
+          "Store a tiebreaker such as list index in the heap tuple so nodes are never compared directly"
+        ]
+      }
     ]
   },
   {
@@ -852,6 +1634,40 @@
         "url": "https://visualgo.net/en/sorting",
         "type": "tool",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "P3YID7liBug",
+      "title": "Algorithms: Binary Search",
+      "channel": "HackerRank"
+    },
+    "check": [
+      {
+        "q": "Explain why binary search requires sorted input and what goes wrong if you run it on unsorted data.",
+        "rubric": [
+          "Each step compares the middle with the target and discards half based on which side the target must be on",
+          "That inference only holds if everything left of mid is smaller and everything right is larger",
+          "On unsorted data the discarded half may contain the target, so the search returns a wrong answer silently",
+          "If the data is unsorted you either sort first at O(n log n) or scan linearly at O(n)"
+        ]
+      },
+      {
+        "q": "Describe the classic off-by-one bug in binary search and the discipline you use to avoid it.",
+        "rubric": [
+          "Mixing an inclusive hi with a loop condition or update meant for an exclusive hi causes infinite loops or missed elements",
+          "Decide up front whether hi is inclusive or exclusive and keep the loop condition and updates consistent with that choice",
+          "Make sure each iteration strictly shrinks the range so the loop terminates",
+          "Trace a two-element array by hand to check the boundaries"
+        ]
+      },
+      {
+        "q": "What does Python's built-in sort cost in time and space, and why does knowing it is stable matter in practice?",
+        "rubric": [
+          "Timsort runs in O(n log n) time with O(n) auxiliary space",
+          "Stable means equal keys keep their original relative order",
+          "That lets you sort by a secondary key first and then by the primary key to get a multi-level sort",
+          "Quicksort by contrast is not stable and has an O(n^2) worst case"
+        ]
       }
     ]
   },
@@ -895,6 +1711,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "GU7DpgHINWQ",
+      "title": "Binary Search tutorial (C++ and Python)",
+      "channel": "Errichto Algorithms"
+    },
+    "check": [
+      {
+        "q": "Explain the 'first true' view of binary search and the two invariants that make the lo/hi template correct.",
+        "rubric": [
+          "Treat the problem as a predicate that is false for a prefix of positions and true afterwards, and find the first true",
+          "Invariant one: everything before lo is false. Invariant two: everything at or after hi is true",
+          "Starting hi at n represents the case where nothing is true",
+          "Because mid is strictly less than hi, lo = mid + 1 always makes progress and the loop ends with lo equal to hi"
+        ]
+      },
+      {
+        "q": "Using the boundary template, how do you compute lower bound, upper bound and the count of a value x in a sorted array?",
+        "rubric": [
+          "Lower bound is the first index where a[i] >= x",
+          "Upper bound is the first index where a[i] > x",
+          "The count of x is upper bound minus lower bound",
+          "bisect_left and bisect_right provide these for explicit sorted lists"
+        ]
+      },
+      {
+        "q": "For 'minimum eating speed to finish all bananas in h hours', explain why binary search applies even though there is no sorted array, and state the complexity.",
+        "rubric": [
+          "Feasibility is monotonic in speed: if a speed works, every faster speed also works",
+          "So you binary search over the range of possible speeds for the first feasible one",
+          "Each check costs O(n) to compute total hours for a given speed",
+          "Total is O(n log(range)) where range is the maximum pile size"
+        ]
+      }
     ]
   },
   {
@@ -937,6 +1787,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "es2T6KY45cA",
+      "title": "Merge Sort vs Quick Sort",
+      "channel": "udiprod"
+    },
+    "check": [
+      {
+        "q": "Compare merge sort and quicksort on worst-case time, extra space and stability, and say when you would pick each.",
+        "rubric": [
+          "Merge sort is O(n log n) in every case, uses O(n) extra space and is stable",
+          "Quicksort is O(n log n) on average but O(n^2) in the worst case, is in place with O(log n) stack, and is not stable",
+          "Random pivots make quicksort's worst case extremely unlikely",
+          "Pick merge sort for linked lists, external sorting or when stability matters; quicksort for in-memory arrays when space is tight"
+        ]
+      },
+      {
+        "q": "Explain what sort stability means and show with a tiny example why it lets you sort by a secondary key and then the primary key.",
+        "rubric": [
+          "Stable means items with equal keys keep their original relative order",
+          "Example: sort records by name, then stably sort by department; within each department names remain alphabetical",
+          "An unstable sort could scramble the secondary order",
+          "Python's sort is stable and accepts a key function, so a tuple key does both levels in one call"
+        ]
+      },
+      {
+        "q": "Describe the sort-then-scan pattern with an interval problem, and explain when counting sort would beat a comparison sort.",
+        "rubric": [
+          "Sort intervals by start in O(n log n); then one linear pass merges or detects overlaps by comparing each with the previous",
+          "Paying O(n log n) once makes the rest linear instead of checking all pairs at O(n^2)",
+          "Counting sort is O(n + k) when values are small integers bounded by k, avoiding the n log n comparison lower bound",
+          "Say what k is, because large k makes counting sort worse than comparison sorting"
+        ]
+      }
     ]
   },
   {
@@ -971,6 +1855,40 @@
         "url": "https://visualgo.net/en/bst",
         "type": "tool",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "oSWTXtMglKE",
+      "title": "Data Structures: Trees",
+      "channel": "HackerRank"
+    },
+    "check": [
+      {
+        "q": "Explain why in-order traversal of a BST produces sorted output, referring to the BST property.",
+        "rubric": [
+          "In-order visits left subtree, then the node, then the right subtree",
+          "The BST property says everything in the left subtree is smaller than the node and everything in the right is larger",
+          "So every node is emitted after all smaller values and before all larger values",
+          "Applied recursively at every level this yields ascending order"
+        ]
+      },
+      {
+        "q": "Why can a BST degrade to O(n) per operation, what input causes it, and what do balanced trees change?",
+        "rubric": [
+          "Operations cost O(height); a balanced tree has height about log n",
+          "Inserting already sorted data makes every node a right child, forming a chain with height n, effectively a linked list",
+          "Balanced trees such as AVL or red-black rebalance on insert and delete to keep height O(log n)",
+          "This is why the O(log n) claim must be qualified with 'when balanced'"
+        ]
+      },
+      {
+        "q": "When writing a recursive tree function such as max depth, why define the base case for a null node first, and what are the time and space complexities?",
+        "rubric": [
+          "Null is where recursion stops and also represents the empty tree, so handling it first removes special cases for leaves",
+          "Max depth is 1 plus the larger of the two subtree depths, with null returning 0",
+          "Time is O(n) because each node is visited once",
+          "Space is O(height) for the call stack, which is O(log n) when balanced and O(n) when degenerate"
+        ]
       }
     ]
   },
@@ -1014,6 +1932,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "gm8DUJJhmY4",
+      "title": "Binary tree traversal: Preorder, Inorder, Postorder",
+      "channel": "mycodeschool"
+    },
+    "check": [
+      {
+        "q": "You are asked for the maximum depth of a binary tree and, separately, for the values at each level. Explain which traversal you would reach for in each case and why the order matters.",
+        "rubric": [
+          "Depth is a subtree property, so post-order DFS: compute left and right depths first, then combine with 1 + max.",
+          "Per-level output means BFS with a deque, snapshotting the queue length so each loop iteration handles exactly one level.",
+          "The choice is driven by the question's wording ('per level' or 'nearest' versus 'height', 'path', 'subtree').",
+          "Both visit every node once, so time is O(n); the difference is in what state you carry, not in cost."
+        ]
+      },
+      {
+        "q": "An interviewer says 'now do it without recursion'. Walk through how the iterative in-order traversal works and why it needs a different shape from the iterative pre-order version.",
+        "rubric": [
+          "Pre-order can push the node and then its children because the node is processed immediately on pop.",
+          "In-order must defer the node until its whole left spine has been visited, so you push all left children first, pop, process, then move to the right child.",
+          "The explicit stack replaces the call stack, so space is still O(h) for tree height h.",
+          "Knowing both shows the interviewer you understand what the recursion was doing, not just the template."
+        ]
+      },
+      {
+        "q": "Why is it misleading to say the space complexity of a recursive tree DFS is O(log n), and what should you say instead?",
+        "rubric": [
+          "Recursion depth equals the height of the tree, not log of the node count in general.",
+          "O(log n) only holds for a balanced tree; a skewed tree degenerates to a linked list and depth becomes O(n).",
+          "State it as O(h) and then name both cases explicitly so the interviewer hears you know the worst case.",
+          "Deep recursion can also hit Python's recursion limit around 1,000, which is why iterative versions matter."
+        ]
+      }
     ]
   },
   {
@@ -1056,6 +2008,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "s6ATEkipzow",
+      "title": "Validate Binary Search Tree - Depth First Search - Leetcode 98",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "A candidate validates a BST by checking that each node is greater than its left child and less than its right child. Give a tiny tree where this passes but the tree is not a valid BST, and explain the fix.",
+        "rubric": [
+          "Example: root 10, left child 5, and 5's right child 12. Each local check passes, but 12 sits in the left subtree of 10, violating the BST rule.",
+          "The BST property is about the whole subtree, not just immediate children, so a node must respect every ancestor's bound.",
+          "Fix: pass a (low, high) range down the recursion and tighten one side at each step; a node must lie strictly inside its range.",
+          "Alternative fix: an in-order traversal must produce a strictly increasing sequence."
+        ]
+      },
+      {
+        "q": "Explain how finding the lowest common ancestor differs between a BST and a general binary tree, and why the BST version is cheaper.",
+        "rubric": [
+          "In a BST you walk down from the root: if both targets are smaller go left, if both are larger go right, otherwise the current node is the LCA.",
+          "That is a single path, so O(h) time and O(1) extra space with no recursion needed.",
+          "In a general tree you have no ordering, so you use post-order DFS: each subtree reports whether it found a target, and the first node where both sides (or the node itself plus one side) report a match is the LCA.",
+          "The general version visits every node, so it is O(n)."
+        ]
+      },
+      {
+        "q": "Why does serialising a tree with pre-order plus an explicit null marker make deserialisation unambiguous, and what breaks if you drop the null markers?",
+        "rubric": [
+          "Pre-order writes the root first, so the deserialiser always knows the next token is the root of the current subtree.",
+          "Null markers tell the reader exactly where a subtree ends, so recursion can rebuild left then right from a single token stream.",
+          "Without nulls the same value sequence could describe many different tree shapes, so you would need a second traversal (such as in-order) to disambiguate.",
+          "Deserialising with an iterator over tokens mirrors the recursion exactly and runs in O(n)."
+        ]
+      }
     ]
   },
   {
@@ -1089,6 +2075,40 @@
         "url": "https://visualgo.net/en/heap",
         "type": "tool",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "wptevk0bshY",
+      "title": "Priority Queue Introduction",
+      "channel": "WilliamFiset"
+    },
+    "check": [
+      {
+        "q": "Explain how a binary heap gives O(1) access to the minimum while keeping inserts and removals at O(log n). What property of the structure makes both possible?",
+        "rubric": [
+          "The heap property guarantees every parent is no larger than its children, so the minimum is always at the root, readable in O(1).",
+          "It is a complete binary tree stored in an array, so parent and child positions are computed arithmetically with no pointers.",
+          "Insert appends at the end and sifts up; pop swaps the last element into the root and sifts down. Each sift moves along one root-to-leaf path of length log n.",
+          "The heap is not fully sorted; only the root is guaranteed, which is what makes it cheaper than a sorted structure."
+        ]
+      },
+      {
+        "q": "You need the k largest items from a stream of n numbers. Why would you keep a min-heap of size k rather than a max-heap, and what is the complexity?",
+        "rubric": [
+          "A min-heap of size k keeps the k largest seen so far, with the smallest of them at the root ready to be evicted.",
+          "For each new item, compare with the root; if larger, pop and push, so each step costs O(log k).",
+          "Total O(n log k) time and O(k) space, which beats sorting at O(n log n) when k is much smaller than n.",
+          "A max-heap of all n items would cost O(n) space and give you the top item, not an efficient top-k window."
+        ]
+      },
+      {
+        "q": "Why is heapify O(n) when n separate pushes are O(n log n), and when does that difference matter in an interview?",
+        "rubric": [
+          "Heapify sifts down from the bottom up; most nodes are near the leaves and move only a step or two, so the total work sums to O(n).",
+          "Repeated pushes each pay the full O(log n) sift-up cost, giving O(n log n).",
+          "It matters when you have all the data up front: build with heapify in bulk rather than pushing in a loop.",
+          "In Python, heapq.heapify(list) is the O(n) build; mention it when you state the complexity of a heap-based solution."
+        ]
       }
     ]
   },
@@ -1132,6 +2152,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "hOjcdrqMoQ8",
+      "title": "Kth Largest Element in a Stream - Leetcode 703 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain the difference between heapq.nlargest(k, items) and sorted(items)[:k] in complexity terms, and when you would pick each.",
+        "rubric": [
+          "nlargest keeps a size-k heap internally, so it runs in O(n log k) time and O(k) extra space.",
+          "sorted is O(n log n) time and O(n) space regardless of k.",
+          "When k is small relative to n the heap wins clearly; when k is close to n, sorting is simpler and no slower.",
+          "Saying which you used and why, rather than just calling the function, is the interview signal."
+        ]
+      },
+      {
+        "q": "Walk through how a heap merges k sorted lists into one sorted output. What goes into each heap entry and why?",
+        "rubric": [
+          "Seed the heap with the first element of every list, so it holds at most k entries at any time.",
+          "Each entry is a tuple like (value, source index, position) so you know where the popped element came from and can push its successor.",
+          "Repeatedly pop the minimum, append it to the output, and push the next element from that same source.",
+          "Total N items each cost O(log k) to push and pop, giving O(N log k) time and O(k) heap space."
+        ]
+      },
+      {
+        "q": "You push (count, item) tuples into a heap and the code crashes partway through. What is the likely cause, and how do you fix it without changing the ordering you want?",
+        "rubric": [
+          "Tuples compare element by element; when two counts tie, Python compares the items, which fails if the items are not mutually comparable (such as dicts or custom objects).",
+          "Add a unique tie-breaker, usually an incrementing counter, as the second element: (count, counter, item).",
+          "The counter guarantees comparison never reaches the item, and it also makes ordering deterministic for equal counts.",
+          "This is a correctness bug rather than a performance one, so it is worth mentioning before writing the push."
+        ]
+      }
     ]
   },
   {
@@ -1168,6 +2222,40 @@
         "type": "course",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "itmhHWaHupI",
+      "title": "Find Median from Data Stream - Heap & Priority Queue - Leetcode 295",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain why the running-median problem uses two heaps instead of one, and how the balancing rule lets you read the median in O(1).",
+        "rubric": [
+          "A single heap exposes only one extreme; the median sits in the middle, so you split the data into a lower half and an upper half.",
+          "The lower half is a max-heap (its root is the largest small value) and the upper half is a min-heap (its root is the smallest large value).",
+          "Keep the sizes equal or differing by one by moving a root across when they drift; the median is then a root or the mean of the two roots.",
+          "Each insert is O(log n) because of at most two heap operations; reading the median is O(1)."
+        ]
+      },
+      {
+        "q": "In the meeting-rooms problem, why do you sort by start time but keep a heap of end times? What does the heap size mean at any moment?",
+        "rubric": [
+          "Sorting by start lets you process meetings in the order they begin, so you only ever ask whether a room has freed up before this one starts.",
+          "The min-heap of end times exposes the room that frees up earliest, which is the only one worth checking.",
+          "If the earliest end is at or before the new start, pop it and reuse the room; either way push the new end time.",
+          "The heap size after each step is the number of rooms in use, so the answer is the maximum size reached; total O(n log n)."
+        ]
+      },
+      {
+        "q": "Give two situations where reaching for a heap is the wrong choice, and say what you would use instead and why.",
+        "rubric": [
+          "When you need the full order of all items, just sort: O(n log n) either way and sorting is simpler to read.",
+          "When you need to remove or update arbitrary elements, a heap cannot find them in O(log n); use a balanced tree, a sorted container, or lazy deletion with a tombstone set.",
+          "When k is close to n, the O(n log k) advantage disappears and sorting is at least as good.",
+          "Dijkstra's stale-entry trick is the lazy-deletion idea in action: skip popped entries that are out of date instead of decreasing keys."
+        ]
+      }
     ]
   },
   {
@@ -1202,6 +2290,40 @@
         "url": "https://visualgo.net/en/dfsbfs",
         "type": "tool",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "eQA-m22wjTQ",
+      "title": "Graph Theory Introduction",
+      "channel": "WilliamFiset"
+    },
+    "check": [
+      {
+        "q": "Why do interviewers expect an adjacency list rather than an adjacency matrix for most graph questions, and when would the matrix be the better choice?",
+        "rubric": [
+          "An adjacency list uses O(V + E) space and lets you iterate only over a node's real neighbours, which matches how BFS and DFS work.",
+          "A matrix costs O(V^2) space even for sparse graphs and makes neighbour iteration O(V) per node.",
+          "The matrix is the better choice for dense graphs or when you need O(1) 'is there an edge between u and v' checks.",
+          "In Python the list is a dict mapping node to list (or set) of neighbours, built in O(V + E)."
+        ]
+      },
+      {
+        "q": "Explain why BFS finds shortest paths in an unweighted graph but DFS does not, using a small example.",
+        "rubric": [
+          "BFS explores all nodes at distance d before any node at distance d + 1, so the first time a node is reached is along a shortest path.",
+          "DFS commits to one branch and may reach a node by a long route first; for example in a triangle A-B, B-C, A-C, DFS from A might reach C through B at distance 2 before trying the direct edge.",
+          "Both are O(V + E) time, so the difference is correctness for shortest paths, not cost.",
+          "DFS is still the natural tool for exploring connectivity, detecting cycles, and problems that need the full path."
+        ]
+      },
+      {
+        "q": "What goes wrong if you forget the visited set in a graph traversal, and why is the same mistake harmless on a tree?",
+        "rubric": [
+          "Graphs can have cycles, so without a visited set the traversal revisits nodes forever (or until recursion overflows).",
+          "Even without cycles, shared ancestors in a DAG cause the same node to be processed many times, blowing up the running time past O(V + E).",
+          "A tree has exactly one path between any two nodes and no cycles, so each node is reached exactly once without extra bookkeeping.",
+          "Mark a node visited when you enqueue it in BFS, not when you dequeue it, to avoid duplicate entries in the queue."
+        ]
       }
     ]
   },
@@ -1245,6 +2367,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "pV2kpPD66nE",
+      "title": "NUMBER OF ISLANDS - Leetcode 200 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain how you treat a 2D grid as a graph without ever building an adjacency list. What replaces the neighbour list, and what are V and E?",
+        "rubric": [
+          "Each cell (r, c) is a node, and its neighbours are the four (or eight) adjacent cells, generated on the fly from a DIRS list of offsets.",
+          "A bounds check and a cell-type check replace the neighbour lookup, so there is no stored adjacency structure.",
+          "V is rows x cols and E is about 4V, so O(V + E) is the same as O(rows x cols).",
+          "Using a direction list instead of copy-pasted if statements avoids bugs and reads cleanly in an interview."
+        ]
+      },
+      {
+        "q": "Why does seeding the BFS queue with every source cell at once give correct nearest-source distances, and how would the result differ if you ran a separate BFS from each source?",
+        "rubric": [
+          "Multi-source BFS behaves like a BFS from one virtual super-source connected to every real source, so it expands in distance order from the nearest source.",
+          "The first time a cell is dequeued is therefore its shortest distance to any source, with no extra comparison needed.",
+          "Running a BFS per source and taking the minimum is correct but costs O(sources x cells) instead of O(cells).",
+          "Rotting oranges and walls-and-gates are the standard examples; the queue starts with all rotten or all gate cells at distance 0."
+        ]
+      },
+      {
+        "q": "Compare marking visited cells in place with keeping a set of (r, c) coordinates. What would make you choose one over the other, and when does recursive DFS become risky on a grid?",
+        "rubric": [
+          "In-place marking is O(1) extra space and fast, but it mutates the input, which may not be allowed or may be needed later.",
+          "A visited set preserves the input at the cost of O(rows x cols) extra space; say which trade-off you are making.",
+          "Recursive DFS depth can equal the number of land cells in one component; a 1000 x 1000 grid can exceed Python's recursion limit of about 1,000.",
+          "Iterative DFS with an explicit stack or BFS with a deque avoids the recursion-depth problem entirely."
+        ]
+      }
     ]
   },
   {
@@ -1287,6 +2443,40 @@
         "type": "course",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "eL-KzMXSXXI",
+      "title": "Topological Sort Algorithm | Graph Theory",
+      "channel": "WilliamFiset"
+    },
+    "check": [
+      {
+        "q": "Walk through Kahn's algorithm on the prerequisites A before B, A before C, B before C, and explain how it detects a cycle.",
+        "rubric": [
+          "Build in-degrees: A has 0, B has 1, C has 2. Start the queue with A.",
+          "Pop A, append it to the order, decrement B and C; B drops to 0 and is enqueued. Pop B, decrement C to 0, enqueue C. Pop C. Order is A, B, C.",
+          "If a cycle exists, the nodes in it never reach in-degree 0, so the final order is shorter than V; that mismatch is the cycle signal.",
+          "Time is O(V + E) because each node is enqueued once and each edge is decremented once."
+        ]
+      },
+      {
+        "q": "Explain why DFS cycle detection in a directed graph needs three colours rather than a simple visited flag.",
+        "rubric": [
+          "A visited flag alone cannot tell the difference between 'currently on the recursion stack' and 'fully explored earlier'.",
+          "Reaching a grey (in-progress) node means there is a path from it back to itself, which is a back edge and therefore a cycle.",
+          "Reaching a black (done) node is a cross edge or forward edge in a DAG and is not a cycle, so it must not trigger a false positive.",
+          "In an undirected graph the same idea reduces to ignoring the edge back to the parent, since any other visited neighbour closes a cycle."
+        ]
+      },
+      {
+        "q": "What do path compression and union by rank each fix in a naive union-find, and how would you explain the resulting complexity to an interviewer?",
+        "rubric": [
+          "Naive find can walk a long chain of parents if trees become tall, making find O(n) in the worst case.",
+          "Path compression points every node on the find path directly at the root so later finds are short.",
+          "Union by rank (or size) attaches the shorter tree under the taller one so trees stay shallow in the first place.",
+          "Together they give amortised near-constant time per operation (inverse Ackermann); say 'effectively O(1) amortised' and name the two optimisations."
+        ]
+      }
     ]
   },
   {
@@ -1315,6 +2505,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "BYUy1yvjHxE",
+      "title": "Create Your Resume for Google: Tips and Advice",
+      "channel": "Life at Google"
+    },
+    "check": [
+      {
+        "q": "Pick one line from your resume and explain how you would rewrite it so it survives a five-minute follow-up. What has to be in the rewritten line?",
+        "rubric": [
+          "Replace adjectives such as 'large-scale' or 'optimised' with a concrete number: rows, users, latency, frequency.",
+          "Make your personal role explicit so the interviewer knows what you did versus what the team did.",
+          "Keep only claims you can explain component by component; soften or remove anything you cannot defend.",
+          "Be ready to say honestly what your part was rather than inflating it."
+        ]
+      },
+      {
+        "q": "Why does an interviewer treat an unsubstantiated resume claim as more damaging than a modest one, and how does that change what you choose to list?",
+        "rubric": [
+          "A claim you cannot defend signals either exaggeration or lack of understanding, and that doubt spreads to every other line.",
+          "A modest, defended claim builds trust and invites deeper, friendlier follow-up questions.",
+          "List fewer tools and projects, each one you can explain in depth, rather than a long list of names.",
+          "Any tool you list should survive a 'how does X work under the hood' question."
+        ]
+      },
+      {
+        "q": "Explain what 'problem, your role, components, data volume, result' adds for each project and why listing technologies alone is not enough.",
+        "rubric": [
+          "Problem and result show you understand why the work mattered, not just that you did it.",
+          "Your role separates your contribution from the team's, which is what the interviewer is trying to assess.",
+          "Components and data volume give the interviewer hooks for technical follow-ups and show you knew the system's scale.",
+          "A list of technologies without these pieces reads as keyword stuffing and invites a 'tell me how you used it' question you may not be ready for."
+        ]
+      }
     ]
   },
   {
@@ -1339,6 +2563,40 @@
         "type": "course",
         "free": false,
         "note": "Parts are free. Challenges plain STAR with a stronger structure."
+      }
+    ],
+    "video": {
+      "youtubeId": "Twn1q82SKpE",
+      "title": "How to explain a technical project during an interview",
+      "channel": "mthree"
+    },
+    "check": [
+      {
+        "q": "An interviewer asks 'what breaks first at 100x?' about your project. Explain how you would reason toward an answer and why this question is asked.",
+        "rubric": [
+          "Identify the component with the tightest resource limit: the database, a single server, a batch job's runtime, or memory.",
+          "Explain the symptom you would see (timeouts, queue backlog, cost) and the first change you would make, such as indexing, caching, sharding, or batching.",
+          "The question tests whether you understand your own system's bottlenecks, not whether you have operated at scale.",
+          "Give specific numbers from your project (users, rows, requests) as the starting point so the 100x figure is concrete."
+        ]
+      },
+      {
+        "q": "Why does the deep-dive template ask you to draw the components and then explain how one component works? What is the interviewer checking at each step?",
+        "rubric": [
+          "The diagram shows whether you understand the system's structure and data flow rather than just the feature you touched.",
+          "Picking one component and going deep tests genuine understanding; it is hard to fake how a piece actually works.",
+          "The interviewer is looking for the boundary of your knowledge, so saying where your part ended is better than guessing.",
+          "Practising the drawing aloud beforehand means you can speak and sketch at the same time under pressure."
+        ]
+      },
+      {
+        "q": "How should you prepare an answer to 'what would you do differently now?' so that it strengthens rather than weakens your story?",
+        "rubric": [
+          "Name a specific decision and the information you lacked at the time, so it reads as growth rather than regret.",
+          "Explain the concrete alternative and the trade-off it would introduce, showing you have thought about both sides.",
+          "Tie it to something you learned since (a tool, a pattern, a review comment).",
+          "Avoid generic answers such as 'more tests'; the interviewer wants evidence of reflection on this project."
+        ]
       }
     ]
   },
@@ -1369,6 +2627,40 @@
         "free": true,
         "note": "Practise answering out loud and get a transcript."
       }
+    ],
+    "video": {
+      "youtubeId": "XOt6wywt4i8",
+      "title": "Your Guide to Amazon Interview Success (US)",
+      "channel": "Inside Amazon"
+    },
+    "check": [
+      {
+        "q": "Explain why the Situation and Task parts of a STAR answer should take about twenty seconds, and what goes wrong when they run long.",
+        "rubric": [
+          "The interviewer is evaluating what you did, so time spent on context is time not spent on your actions and results.",
+          "Long setups bury the point and often drift into 'we' language about the team rather than your decisions.",
+          "Twenty seconds forces you to pick only the context needed to understand the decision you faced.",
+          "A tight opening also leaves room for follow-up questions, which is where interviewers probe depth."
+        ]
+      },
+      {
+        "q": "Rewrite the Result 'the project was a success' as a strong STAR result, and explain what makes your version better.",
+        "rubric": [
+          "Attach a number: time saved, error rate reduced, users served, a before/after comparison.",
+          "If there is no clean metric, state what was learned or what changed in how the team worked afterwards.",
+          "A measurable result lets the interviewer verify impact and signals that you tracked outcomes, not just activity.",
+          "Numbers also open the door to follow-ups you can actually answer, which builds credibility."
+        ]
+      },
+      {
+        "q": "Why prepare five distinct stories in advance, and how would you pick which one to use when a question does not obviously match any of them?",
+        "rubric": [
+          "Behavioural questions cluster around a few themes (challenge, failure, disagreement, self-learning, delivery), so five stories cover most prompts.",
+          "Preparing them lets you focus on the Action detail under pressure instead of searching your memory.",
+          "Map the question to the underlying trait the interviewer wants (ownership, conflict handling, learning) and pick the story that best shows that trait.",
+          "Avoid reusing one story for every question; interviewers compare notes and want breadth."
+        ]
+      }
     ]
   },
   {
@@ -1396,6 +2688,40 @@
         "url": "https://www.techinterviewhandbook.org/algorithms/recursion/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "Zq4upTEaQyM",
+      "title": "The Backtracking Blueprint: The Legendary 3 Keys To Backtracking Algorithms",
+      "channel": "Back To Back SWE"
+    },
+    "check": [
+      {
+        "q": "Explain the choose, explore, un-choose template in your own words and say why the un-choose step is essential.",
+        "rubric": [
+          "Choose adds an option to the current partial solution; explore recurses to extend it; un-choose removes the option so the next sibling choice starts from the same state.",
+          "Without un-choose, state from one branch leaks into the next, producing wrong or duplicated answers.",
+          "The pattern maps directly to a depth-first walk of the decision tree.",
+          "Record a copy of the path at a leaf, since the path list itself is mutated afterwards."
+        ]
+      },
+      {
+        "q": "Why do you state the base case before the recursive step, and what does recursion depth tell you about space complexity?",
+        "rubric": [
+          "The base case defines when recursion stops; without it the function recurses forever and overflows the stack.",
+          "Stating it first also clarifies the identity value for the combine step (0, empty list, True).",
+          "Each active call holds a stack frame, so maximum recursion depth is the space cost, O(n) for a chain of n calls.",
+          "Python's default recursion limit of around 1,000 means deep inputs need an iterative version or sys.setrecursionlimit."
+        ]
+      },
+      {
+        "q": "Why is backtracking usually exponential, and how should you state the complexity for generating all subsets versus all permutations?",
+        "rubric": [
+          "Each level of recursion branches on every remaining option, so the number of leaves grows multiplicatively with input size.",
+          "Subsets: every element is in or out, giving 2^n leaves; with O(n) to copy each one the output cost is O(n * 2^n).",
+          "Permutations: n choices then n-1 and so on, giving n! leaves and O(n * n!) output.",
+          "Say that the output size itself is exponential, so no algorithm that lists all answers can do better."
+        ]
       }
     ]
   },
@@ -1439,6 +2765,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "REOH22Xwdkk",
+      "title": "Subsets - Backtracking - Leetcode 78",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain why the subsets template recurses with i + 1 while combination sum with reuse recurses with i, and what would break if you swapped them.",
+        "rubric": [
+          "Recursing from i + 1 means each element is considered at most once, which is what subsets and combinations need.",
+          "Recursing from i allows the same element to be chosen again, which is required when the problem permits reuse.",
+          "Using i for subsets would produce duplicates like [2, 2]; using i + 1 for combination sum with reuse would miss valid answers.",
+          "Both start the loop at a start index so that order does not matter and [1, 2] and [2, 1] are not both generated."
+        ]
+      },
+      {
+        "q": "Your input has duplicates, say [1, 2, 2], and your subsets output contains [1, 2] twice. Explain the fix and why it works.",
+        "rubric": [
+          "Sort first so equal elements are adjacent.",
+          "At the same recursion level, skip an element if it equals the previous one (i > start and nums[i] == nums[i-1]).",
+          "The skip only applies to siblings at the same level, so you still allow picking both 2s in sequence within one path.",
+          "This removes duplicate branches at the source rather than deduplicating output with a set, which would cost extra time and memory."
+        ]
+      },
+      {
+        "q": "You record answers with results.append(path) and every entry in results is identical at the end. Explain what happened and the fix.",
+        "rubric": [
+          "All entries reference the same mutable list object, which the backtracking keeps mutating after you appended it.",
+          "By the end the shared list has been emptied by un-choose steps, so every entry shows the same final state.",
+          "Append a copy (path[:] or list(path)) so each recorded answer is frozen at the moment it was found.",
+          "The copy costs O(n) per recorded answer, which is already accounted for in the O(n * 2^n) output complexity."
+        ]
+      }
     ]
   },
   {
@@ -1481,6 +2841,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "Ph95IHmRp5M",
+      "title": "N-Queens - Backtracking - Leetcode 51 - Python",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "In word search, why do you mark a cell before exploring its neighbours and unmark it afterwards? Describe a tiny example where forgetting the unmark gives a wrong answer.",
+        "rubric": [
+          "Marking prevents a path from reusing the same cell twice within one word.",
+          "Unmarking restores the board so a different path through the same cell can still be tried later.",
+          "Example: looking for 'ABA' on a row A B A, the first DFS from the left A visits B then fails at the right A if it was blocked by an earlier path; without unmarking, cells stay blocked across unrelated attempts.",
+          "The unmark is the actual backtrack step; it is the piece people forget and the one interviewers watch for."
+        ]
+      },
+      {
+        "q": "Explain how tracking columns and both diagonals with sets makes each N-Queens placement check O(1), and why placing one queen per row is the right framing.",
+        "rubric": [
+          "Placing exactly one queen per row removes row conflicts by construction and turns the problem into choosing a column for each row.",
+          "Columns conflict when c is equal; diagonals conflict when r - c is equal (one direction) or r + c is equal (the other).",
+          "Keeping three sets of used values means checking a candidate is three set lookups, O(1), instead of scanning the board.",
+          "Add to the sets on choose and remove on un-choose so the sets always reflect the current partial board."
+        ]
+      },
+      {
+        "q": "An interviewer asks whether pruning changes the complexity of your Sudoku solver. How do you answer honestly, and why?",
+        "rubric": [
+          "Pruning cuts the branches explored in practice and can make the difference between instant and hours, so it is worth doing.",
+          "The worst-case bound is still exponential, roughly 9^(empty cells), because an adversarial board can defeat the pruning.",
+          "Say both: 'exponential worst case, dramatically faster in practice because constraints eliminate most branches early'.",
+          "When only one solution is needed, return True as soon as the board is complete so the recursion stops instead of exhausting the search."
+        ]
+      }
     ]
   },
   {
@@ -1508,6 +2902,40 @@
         "url": "https://www.techinterviewhandbook.org/algorithms/dynamic-programming/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "vYquumk4nWw",
+      "title": "What Is Dynamic Programming and How To Use It",
+      "channel": "CS Dojo"
+    },
+    "check": [
+      {
+        "q": "Explain what 'overlapping subproblems' means using climbing stairs, and why caching turns an exponential solution into a linear one.",
+        "rubric": [
+          "ways(n) = ways(n-1) + ways(n-2), and the naive recursion recomputes ways(n-2) inside both branches, repeating work exponentially.",
+          "There are only n distinct subproblems, so storing each result once means each is computed a single time.",
+          "After caching, each state costs O(1) work, giving O(n) time and O(n) space, or O(1) space with two variables.",
+          "The structure is identical to Fibonacci; recognising that is the DP insight."
+        ]
+      },
+      {
+        "q": "Compare memoisation and tabulation. When would you choose one over the other in an interview?",
+        "rubric": [
+          "Memoisation is top-down recursion with a cache; it is the smallest change from the brute force and only computes states actually needed.",
+          "Tabulation is bottom-up, filling an array in a chosen order; it avoids recursion depth limits and often makes space optimisation obvious.",
+          "Both have the same time complexity because each state is computed once.",
+          "Start with memoisation to get correctness fast, then convert to tabulation if the interviewer asks for space savings or recursion is a concern."
+        ]
+      },
+      {
+        "q": "Why does the lesson insist you write the state definition as a sentence ('dp[i] is ...') before coding? What goes wrong without it?",
+        "rubric": [
+          "The sentence fixes what each table entry means, which determines the transition and the base cases.",
+          "Without it, off-by-one errors appear (is dp[i] about the first i items or the item at index i?) and the transition drifts.",
+          "Saying it aloud lets the interviewer follow and correct your reasoning early.",
+          "The answer's location (dp[n], max over dp, or dp[target]) follows directly from the definition."
+        ]
       }
     ]
   },
@@ -1551,6 +2979,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "73r3KWiEvyk",
+      "title": "House Robber -  Leetcode 198 - Python Dynamic Programming",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Walk through the five-step DP procedure on house robber and say what the state sentence and transition are.",
+        "rubric": [
+          "Brute force: at each house either rob it and skip the next, or skip it; this recursion has repeated states on the same index.",
+          "State: dp[i] is the maximum loot using the first i houses.",
+          "Transition: dp[i] = max(dp[i-1], dp[i-2] + nums[i]), choosing between skipping and robbing.",
+          "Only the previous two values are needed, so the table reduces to two variables: O(n) time, O(1) space."
+        ]
+      },
+      {
+        "q": "For coin change (fewest coins), explain why the table is indexed by amount rather than by coin, and what the complexity is.",
+        "rubric": [
+          "The question asked is 'fewest coins to make amount a', so the natural state is dp[a]; coins are the choices, not the state.",
+          "dp[a] = 1 + min(dp[a - c]) over coins c that fit, with dp[0] = 0 and unreachable amounts as infinity.",
+          "Each of the amount entries tries every coin, so O(amount x coins) time and O(amount) space.",
+          "Greedy by largest coin fails for coin sets like [1, 3, 4] with amount 6, which is why DP is needed."
+        ]
+      },
+      {
+        "q": "Explain why longest increasing subsequence has both an O(n^2) and an O(n log n) solution, and what the tails array represents.",
+        "rubric": [
+          "The O(n^2) DP defines dp[i] as the LIS ending at i and checks every earlier j with nums[j] < nums[i].",
+          "The O(n log n) version keeps a tails array where tails[k] is the smallest possible last value of an increasing subsequence of length k + 1.",
+          "For each element, binary search (bisect) for its position and replace or append; the length of tails is the answer.",
+          "Tails is not itself the subsequence, which is a common misconception worth stating."
+        ]
+      }
     ]
   },
   {
@@ -1593,6 +3055,40 @@
         "type": "practice",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "Ua0GhsJSlWM",
+      "title": "Longest Common Subsequence - Dynamic Programming - Leetcode 1143",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain why LCS and edit distance share the same table shape, and what the one extra option in edit distance is.",
+        "rubric": [
+          "Both define dp[i][j] over the first i characters of one string and the first j of the other, so the table is (m+1) x (n+1).",
+          "In both, a character match extends the diagonal dp[i-1][j-1].",
+          "LCS on mismatch takes max(dp[i-1][j], dp[i][j-1]); edit distance on mismatch takes 1 + min of three: replace (diagonal), delete (up), insert (left).",
+          "Both run in O(m x n) time; one row of space is enough if you keep the previous diagonal value."
+        ]
+      },
+      {
+        "q": "In 0/1 knapsack with a one-dimensional dp[w] array, why must you iterate capacity downward, and what bug appears if you go upward?",
+        "rubric": [
+          "dp[w] for the current item depends on dp[w - weight] from the previous item's row.",
+          "Iterating w downward means dp[w - weight] has not yet been updated for this item, so it still holds the previous row's value.",
+          "Iterating upward would let the same item be counted multiple times, which is the unbounded knapsack behaviour, not 0/1.",
+          "Time stays O(n x W); space drops from O(n x W) to O(W)."
+        ]
+      },
+      {
+        "q": "For unique paths in a grid, state the recurrence, the time complexity, and how you would answer the follow-up about reducing space.",
+        "rubric": [
+          "dp[r][c] = dp[r-1][c] + dp[r][c-1], since you can only arrive from above or from the left; the first row and column are all 1.",
+          "Time is O(R x C) because every cell is filled once; say the table size as the time.",
+          "Each row depends only on the previous row, so a single rolling row of length C gives O(C) space.",
+          "Space optimisation does not change the time; say that explicitly when offered as a follow-up."
+        ]
+      }
     ]
   },
   {
@@ -1606,7 +3102,41 @@
       "For interval merging, sort by start and compare each new interval with the last merged end. Ask whether touching intervals overlap. For a flag numbered k, x & (1 << k) checks whether it is set. In Python, define the bit width if the problem includes negative values."
     ],
     "body": "A trie shares storage across common prefixes. Walk one edge per character and mark the end of each stored word. With a set of whole words you can test exact membership, but efficiently enumerating everything starting with a prefix needs a different structure.\n\nFor interval merging, sort by start and compare each new interval with the last merged end. Ask whether touching intervals overlap. For a flag numbered k, x & (1 << k) checks whether it is set. In Python, define the bit width if the problem includes negative values.\n\n## Practice\n\nMerge [1, 3], [3, 5], and [7, 8] under closed-interval semantics. Explain how half-open semantics would affect an overlap check.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "YG6iX28hmd0",
+      "title": "What is the Trie data structure and where do you use it?",
+      "channel": "Gaurav Sen"
+    },
+    "check": [
+      {
+        "q": "You have a set of words and need two operations: exact membership and 'list everything starting with pre'. Explain why a hash set handles one well but not the other, and what a trie changes.",
+        "rubric": [
+          "A hash set answers exact membership in O(L) by hashing the whole word, but prefix queries would require scanning every word.",
+          "A trie shares storage across common prefixes: walking one edge per character reaches the prefix node in O(L).",
+          "From the prefix node, a DFS enumerates all completions in time proportional to the output.",
+          "An end-of-word flag on nodes is what distinguishes stored words from mere prefixes."
+        ]
+      },
+      {
+        "q": "For merging intervals, explain why sorting by start is the key step and why the question 'do touching intervals overlap?' changes the code.",
+        "rubric": [
+          "After sorting by start, any interval that overlaps the current merged block must start before (or at) the block's end, so one pass suffices.",
+          "Compare each new start with the last merged end: extend the end if it overlaps, otherwise start a new block.",
+          "Touching intervals such as [1,3] and [3,5] are a specification question; it flips the comparison between < and <=.",
+          "Sorting dominates at O(n log n); the merge pass is O(n)."
+        ]
+      },
+      {
+        "q": "Explain how x & (1 << k) tests a flag, and why Python's unbounded integers need care when a problem assumes a 32-bit width with negative numbers.",
+        "rubric": [
+          "1 << k produces a number with only bit k set; ANDing with x is non-zero exactly when bit k of x is set.",
+          "Flags packed into one integer give O(1) set, clear and test, and let you use a bitmask as a set in DP or backtracking states.",
+          "Python integers have no fixed width, so negatives are not stored as 32-bit two's complement and shifts never overflow.",
+          "When a problem assumes 32 bits, mask with & 0xFFFFFFFF and convert back if the top bit is set to recover a negative value."
+        ]
+      }
+    ]
   },
   {
     "id": "tries-build-and-use",
@@ -1641,6 +3171,40 @@
         "url": "https://www.techinterviewhandbook.org/algorithms/trie/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "oobqoCJlHA0",
+      "title": "Implement Trie (Prefix Tree) - Leetcode 208",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Describe the trie node you would write in an interview and explain why insert, search and starts_with are all O(L).",
+        "rubric": [
+          "Each node holds a dict of children keyed by character plus a boolean end-of-word flag.",
+          "All three operations walk one edge per character of the input, so they take O(L) steps for a word of length L, independent of how many words are stored.",
+          "search checks the end flag at the final node; starts_with only checks that the walk did not fall off.",
+          "Space is O(total characters) in the worst case, with real per-node dict overhead in Python."
+        ]
+      },
+      {
+        "q": "Explain how a trie makes Word Search II (many words on one board) faster than running word search once per word.",
+        "rubric": [
+          "Put every word in the trie, then DFS the board once, moving down the trie in step with the board walk.",
+          "Prune immediately when the current cell's letter has no child in the trie node, which cuts most branches early.",
+          "Shared prefixes are explored once across all words rather than once per word.",
+          "When you reach an end-of-word flag, record the word and clear the flag (or remove the leaf) so it is not reported twice."
+        ]
+      },
+      {
+        "q": "An interviewer asks why you did not just use a hash set. Give an honest comparison and say when the trie actually wins.",
+        "rubric": [
+          "A hash set gives O(L) exact membership too, with less code and lower memory overhead per entry.",
+          "The trie wins for prefix queries: autocomplete, starts_with, and wildcard matching, which a set cannot answer without scanning.",
+          "It also wins when many lookups share a walk, as in Word Search II, because the structure guides pruning.",
+          "If the problem only ever asks exact membership, the set is the right answer and saying so shows judgement."
+        ]
       }
     ]
   },
@@ -1684,6 +3248,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "44H3cEC2fFM",
+      "title": "Merge Intervals - Sorting - Leetcode 56",
+      "channel": "NeetCode"
+    },
+    "check": [
+      {
+        "q": "Explain why the greedy 'keep the interval that ends earliest' rule gives the minimum removals for non-overlapping intervals, and why sorting by start instead can fail.",
+        "rubric": [
+          "Keeping the earliest-ending interval leaves the most room for later intervals, so it never hurts the count of intervals you can keep.",
+          "Sort by end, keep a running end, and skip (count as removed) any interval that starts before it.",
+          "Sorting by start can keep a long interval that blocks several short ones, for example [1,10] blocking [2,3] and [4,5].",
+          "Complexity is O(n log n) for the sort; the pass is O(n)."
+        ]
+      },
+      {
+        "q": "Explain how the sweep-line idea counts overlapping intervals and how it relates to the meeting-rooms heap solution.",
+        "rubric": [
+          "Turn each interval into two events, (start, +1) and (end, -1), and sort them; process ends before starts at equal times if touching does not count.",
+          "A running total as you sweep is the number of active intervals; the maximum reached is the peak overlap.",
+          "It answers the same question as the heap of end times in meeting rooms, but with a sort and a counter instead of a heap.",
+          "Both are O(n log n); the sweep is often simpler when you only need the maximum count."
+        ]
+      },
+      {
+        "q": "Why does XOR-ing every element find the single number without a partner, and what does n & (n - 1) do? Give a tiny example of each.",
+        "rubric": [
+          "XOR is associative and commutative, a ^ a = 0 and a ^ 0 = a, so paired values cancel and only the unpaired value survives: 4 ^ 1 ^ 2 ^ 1 ^ 2 = 4.",
+          "It runs in O(n) time and O(1) space, beating a hash map's O(n) space.",
+          "n - 1 flips the lowest set bit and all bits below it, so n & (n - 1) clears the lowest set bit: 12 (1100) becomes 8 (1000).",
+          "Repeating that until n is zero counts set bits in O(number of set bits), and n & (n - 1) == 0 tests for a power of two."
+        ]
+      }
     ]
   },
   {
@@ -1697,7 +3295,41 @@
       "Review the pull request for behavior, migration risks and logs. Let CI run the checks on every change. Release in stages, track error rates and response latency, and agree in advance on what triggers rollback. Database changes need their own compatibility plan."
     ],
     "body": "Write a testable acceptance criterion before implementation. For a password reset flow, one criterion might be that a token expires after 15 minutes and can be used once. Unit-test token handling, integration-test storage and expiry, then test the full browser flow.\n\nReview the pull request for behavior, migration risks and logs. Let CI run the checks on every change. Release in stages, track error rates and response latency, and agree in advance on what triggers rollback. Database changes need their own compatibility plan.\n\n## Practice\n\nDescribe how you would deploy a new required column without breaking the previous app version during rollout.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "SaCYkPD4_K0",
+      "title": "Software Development Life Cycle: Explained",
+      "channel": "AltexSoft"
+    },
+    "check": [
+      {
+        "q": "Explain what makes an acceptance criterion testable, using the password-reset token example, and why you write it before implementing.",
+        "rubric": [
+          "A testable criterion states an observable behaviour with concrete values: the token expires after 15 minutes and can be used exactly once.",
+          "Writing it first defines 'done' and gives you the test cases before code shapes your thinking.",
+          "It exposes ambiguity early, such as what happens on a second use or at exactly 15 minutes.",
+          "Each criterion maps to tests at some level: unit, integration or end-to-end."
+        ]
+      },
+      {
+        "q": "For the same feature, say what you would test at the unit, integration and end-to-end levels, and why you would not test everything end to end.",
+        "rubric": [
+          "Unit: token generation, expiry calculation and single-use logic in isolation with no database.",
+          "Integration: storing, looking up and expiring tokens against a real or test database.",
+          "End to end: the full browser flow from requesting a reset to setting a new password.",
+          "End-to-end tests are slow, flaky and hard to debug, so keep them few and push detail down to faster levels."
+        ]
+      },
+      {
+        "q": "Why release in stages with error rate and latency tracked, and why should the rollback trigger be agreed before the release rather than after?",
+        "rubric": [
+          "A staged rollout limits the blast radius so a bad change affects a small share of users first.",
+          "Error rates and latency are the signals that show a regression before users report it.",
+          "Agreeing the rollback threshold in advance removes the temptation to argue about whether a problem is 'bad enough' under pressure.",
+          "Database migrations need a separate compatibility plan because old and new code may run side by side during a rollout."
+        ]
+      }
+    ]
   },
   {
     "id": "sdlc-git-review-ci-as-sde1",
@@ -1739,6 +3371,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "LheeJPkdCu8",
+      "title": "How to Review a Pull Request Like a Senior Developer",
+      "channel": "Matt Stauffer"
+    },
+    "check": [
+      {
+        "q": "Explain why you should never force-push a shared branch, and what you would do instead when you need to clean up your history before a PR.",
+        "rubric": [
+          "Force-pushing rewrites history others have already pulled, so their local branches diverge and their work can be lost or produce painful conflicts.",
+          "On your own branch that nobody else has checked out, rebasing and force-pushing is acceptable; the rule is about shared branches.",
+          "Alternatives include merging main into your branch, or squashing at merge time via the PR tooling.",
+          "Small, well-described commits reduce the need for history rewriting in the first place."
+        ]
+      },
+      {
+        "q": "What should a good pull request description contain, and how does each part make the reviewer's job easier?",
+        "rubric": [
+          "The problem being solved, so the reviewer can judge whether the change fits the goal.",
+          "The approach taken and any alternatives rejected, so design questions are answered before they are asked.",
+          "How it was tested, so the reviewer knows what is already covered and what to probe.",
+          "Where to look first or what is risky, so review effort goes to the parts that matter."
+        ]
+      },
+      {
+        "q": "A CI build goes red after your merge. Walk through how you respond, and explain why 'a red build is yours to fix' is the team norm.",
+        "rubric": [
+          "Read the failing job's log to identify the failing check (lint, type check, unit test, integration test) and whether it is caused by your change.",
+          "Reproduce locally, fix forward with a small commit or revert if the fix is not quick, and say which you chose and why.",
+          "A red main blocks everyone from merging safely, so the person who broke it owns restoring it promptly.",
+          "Telling this as a specific story in an interview is stronger than defining CI."
+        ]
+      }
     ]
   },
   {
@@ -1779,6 +3445,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "dMSZ0WcK1oI",
+      "title": "A very subjective comparison of Claude Code, OpenCode, Cursor & GitHub Copilot",
+      "channel": "Maximilian Schwarzmüller"
+    },
+    "check": [
+      {
+        "q": "Explain the practical difference between an inline-completion assistant, an AI-native editor and a terminal agent, and give a task that suits each.",
+        "rubric": [
+          "Inline completion (Copilot) suggests code as you type; it suits small, local edits where you already know the shape of the code.",
+          "An AI-native editor (Cursor) adds multi-file edits and codebase chat; it suits refactors that span several files you are actively reading.",
+          "A terminal agent (Claude Code) edits files, runs commands and tests across a repo; it suits larger tasks with a clear acceptance test and a way to verify.",
+          "All of them produce confident mistakes, so the human's job is scoping, reviewing and verifying."
+        ]
+      },
+      {
+        "q": "Why does the lesson say your value is in directing, reviewing and verifying rather than in generating code? What would an interviewer be listening for?",
+        "rubric": [
+          "Generation is now cheap; the scarce skill is knowing what to ask for and recognising when the output is wrong.",
+          "Directing means scoping a task tightly and giving the tool the context and tests it needs.",
+          "Reviewing and verifying mean reading every line and running tests, because you are accountable for what ships.",
+          "An interviewer wants a specific example of catching a tool's mistake, which demonstrates judgement."
+        ]
+      },
+      {
+        "q": "Describe one specific story you could tell about using each kind of tool well. What makes a story 'specific' enough?",
+        "rubric": [
+          "Names the task, the tool, what you asked for and what came back.",
+          "Includes what the tool got wrong or incomplete and how you noticed.",
+          "States how you verified the final result (tests, reading the diff, running it) and the outcome.",
+          "Avoids 'I use it all the time' and instead shows one concrete decision you made."
+        ]
+      }
     ]
   },
   {
@@ -1807,6 +3507,40 @@
         "url": "https://igotanoffer.com/en/advice/ai-assisted-coding-interview",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "A1kX8fJx53c",
+      "title": "AI Coding Interview w/ Meta Staff Engineer",
+      "channel": "Hello Interview"
+    },
+    "check": [
+      {
+        "q": "Compare 'I use Copilot all the time' with a strong answer about AI tools. What are the components of the strong version, and why does each matter to the interviewer?",
+        "rubric": [
+          "Names a specific task and tool, which shows real experience rather than a buzzword.",
+          "Describes what the tool got wrong, which signals you review output critically.",
+          "Explains how you verified the result and what the outcome was.",
+          "The weak answer gives no evidence of judgement and can read as dependence on the tool."
+        ]
+      },
+      {
+        "q": "Give two kinds of work where you would deliberately not use an AI coding tool, and explain the reasoning you would offer an interviewer.",
+        "rubric": [
+          "Security-sensitive code such as authentication or cryptography, where a subtle mistake is costly and you must understand every line.",
+          "Areas you do not yet understand, because you cannot review what you cannot follow and you lose the learning.",
+          "Possibly code involving confidential data or where company policy forbids external tools.",
+          "The reasoning shows you treat the tool as an accelerator for understood work, not a substitute for understanding."
+        ]
+      },
+      {
+        "q": "Why should you ask the recruiter in advance whether AI tools are allowed in the technical round, and how does the answer change your preparation?",
+        "rubric": [
+          "Policies differ by company and are changing; guessing wrong either wastes an allowed advantage or looks like cheating.",
+          "If tools are forbidden, you must practise coding unaided and be fluent without autocomplete.",
+          "If tools are allowed, practise narrating what you ask for and how you verify, since that is what is graded.",
+          "Asking also signals professionalism and that you take the rules seriously."
+        ]
       }
     ]
   },
@@ -1850,6 +3584,40 @@
         "type": "article",
         "free": true
       }
+    ],
+    "video": {
+      "youtubeId": "b2QkhmQ0sT0",
+      "title": "How I Review AI Code - (Senior Staff Engineer)",
+      "channel": "John Kim"
+    },
+    "check": [
+      {
+        "q": "Why does the workflow start with scoping the task tightly and giving an acceptance test before invoking the tool? What happens with a vague prompt?",
+        "rubric": [
+          "A small, well-defined task produces a diff you can actually read and judge in one sitting.",
+          "An acceptance test gives both you and the tool an objective definition of done.",
+          "Vague prompts produce confident, plausible code that solves a slightly different problem or invents requirements.",
+          "Tight scope also limits the blast radius when the output is wrong."
+        ]
+      },
+      {
+        "q": "Name four failure modes AI-generated code tends to have and say how your review step would catch each one.",
+        "rubric": [
+          "Invented library functions or outdated APIs: run the code and check the documentation for anything you do not recognise.",
+          "Off-by-one errors at boundaries: write the edge-case test the tool did not (empty input, single element, maximum size).",
+          "Swallowed exceptions or missing error paths: read every try/except and ask what the caller sees on failure.",
+          "Hard-coded secrets or credentials: grep the diff for keys, passwords and URLs before committing."
+        ]
+      },
+      {
+        "q": "You are in an AI-allowed interview round. Explain how you would narrate your verification so the interviewer sees your judgement rather than the tool's output.",
+        "rubric": [
+          "State what you asked the tool for and why you scoped it that way.",
+          "Read the result aloud, pointing out what you are checking: types, boundaries, error handling, assumptions.",
+          "Say what you changed or rejected and run or describe the tests that confirm the behaviour.",
+          "Make clear you could have written it yourself; the tool saved typing, not thinking."
+        ]
+      }
     ]
   },
   {
@@ -1863,7 +3631,41 @@
       "Keep a practice log with the question, your first approach, the part that took longest, and one improvement. Revisit that failure mode a few days later with a different question. Prepare two questions about the team that reflect the specific role."
     ],
     "body": "Start with the job description and any recruiter-provided material. Pull out the skills that must be shown and turn each one into a drill: one timed SQL question, one project walkthrough, or one programming exercise with explicit edge cases.\n\nKeep a practice log with the question, your first approach, the part that took longest, and one improvement. Revisit that failure mode a few days later with a different question. Prepare two questions about the team that reflect the specific role.\n\n## Practice\n\nChoose one open role and write three practice prompts from its requirements. Record one two-minute answer and listen for unsupported claims.",
-    "resources": []
+    "resources": [],
+    "video": {
+      "youtubeId": "6ZZX9iIgFoo",
+      "title": "Prepare for Your Google Interview: Coding",
+      "channel": "Life at Google"
+    },
+    "check": [
+      {
+        "q": "Explain how you would turn a single line from a job description, such as 'strong SQL and data modelling', into concrete drills. Why drills rather than reading?",
+        "rubric": [
+          "Translate the skill into the form the interview will test: a timed SQL question with joins and window functions, or a modelling exercise for a given scenario.",
+          "Set a time limit and explicit edge cases so the drill resembles interview pressure.",
+          "Drills expose what you cannot do under pressure; reading only confirms what you recognise.",
+          "Repeat the drill with a different question a few days later to check the weakness is fixed."
+        ]
+      },
+      {
+        "q": "What belongs in each practice-log entry and how does the log change what you practise next?",
+        "rubric": [
+          "The question, your first approach, the step that took longest or went wrong, and one specific improvement.",
+          "Reviewing the log reveals recurring failure modes (for example, always slow on edge cases or on the complexity statement).",
+          "You then choose the next drill to target that failure mode rather than practising what already feels comfortable.",
+          "Revisiting a failure a few days later with a different question tests whether the fix stuck."
+        ]
+      },
+      {
+        "q": "Why prepare two questions about the team that reflect the specific role, and what distinguishes a good question from a generic one?",
+        "rubric": [
+          "Specific questions show you read the description and thought about the work, which interviewers remember.",
+          "A good question references something concrete: the data volume mentioned, the team's stack, how they handle on-call or review.",
+          "Generic questions ('what is the culture like?') signal low preparation and get generic answers.",
+          "The answers also help you decide whether the role fits you, which is the real purpose of the questions."
+        ]
+      }
+    ]
   },
   {
     "id": "company-prep-big-five-differences",
@@ -1904,6 +3706,40 @@
         "url": "https://www.techinterviewhandbook.org/behavioral-interview/",
         "type": "article",
         "free": true
+      }
+    ],
+    "video": {
+      "youtubeId": "WSRAsKwjJMI",
+      "title": "Software Engineering Interview Process at Each FAANG",
+      "channel": "Codebagel"
+    },
+    "check": [
+      {
+        "q": "Explain how you would adjust the same coding preparation for a Google loop versus a Meta loop, and why.",
+        "rubric": [
+          "Google rewards algorithmic depth and clean reasoning aloud, because written interviewer feedback goes to a hiring committee; practise explaining trade-offs and complexity follow-ups.",
+          "Meta rewards speed: two medium problems in about 35 minutes, usually without an IDE, so practise without autocomplete and keep talking while coding.",
+          "For Google, slow down and verify; for Meta, know the common patterns well enough to recognise them instantly.",
+          "Both still test fundamentals; the difference is pacing and what is weighted."
+        ]
+      },
+      {
+        "q": "Why does Amazon pair every round with Leadership Principles questions, and how should that change how you prepare your STAR stories?",
+        "rubric": [
+          "Amazon treats the principles as its hiring bar, so behavioural evidence is collected in every round, not in a separate interview.",
+          "Map each prepared story to one or two principles so you can pick quickly when a principle-shaped question comes.",
+          "Prepare more stories than for other companies and include a failure and a disagreement, since those are asked directly.",
+          "Results should carry numbers, which matches Amazon's data-driven culture."
+        ]
+      },
+      {
+        "q": "What is the one question you should ask every recruiter before a loop, and how would the answer change your final week of preparation?",
+        "rubric": [
+          "Ask what the rounds are and whether AI tools or an IDE are allowed; recruiters will tell you.",
+          "If no IDE, practise in a plain editor or document and get used to typing without autocomplete.",
+          "If there is a design-lite or testing round (Microsoft, Apple), prepare to talk about testing and extending a solution.",
+          "Knowing the round structure lets you allocate the final week to the weakest round rather than spreading effort evenly."
+        ]
       }
     ]
   }

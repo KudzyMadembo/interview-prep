@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Validates every content JSON file: parses, unique ids, unit ids exist, basic shape. Run: npm run content:check"""
-import json, sys, pathlib
+import json, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent / "content"
 units = {u["id"] for u in json.load(open(root / "units.json"))}
 files = ["lessons-core", "lessons-developer", "lessons-analyst", "exercises-core", "exercises-analyst", "sql",
@@ -24,6 +24,15 @@ for name in files:
         seen[iid] = name
         if "unitId" in item and item["unitId"] not in units:
             print(f"{name}: {iid} has unknown unitId {item['unitId']}"); errors += 1
+        if name.startswith("lessons"):
+            v = item.get("video")
+            if v is not None:
+                if not (isinstance(v, dict) and re.fullmatch(r"[A-Za-z0-9_-]{11}", str(v.get("youtubeId", ""))) and v.get("title") and v.get("channel")):
+                    print(f"{name}: {iid} has a malformed video"); errors += 1
+            c = item.get("check")
+            if c is not None:
+                if not (isinstance(c, list) and 2 <= len(c) <= 4 and all(isinstance(x, dict) and x.get("q") and isinstance(x.get("rubric"), list) and 2 <= len(x["rubric"]) <= 5 for x in c)):
+                    print(f"{name}: {iid} has a malformed check"); errors += 1
         if name.startswith("problems"):
             for k in ("functionName", "starter", "solution", "tests", "hiddenTests", "complexity", "hints"):
                 if k not in item: print(f"{name}: {iid} missing {k}"); errors += 1
