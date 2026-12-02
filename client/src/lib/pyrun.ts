@@ -21,6 +21,15 @@ let seq = 0;
 const pending = new Map<number, { resolve: (v: unknown) => void; reject: (e: Error) => void }>();
 let readyPromise: Promise<void> | null = null;
 
+function resetWorker(w: Worker, error: Error) {
+  if (worker !== w) return;
+  worker = null;
+  readyPromise = null;
+  w.terminate();
+  for (const request of pending.values()) request.reject(error);
+  pending.clear();
+}
+
 function spawn(): Worker {
   const w = new Worker("/py-worker.js");
   w.onmessage = (e: MessageEvent) => {
@@ -32,8 +41,7 @@ function spawn(): Worker {
     else p.resolve(ready ? true : result);
   };
   w.onerror = (e) => {
-    for (const p of pending.values()) p.reject(new Error(e.message || "Python worker failed"));
-    pending.clear();
+    resetWorker(w, new Error(e.message || "Python worker failed"));
   };
   return w;
 }
@@ -51,12 +59,10 @@ function post<T>(msg: Record<string, unknown>, timeoutMs: number): Promise<T> {
   const id = ++seq;
   return new Promise<T>((resolve, reject) => {
     const timer = setTimeout(() => {
+      // Kill the runaway interpreter and settle all requests queued on it.
+      pending.get(id)?.reject(new Error("TIMEOUT"));
       pending.delete(id);
-      // Kill the runaway interpreter; the next call boots a fresh one.
-      w.terminate();
-      worker = null;
-      readyPromise = null;
-      reject(new Error("TIMEOUT"));
+      resetWorker(w, new Error("Python runner restarted after another request timed out."));
     }, timeoutMs);
     pending.set(id, {
       resolve: (v) => {
@@ -74,7 +80,13 @@ function post<T>(msg: Record<string, unknown>, timeoutMs: number): Promise<T> {
 
 /** Boots Pyodide (downloads ~10 MB the first time; cached by the service worker afterwards). */
 export function warmPython(): Promise<void> {
-  if (!readyPromise) readyPromise = post<boolean>({ type: "ping" }, 120_000).then(() => undefined);
+  if (!readyPromise) {
+    const w = ensure();
+    readyPromise = post<boolean>({ type: "ping" }, 120_000).then(() => undefined).catch((error) => {
+      resetWorker(w, error);
+      throw error;
+    });
+  }
   return readyPromise;
 }
 
@@ -85,9 +97,10 @@ export async function runTests(
   unordered = false,
   timeoutMs = 10_000,
 ): Promise<RunResult> {
-  await warmPython();
-  const t0 = performance.now();
+  let t0 = performance.now();
   try {
+    await warmPython();
+    t0 = performance.now();
     const r = await post<Omit<RunResult, "ms">>({ type: "run", code, functionName, tests, unordered }, timeoutMs);
     return { ...r, ms: Math.round(performance.now() - t0) };
   } catch (e) {
@@ -104,8 +117,8 @@ export async function runTests(
 }
 
 export async function execCapture(code: string, timeoutMs = 8_000): Promise<{ stdout: string; error: string | null }> {
-  await warmPython();
   try {
+    await warmPython();
     return await post<{ stdout: string; error: string | null }>({ type: "exec", code }, timeoutMs);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
