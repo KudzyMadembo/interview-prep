@@ -13,6 +13,132 @@
     "resources": []
   },
   {
+    "id": "sql-joins-null-semantics",
+    "unitId": "sql",
+    "order": 2,
+    "title": "Joins and NULL semantics",
+    "summary": "Joins decide which rows survive and how many copies of each you get. NULL is not a value, so it breaks equality, filters and counts in ways interviewers love to test. This lesson covers the join types you will actually use, how to predict row counts, and the three-valued logic behind NULL.",
+    "keyPoints": [
+      "INNER keeps matches only; LEFT keeps every left row and fills the right side with NULL when nothing matches.",
+      "A one-to-many join multiplies rows. Check key uniqueness on each side before you trust a SUM or COUNT after a join.",
+      "NULL = NULL is not true. Use IS NULL, IS NOT NULL, or COALESCE; NOT IN against a list containing NULL returns nothing.",
+      "Aggregates ignore NULL: COUNT(col) counts non-null values, COUNT(*) counts rows, AVG divides by the non-null count.",
+      "A filter on the right table in WHERE turns a LEFT JOIN into an INNER JOIN; put that condition in the ON clause instead.",
+      "Anti-joins (rows with no match) are LEFT JOIN ... WHERE right.id IS NULL, or NOT EXISTS."
+    ],
+    "body": "A join is a row-generating operation. Every time you write one, you should be able to say how many rows come out before you run it. That one habit prevents most join bugs and most wrong answers in SQL interviews.\n\n## The four joins you need\n\nTake `customers(id, name)` and `orders(id, customer_id, amount)`.\n\n```sql\n-- INNER: customers who have at least one order, one row per order\nSELECT c.name, o.amount\nFROM customers c\nJOIN orders o ON o.customer_id = c.id;\n\n-- LEFT: every customer, NULL amount for those with no orders\nSELECT c.name, o.amount\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id;\n```\n\nSQLite supports INNER, LEFT, CROSS and (since 3.39) RIGHT and FULL OUTER. In practice you write LEFT and swap table order rather than reaching for RIGHT. CROSS JOIN produces every pairing and is useful for building a calendar or a grid of all customer-month combinations.\n\nRow count rule: if the join key is unique on one side, the result has at most as many rows as the other side. If it is unique on neither side, rows multiply. Verify uniqueness before trusting a downstream aggregate:\n\n```sql\nSELECT customer_id, COUNT(*) FROM orders GROUP BY customer_id HAVING COUNT(*) > 1;\n```\n\nA classic trap: joining `orders` to `payments` on `order_id` when an order can have two payments, then summing `orders.amount`. Each order's amount is now counted twice. Aggregate to the right grain first (one row per order) in a subquery or CTE, then join.\n\n## WHERE versus ON\n\nWith a LEFT JOIN, the ON clause decides matching; the WHERE clause filters the finished result. If you write `WHERE o.amount > 100`, the customers with no orders have `o.amount` NULL, the comparison is unknown, and they are dropped. Your LEFT JOIN has silently become an INNER JOIN. Put the condition in the ON clause when you want to keep unmatched rows:\n\n```sql\nSELECT c.name, COUNT(o.id) AS big_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id AND o.amount > 100\nGROUP BY c.id, c.name;\n```\n\n## NULL is the absence of a value\n\nSQL uses three-valued logic: true, false, unknown. Any comparison with NULL is unknown, and WHERE only keeps rows where the condition is true. Consequences:\n\n- `WHERE col = NULL` matches nothing. Use `IS NULL`.\n- `WHERE col <> 'x'` excludes rows where col is NULL. If you want them, add `OR col IS NULL`.\n- `NOT IN (SELECT id FROM t)` returns zero rows if any id in the subquery is NULL. Prefer `NOT EXISTS`.\n- `COUNT(col)` skips NULLs; `COUNT(*)` does not. `COUNT(DISTINCT col)` also skips NULLs.\n- `AVG(col)` divides by the number of non-null values, not by the row count. If missing means zero in your data, use `AVG(COALESCE(col, 0))`.\n- `SUM` over all NULLs returns NULL, not 0. Wrap it: `COALESCE(SUM(x), 0)`.\n- In ORDER BY, SQLite sorts NULLs first ascending. Other engines differ, so say so if asked.\n\n`COALESCE(a, b, c)` returns the first non-null argument. `NULLIF(a, b)` returns NULL when a equals b, which is the standard way to avoid divide-by-zero: `total / NULLIF(count, 0)`.\n\n## Anti-join: who has never ordered?\n\n```sql\nSELECT c.id, c.name\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.id IS NULL;\n```\n\nOr, often clearer:\n\n```sql\nSELECT c.id, c.name\nFROM customers c\nWHERE NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_id = c.id);\n```\n\nBoth are correct. NOT EXISTS is NULL-safe and stops at the first match, which is what you want for existence checks.\n\n## Self-joins\n\nComparing rows within one table, such as employees and their managers, is a self-join: `FROM employees e JOIN employees m ON e.manager_id = m.id`. Use LEFT JOIN if the CEO has a NULL manager and must still appear.\n\n## Interview angle\n\nSQL screens at Meta, Amazon and Google usually include one join question with a NULL twist. The interviewer is listening for whether you think about grain and about unmatched rows. Narrate it: \"Customers is one row per customer, orders is many per customer, so this is one-to-many. I will LEFT JOIN so customers with no orders are kept, and count `o.id` not `*` so they show zero rather than one.\" If asked why a number looks too large, say \"duplicated keys on the join, let me check uniqueness\" before anything else. If asked why rows disappeared, say \"either the join is inner or a WHERE filter on the right table is dropping the NULL rows.\"\n\n## Try it\n\nBuild the two tables above in the SQL sandbox with one customer who has no orders and one order whose customer_id is NULL. Write queries that return: total amount per customer including zeros; customers who never ordered; the count of orders with no valid customer. Predict each row count before running.",
+    "resources": [
+      {
+        "title": "Mode SQL Tutorial: SQL Joins",
+        "url": "https://mode.com/sql-tutorial/sql-joins/",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "SQLBolt: lessons 6-8 on multi-table queries and NULL",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_joins",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "SQLite documentation: SELECT and join semantics",
+        "url": "https://www.sqlite.org/lang_select.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: free SQL interview questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sql-aggregation-having-ctes",
+    "unitId": "sql",
+    "order": 3,
+    "title": "Aggregation, HAVING, subqueries and CTEs",
+    "summary": "GROUP BY collapses rows to one per key; HAVING filters those groups; subqueries and CTEs let you aggregate at one grain and then use the result at another. Most medium SQL interview questions are two or three of these steps stacked, so the skill is decomposing the question into grains.",
+    "keyPoints": [
+      "Every non-aggregated column in SELECT must appear in GROUP BY. SQLite is lenient; interviewers are not.",
+      "WHERE filters rows before grouping; HAVING filters groups after. You cannot reference an alias from SELECT in WHERE.",
+      "Conditional aggregation: SUM(CASE WHEN ... THEN 1 ELSE 0 END) builds pivots and funnels in one pass.",
+      "A scalar subquery returns one value; a correlated subquery runs once per outer row; a derived table in FROM is just a named result set.",
+      "CTEs (WITH name AS (...)) are readable, chainable derived tables. Use one per grain change.",
+      "Integer division: in SQLite 3/4 = 0. Multiply by 1.0 or cast before dividing."
+    ],
+    "body": "Aggregation questions sound simple (\"average order value by month\") and get hard quickly (\"months where the average exceeded the previous year's average for the same month\"). The way through is to name the grain of each step and build it as its own CTE.\n\n## GROUP BY and the aggregate functions\n\n```sql\nSELECT customer_id,\n       COUNT(*)            AS orders,\n       SUM(amount)         AS revenue,\n       AVG(amount)         AS aov,\n       MIN(created_at)     AS first_order,\n       MAX(created_at)     AS last_order\nFROM orders\nWHERE status = 'paid'\nGROUP BY customer_id;\n```\n\nThe output has one row per customer_id. Anything in SELECT that is not inside an aggregate must be in GROUP BY. SQLite lets you break this rule and picks an arbitrary row; do not rely on that in an interview, because PostgreSQL and BigQuery will reject the query and the interviewer knows it.\n\nOrder of evaluation matters: FROM and JOIN, then WHERE, then GROUP BY, then HAVING, then SELECT, then ORDER BY and LIMIT. This is why you cannot use a SELECT alias inside WHERE and why HAVING can see aggregates but WHERE cannot.\n\n```sql\n-- customers with at least 3 paid orders and more than 500 in revenue\nSELECT customer_id, COUNT(*) AS orders, SUM(amount) AS revenue\nFROM orders\nWHERE status = 'paid'\nGROUP BY customer_id\nHAVING COUNT(*) >= 3 AND SUM(amount) > 500;\n```\n\nWatch division. `SUM(refunded) / COUNT(*)` with integer columns truncates to 0 in SQLite. Write `1.0 * SUM(refunded) / COUNT(*)` or `CAST(... AS REAL)`.\n\n## Conditional aggregation\n\nCASE inside an aggregate lets you compute several filtered metrics in one scan. This is how you pivot without a PIVOT keyword and how you compute funnel conversion.\n\n```sql\nSELECT strftime('%Y-%m', created_at) AS month,\n       SUM(CASE WHEN status = 'paid' THEN amount ELSE 0 END)  AS paid_revenue,\n       SUM(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END)   AS refunds,\n       1.0 * SUM(CASE WHEN status = 'refunded' THEN 1 ELSE 0 END) / COUNT(*) AS refund_rate\nFROM orders\nGROUP BY 1\nORDER BY 1;\n```\n\n`GROUP BY 1` refers to the first SELECT column. Fine in SQLite and most engines; say the column name aloud so the interviewer knows you know what it is.\n\n## Subqueries\n\nThree kinds, and they behave differently:\n\n- Scalar: returns one value. `WHERE amount > (SELECT AVG(amount) FROM orders)`.\n- Correlated: references the outer row, so it conceptually runs once per row. `WHERE o.amount = (SELECT MAX(amount) FROM orders o2 WHERE o2.customer_id = o.customer_id)`. Correct, but often slower and harder to read than a window function.\n- Derived table: a subquery in FROM that acts as a table. This is the workhorse for changing grain.\n\n```sql\nSELECT AVG(revenue) AS avg_revenue_per_customer\nFROM (\n  SELECT customer_id, SUM(amount) AS revenue\n  FROM orders\n  GROUP BY customer_id\n) per_customer;\n```\n\nNote the difference between \"average order amount\" (grain: order) and \"average revenue per customer\" (grain: customer). Interviewers ask for the second and watch whether you compute the first.\n\n## CTEs\n\nA CTE is a named derived table defined at the top with WITH. You can chain several and reference earlier ones. Use them to make each grain change visible:\n\n```sql\nWITH monthly AS (\n  SELECT strftime('%Y-%m', created_at) AS month, SUM(amount) AS revenue\n  FROM orders\n  GROUP BY 1\n),\nwith_prev AS (\n  SELECT m.month, m.revenue, p.revenue AS prev_revenue\n  FROM monthly m\n  LEFT JOIN monthly p ON p.month = strftime('%Y-%m', date(m.month || '-01', '-1 month'))\n)\nSELECT month, revenue, 1.0 * (revenue - prev_revenue) / prev_revenue AS mom_growth\nFROM with_prev\nORDER BY month;\n```\n\nEach CTE answers one sub-question. In an interview, write the CTE skeleton first (\"I need monthly revenue, then I need each month next to its previous month, then the growth\"), then fill in the bodies. It shows structure before syntax, which is exactly what the panel grades.\n\n## Interview angle\n\nExpect the question in words, not SQL: \"Which products had a higher return rate this quarter than last?\" Translate aloud: \"Return rate is returns over orders, so grain is product-quarter. I will aggregate to that grain in a CTE, then self-join quarter to previous quarter, then filter.\" If you hit a HAVING versus WHERE moment, say why: \"This condition is on an aggregate, so it belongs in HAVING.\" If you use GROUP BY 1, name the column. If the result could divide by zero, add NULLIF and say so.\n\n## Try it\n\nUsing `orders(id, customer_id, product_id, amount, status, created_at)`, write: revenue and refund rate per month; customers whose average order is above the overall average order; the product with the highest revenue in each month using only GROUP BY and subqueries (no window functions yet). Check the third one against a hand count on five rows.",
+    "resources": [
+      {
+        "title": "Mode SQL Tutorial: Aggregate functions",
+        "url": "https://mode.com/sql-tutorial/sql-aggregate-functions/",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Mode SQL Tutorial: Subqueries",
+        "url": "https://mode.com/sql-tutorial/sql-sub-queries/",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "SQLBolt: queries with aggregates",
+        "url": "https://sqlbolt.com/lesson/select_queries_with_aggregates",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "SQLite documentation: WITH clause (CTEs)",
+        "url": "https://www.sqlite.org/lang_with.html",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sql-window-functions-classics",
+    "unitId": "sql",
+    "order": 4,
+    "title": "Window functions and the classic interview queries",
+    "summary": "Window functions compute over a set of related rows without collapsing them, which is what most 'top N per group', 'compare to previous row' and 'running total' questions need. Learn the OVER clause, the ranking trio, LAG and LEAD, and frames, then apply them to the three queries that show up in almost every analyst screen.",
+    "keyPoints": [
+      "OVER (PARTITION BY ... ORDER BY ...) defines the window; rows are kept, a value is added.",
+      "ROW_NUMBER breaks ties arbitrarily, RANK leaves gaps after ties, DENSE_RANK does not.",
+      "LAG and LEAD read a neighbouring row; the difference between a row and LAG is a period-over-period change.",
+      "Running totals need ORDER BY in the window; the default frame with ORDER BY is RANGE UNBOUNDED PRECEDING, which double counts ties, so state ROWS explicitly.",
+      "You cannot filter on a window function in WHERE; wrap it in a CTE and filter in the outer query.",
+      "Top-N per group, consecutive days and retention cohorts are the three templates to know cold."
+    ],
+    "body": "A GROUP BY gives you one row per group. A window function keeps every row and attaches a value computed over the group, or over a sliding frame within it. That is the mental model: same rows out, more columns.\n\n## The OVER clause\n\n```sql\nSELECT customer_id, id, amount, created_at,\n       SUM(amount) OVER (PARTITION BY customer_id)                         AS customer_total,\n       ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at, id) AS order_seq\nFROM orders;\n```\n\nPARTITION BY splits rows into groups (like GROUP BY would). ORDER BY sorts within the partition and is required for anything positional: ranks, LAG, running totals. Omit PARTITION BY and the window is the whole table.\n\nRanking trio, given amounts 300, 200, 200, 100 ordered descending: ROW_NUMBER gives 1,2,3,4; RANK gives 1,2,2,4; DENSE_RANK gives 1,2,2,3. Always add a tiebreaker column to ROW_NUMBER so the result is deterministic. If the question says \"the top 3\" and ties matter, ask which behaviour they want; that question alone earns credit.\n\n## LAG and LEAD\n\n```sql\nWITH monthly AS (\n  SELECT strftime('%Y-%m', created_at) AS month, SUM(amount) AS revenue\n  FROM orders GROUP BY 1\n)\nSELECT month, revenue,\n       LAG(revenue) OVER (ORDER BY month)                   AS prev_revenue,\n       revenue - LAG(revenue) OVER (ORDER BY month)         AS change,\n       1.0 * revenue / LAG(revenue) OVER (ORDER BY month) - 1 AS pct_change\nFROM monthly;\n```\n\nThe first row has NULL for LAG; `LAG(revenue, 1, 0)` supplies a default. This replaces the self-join you wrote in the previous lesson and reads far better.\n\n## Frames and running totals\n\n```sql\nSELECT created_at, amount,\n       SUM(amount) OVER (ORDER BY created_at, id\n                         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total,\n       AVG(amount) OVER (ORDER BY created_at, id\n                         ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)         AS trailing_7\nFROM orders;\n```\n\nWhen you write ORDER BY in a window without a frame, the default is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW. With RANGE, rows that tie on the ORDER BY key are treated as peers and all included, so two orders at the same timestamp both show the combined total. Saying \"I am using ROWS so ties do not inflate the running sum\" is a sentence that marks you as someone who has been burned by it.\n\n## Template 1: top N per group\n\n```sql\nWITH ranked AS (\n  SELECT product_id, strftime('%Y-%m', created_at) AS month, SUM(amount) AS revenue,\n         DENSE_RANK() OVER (PARTITION BY strftime('%Y-%m', created_at)\n                            ORDER BY SUM(amount) DESC) AS rk\n  FROM orders\n  GROUP BY 1, 2\n)\nSELECT month, product_id, revenue FROM ranked WHERE rk <= 3 ORDER BY month, rk;\n```\n\nWindow functions can sit on top of aggregates in the same SELECT because they are evaluated after GROUP BY. The WHERE on `rk` has to live in an outer query.\n\n## Template 2: consecutive days\n\nFind users active on three or more consecutive days. The trick: subtract a row number from the date; consecutive dates produce the same constant.\n\n```sql\nWITH days AS (\n  SELECT DISTINCT user_id, date(event_at) AS d FROM events\n),\ngrp AS (\n  SELECT user_id, d,\n         date(d, '-' || (ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY d)) || ' days') AS anchor\n  FROM days\n)\nSELECT user_id, MIN(d) AS streak_start, COUNT(*) AS streak_len\nFROM grp\nGROUP BY user_id, anchor\nHAVING COUNT(*) >= 3;\n```\n\nExplain it as \"gaps and islands\": within an island, date minus position is constant; a gap shifts the constant.\n\n## Template 3: retention\n\nCohort by first activity month; measure who comes back N months later.\n\n```sql\nWITH first_seen AS (\n  SELECT user_id, MIN(date(event_at, 'start of month')) AS cohort FROM events GROUP BY 1\n),\nactivity AS (\n  SELECT DISTINCT user_id, date(event_at, 'start of month') AS m FROM events\n)\nSELECT f.cohort,\n       (CAST(strftime('%Y', a.m) AS INT) - CAST(strftime('%Y', f.cohort) AS INT)) * 12\n       + CAST(strftime('%m', a.m) AS INT) - CAST(strftime('%m', f.cohort) AS INT) AS month_n,\n       COUNT(DISTINCT a.user_id) AS users\nFROM first_seen f JOIN activity a USING (user_id)\nGROUP BY 1, 2 ORDER BY 1, 2;\n```\n\nDivide each row by the month_n = 0 count to get a percentage. Month arithmetic is clumsy in SQLite; say that the idea is the same in any dialect and the date function is the only thing that changes.\n\n## Interview angle\n\nWindow questions test whether you know the difference between collapsing and annotating. Lead with the model: \"I need to keep every order but know its rank within the customer, so that is a window, not a GROUP BY.\" Call out tie handling, the ROWS versus RANGE default, and the need for an outer query to filter. For gaps-and-islands and retention, name the technique before coding; interviewers often stop you once they know you know it.\n\n## Try it\n\nIn the sandbox, generate ten events for three users with one three-day streak and one broken streak. Write the streak query and check it by hand. Then write second-highest salary per department two ways: DENSE_RANK and a correlated subquery. Say which you prefer and why.",
+    "resources": [
+      {
+        "title": "Mode SQL Tutorial: Window functions",
+        "url": "https://mode.com/sql-tutorial/sql-window-functions/",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "SQLite documentation: Window functions",
+        "url": "https://www.sqlite.org/windowfunctions.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: window function interview questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      },
+      {
+        "title": "LeetCode database problems (free tier)",
+        "url": "https://leetcode.com/problemset/database/",
+        "type": "practice",
+        "free": true
+      }
+    ]
+  },
+  {
     "id": "statistics-probability-worked-lesson",
     "unitId": "statistics-probability",
     "order": 1,
@@ -24,6 +150,132 @@
     ],
     "body": "Standard deviation measures spread among observations. Standard error measures the uncertainty of an estimator under its sampling assumptions. For independent observations, the standard error of the sample mean is approximately the sample standard deviation divided by the square root of sample size.\n\nA frequentist confidence procedure aims to cover the true value at its stated rate across repeated samples. Check for dependence, skew, selection bias and missing values before trusting an interval. Increasing sample size narrows sampling uncertainty but leaves systematic bias in place.\n\n## Practice\n\nCompare two samples of sizes 100 and 400 with equal sample standard deviations. Estimate the ratio of their standard errors and explain one assumption.",
     "resources": []
+  },
+  {
+    "id": "stats-descriptive-distributions",
+    "unitId": "statistics-probability",
+    "order": 2,
+    "title": "Descriptive statistics and distributions",
+    "summary": "Before any test or model you describe the data: centre, spread, shape and outliers. This lesson covers mean versus median, variance and standard deviation, percentiles, skew, and the handful of distributions (normal, binomial, Poisson, log-normal, power law) that explain most product data. The payoff is being able to say what a number means and when it lies.",
+    "keyPoints": [
+      "Mean is pulled by outliers; median is not. Revenue, session length and latency are usually right-skewed, so report the median or trimmed mean alongside the mean.",
+      "Standard deviation is in the units of the data; variance is its square. Both describe spread, not uncertainty about the mean.",
+      "Percentiles (p50, p90, p99) describe the tail; the p99 is what users complain about.",
+      "Normal: symmetric, 68/95/99.7 inside 1/2/3 SD. Binomial: count of successes in n trials. Poisson: counts of rare events per interval. Log-normal: skewed positive quantities.",
+      "The Central Limit Theorem says the mean of many samples is approximately normal regardless of the data's shape, which is why t-tests work on skewed data at large n.",
+      "Always look at the histogram before quoting a summary statistic."
+    ],
+    "body": "Descriptive statistics answer \"what does this data look like?\" Interviewers use them to check that you will not quote a mean to a stakeholder without knowing it is dominated by three whales.\n\n## Centre\n\nMean is the sum divided by n. Median is the middle value. Mode is the most frequent value, useful for categorical data. For symmetric data they agree. For right-skewed data (most money and time data in tech), the mean sits above the median because a few large values pull it.\n\n```python\nimport numpy as np\nx = np.array([12, 15, 14, 13, 16, 15, 14, 400])\nprint(x.mean(), np.median(x))   # 62.4 vs 14.5\n```\n\nA question like \"average revenue per user went up 20 percent, is that good?\" should trigger \"did the median move, or did a few large accounts move?\" The trimmed mean (drop the top and bottom 1 or 5 percent) and the winsorised mean (cap extremes) are common compromises in experimentation because they keep the mean's statistical properties while taming the tail.\n\n## Spread\n\nVariance is the average squared distance from the mean; standard deviation (SD) is its square root, back in the original units. The sample versions divide by n minus 1 (Bessel's correction) to be unbiased. Interquartile range (p75 minus p25) is the robust equivalent of SD.\n\nDo not confuse SD with standard error. SD describes how spread out individual values are. Standard error (SD divided by the square root of n) describes how uncertain your estimate of the mean is. The first does not shrink as you collect more data; the second does.\n\nCoefficient of variation (SD over mean) lets you compare spread across metrics with different units; it also tells you how hard a metric will be to move in an experiment. High-variance metrics (revenue) need far more samples than low-variance ones (click-through rate).\n\n## Shape and tails\n\nSkew: positive (long right tail) or negative. Kurtosis: how heavy the tails are relative to normal. In practice you communicate shape with a histogram and percentiles. p50 is the median. p90 and p99 describe the experience of the worst 10 and 1 percent of users; latency SLAs are written in p99 because the mean hides them.\n\n```python\nimport pandas as pd\ns = pd.Series(x)\nprint(s.describe(percentiles=[.5, .9, .99]))\nprint(s.skew())\n```\n\nOutliers: define them before you remove them. Common rules are beyond 1.5 times the IQR from the quartiles, or beyond 3 SD. Better: ask whether they are data errors (negative ages), legitimate rare events (a bulk purchase), or a different population (bots). The treatment differs for each.\n\n## Distributions worth naming\n\n- Normal (Gaussian): symmetric bell. About 68 percent within 1 SD, 95 within 2, 99.7 within 3. Heights, measurement noise, and crucially, sample means.\n- Binomial: number of successes in n independent trials with probability p. Conversions out of visitors. Mean np, variance np(1 minus p). For large n it looks normal, which is why proportion tests use z.\n- Bernoulli: a single yes or no trial, the building block of the binomial.\n- Poisson: count of events in a fixed interval when events are rare and independent. Support tickets per hour, crashes per day. Mean equals variance, which is a quick test: if your count data has variance far above the mean, it is overdispersed and Poisson is wrong.\n- Exponential: time between Poisson events. Memoryless.\n- Log-normal: the log of the data is normal. Revenue per customer, session durations, file sizes. Multiplicative processes produce it.\n- Power law (Pareto): a few items dominate. Followers, sales by SKU, word frequency. The mean may be meaningless; report the share held by the top 1 percent.\n- Uniform: every value equally likely; the baseline for random assignment checks.\n\n## The Central Limit Theorem\n\nTake many samples of size n from almost any distribution and compute each sample's mean. Those means are approximately normally distributed with SD equal to the population SD divided by the square root of n. This is why you can run a t-test on skewed revenue with thousands of users, and why \"the data is not normal\" is rarely a valid objection to comparing means at scale. It does not rescue tiny samples, heavy power-law tails, or medians (the CLT is about means).\n\n## Interview angle\n\nExpect \"how would you summarise this data?\" or \"the average session length is 14 minutes, what would you want to know?\" Answer in a fixed order: distribution shape (histogram), centre (mean and median together), spread (SD or IQR), tails (p90, p99), outliers and whether they are real. Name the likely distribution and what it implies: \"session length is probably log-normal, so I would report the median and look at p90, and the mean will be inflated by a few very long sessions, possibly bots.\" For Amazon and Meta, link it to a decision: which number would change what you do.\n\n## Try it\n\nGenerate 10,000 log-normal values in Python, compute mean, median, SD, p90 and p99, then draw 1,000 samples of size 50 and plot the histogram of their means. Say aloud why the second histogram is symmetric when the first is not.",
+    "resources": [
+      {
+        "title": "Khan Academy: Statistics and probability",
+        "url": "https://www.khanacademy.org/math/statistics-probability",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Seeing Theory: visual introduction to probability and statistics",
+        "url": "https://seeing-theory.brown.edu/",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "pandas user guide: descriptive statistics",
+        "url": "https://pandas.pydata.org/docs/user_guide/basics.html#descriptive-statistics",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "StatQuest (Josh Starmer) on YouTube",
+        "url": "https://www.youtube.com/@statquest",
+        "type": "video",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "stats-probability-bayes-puzzles",
+    "unitId": "statistics-probability",
+    "order": 3,
+    "title": "Probability, Bayes and the common interview puzzles",
+    "summary": "Probability questions in analyst interviews are a small set of patterns in disguise: conditional probability, Bayes' rule with a base rate, expected value, independence, and combinatorics. This lesson gives you the rules, a method for setting up any puzzle, and worked versions of the ones that recur at Google, Meta and Amazon.",
+    "keyPoints": [
+      "P(A and B) = P(A) P(B given A). Independence means P(B given A) = P(B); do not assume it.",
+      "Bayes: P(H given E) = P(E given H) P(H) / P(E). The base rate P(H) usually dominates; low prevalence makes a 99 percent accurate test produce mostly false positives.",
+      "Expected value is the probability-weighted average of outcomes; linearity of expectation works even when events are dependent.",
+      "Set up every puzzle the same way: define events, write what you know, draw a tree or a 2x2 table, compute.",
+      "Know the classics: two children, birthday problem, Monty Hall, unfair coin from a fair one, expected rolls to see a six, drug test base rate.",
+      "Simulation is a legitimate answer. Say the analytic approach, then offer to verify with 100,000 random trials."
+    ],
+    "body": "Interviewers do not ask probability to see whether you memorised formulas. They ask to see whether you reason carefully under uncertainty and whether you can explain that reasoning. A calm setup beats a fast guess.\n\n## The rules\n\n- Complement: P(not A) = 1 minus P(A). Often the easiest route: \"at least one\" is 1 minus \"none\".\n- Addition: P(A or B) = P(A) + P(B) minus P(A and B). The subtraction disappears only if A and B are mutually exclusive.\n- Multiplication: P(A and B) = P(A) P(B given A). If A and B are independent this is P(A) P(B).\n- Conditional: P(B given A) = P(A and B) / P(A). Conditioning shrinks the sample space to A.\n- Law of total probability: P(E) = sum over hypotheses of P(E given H_i) P(H_i). This is the denominator in Bayes.\n- Bayes: P(H given E) = P(E given H) P(H) / P(E).\n\nThe most common error is confusing P(A given B) with P(B given A). \"Probability that a positive test means disease\" is not \"probability that disease gives a positive test\".\n\n## Bayes with a base rate\n\nA disease affects 1 in 1,000 people. A test detects it 99 percent of the time and gives a false positive 5 percent of the time. You test positive. Probability you have the disease?\n\nUse 100,000 people. 100 have it; 99 test positive. 99,900 do not; 4,995 test positive. Of the 5,094 positives, 99 are real: about 1.9 percent. Say this with natural frequencies, not formulas; it is clearer and you make fewer errors. The same structure appears as fraud detection, spam filtering, and \"our bot classifier is 95 percent accurate, so is this user a bot?\"\n\n## Expected value\n\nE[X] is the sum of each outcome times its probability. Linearity: E[X plus Y] = E[X] plus E[Y] always, even if X and Y are dependent. This is the trick behind \"expected number of matching pairs\" problems: define an indicator for each pair, sum the expectations.\n\nGeometric waiting: if each trial succeeds with probability p, the expected number of trials until the first success is 1 over p. Expected rolls to get a six: 6. Expected rolls to see every face at least once: 6 times (1 + 1/2 + 1/3 + 1/4 + 1/5 + 1/6), about 14.7 (coupon collector).\n\n## The classics, briefly\n\n- Birthday problem: probability that at least two of n people share a birthday is 1 minus the product of (365 minus i)/365 for i from 0 to n minus 1. Crosses 50 percent at n = 23. Pattern: complement plus multiplication.\n- Monty Hall: switching wins 2/3. Your first pick is right 1/3 of the time; the host's reveal is informative because he knows where the car is. Pattern: conditioning on information that was not random.\n- Two children: \"at least one is a boy\" gives P(both boys) = 1/3, because the sample space is BB, BG, GB. \"The elder is a boy\" gives 1/2. Pattern: write the sample space.\n- Fair result from a biased coin: flip twice; HT means heads, TH means tails, repeat on HH or TT. Both HT and TH have probability p(1 minus p). Pattern: symmetry.\n- Exactly k heads in n flips: n choose k times p to the k times (1 minus p) to the (n minus k). Pattern: binomial.\n\n## Combinatorics you need\n\nPermutations n!/(n minus k)! when order matters; combinations n choose k when it does not. \"Ways to pick a team of 3 from 10\" is 120. If the counting gets ugly, offer a simulation plan.\n\n## Simulation as a tool\n\n```python\nimport random\ndef trial():\n    doors = [0, 0, 1]; random.shuffle(doors)\n    pick = 0\n    reveal = next(i for i in range(3) if i != pick and doors[i] == 0)\n    switch = next(i for i in range(3) if i not in (pick, reveal))\n    return doors[switch]\nprint(sum(trial() for _ in range(100_000)) / 100_000)   # about 0.667\n```\n\nOffering a Monte Carlo check is not a dodge; it is what working analysts do.\n\n## Interview angle\n\nSlow down. Restate the problem in your own words and confirm the setup: \"Is the host's choice random or does he always open a goat door?\" Define events with letters, write the known probabilities, then draw a tree or a 2x2 table on the whiteboard. Compute in natural frequencies when there is a base rate. State your answer with the reasoning in one sentence, and sanity check it (\"under 2 percent makes sense because the disease is rare and false positives swamp true ones\"). If stuck, say what you would simulate. Amazon interviewers particularly like the fraud and base-rate framing; Meta leans toward expected value in product terms (\"expected revenue per impression\").\n\n## Try it\n\nWithout looking, solve: a user clicks an ad with probability 0.02 per impression; what is the probability of at least one click in 50 impressions? Then: two factories make 60 and 40 percent of units with defect rates 2 and 5 percent; a unit is defective; which factory is it more likely from, and with what probability? Verify both with a 100,000-trial simulation.",
+    "resources": [
+      {
+        "title": "Khan Academy: Probability",
+        "url": "https://www.khanacademy.org/math/statistics-probability/probability-library",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "3Blue1Brown: Bayes theorem, the geometry of changing beliefs",
+        "url": "https://www.youtube.com/watch?v=HZGCoVF3YvM",
+        "type": "video",
+        "free": true
+      },
+      {
+        "title": "Seeing Theory: Compound probability and Bayesian inference",
+        "url": "https://seeing-theory.brown.edu/compound-probability/index.html",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "Brilliant: Probability fundamentals (free preview content)",
+        "url": "https://brilliant.org/wiki/probability/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "stats-hypothesis-tests-ci-power",
+    "unitId": "statistics-probability",
+    "order": 4,
+    "title": "Hypothesis tests, p-values, confidence intervals and power",
+    "summary": "Inference is how you decide whether a difference you observed is more than noise. This lesson covers the null hypothesis, what a p-value does and does not mean, the tests you will actually use (z-test for proportions, t-test for means, chi-squared), confidence intervals, and the four quantities that trade off in power analysis.",
+    "keyPoints": [
+      "The p-value is the probability of data at least this extreme if the null were true. It is not the probability the null is true, and 1 minus p is not the probability the effect is real.",
+      "Significance level alpha is your false-positive rate; power (1 minus beta) is your chance of detecting a true effect of a given size.",
+      "A 95 percent confidence interval is the range of effect sizes consistent with the data; if it excludes zero the result is significant at 5 percent. Report it instead of a bare p-value.",
+      "Proportions (conversion): two-sample z-test or chi-squared. Means (revenue, time): Welch's t-test. Both rely on the CLT, so check n, not normality of the raw data.",
+      "Sample size grows with variance and shrinks with the square of the effect you want to detect. Halving the MDE quadruples the sample.",
+      "Statistical significance is not practical significance. Always ask whether the effect is big enough to matter."
+    ],
+    "body": "Every A/B readout and every \"is this change real?\" question rests on this material. You need to explain it to a product manager without jargon and to an interviewer with precision.\n\n## The logic of a test\n\nAssume nothing is going on (the null hypothesis, H0: both groups have the same conversion rate). Compute how surprising your data would be under that assumption. If it is surprising enough, reject H0 in favour of the alternative (H1: the rates differ).\n\nThe p-value is the probability, if H0 is true, of a test statistic at least as extreme as the one observed. A p-value of 0.03 means \"if there were truly no difference, data this extreme would show up 3 percent of the time.\" It is not the chance the null is true, and it says nothing about effect size.\n\nAlpha, usually 0.05, is the threshold below which you reject, and the long-run false-positive rate: run 20 tests on no-op changes and about one will be significant. Beta is the false-negative rate; power is 1 minus beta, conventionally 0.8. Two-sided tests are the default; use one-sided only when you decided before the test that only one direction matters.\n\n## Which test\n\n- Two proportions (converted or not): two-sample z-test, or equivalently chi-squared on the 2x2 table. Standard error of the difference is the square root of p1(1 minus p1)/n1 + p2(1 minus p2)/n2.\n- Two means (revenue per user, minutes watched): Welch's t-test, which does not assume equal variances. Skewed raw data is fine once each group has a few hundred users, by the CLT. With heavy tails, consider trimmed means or Mann-Whitney, and say why.\n- Paired data (same user before and after): paired t-test on the differences.\n\n```python\nfrom scipy import stats\nimport numpy as np\n# conversions: 410 of 10,000 vs 460 of 10,000\na_conv, a_n, b_conv, b_n = 410, 10000, 460, 10000\np_pool = (a_conv + b_conv) / (a_n + b_n)\nse = np.sqrt(p_pool * (1 - p_pool) * (1/a_n + 1/b_n))\nz = (b_conv/b_n - a_conv/a_n) / se\np = 2 * (1 - stats.norm.cdf(abs(z)))\nprint(round(z, 2), round(p, 3))   # about 1.73, 0.084\n```\n\nNot significant at 5 percent. The right next sentence is \"a 0.5 point lift is plausible but we have not ruled out zero; here is the interval.\"\n\n## Confidence intervals\n\nA 95 percent CI for the difference is estimate plus or minus 1.96 times its standard error. In the example: 0.005 plus or minus 1.96 times 0.0029, so roughly minus 0.07 to plus 1.07 percentage points. The interval crosses zero, which is the same information as p above 0.05, but it also shows the range of lifts the data supports, including a sizeable positive one. That is why you lead with the interval.\n\nInterpretation: repeat the experiment many times and build an interval each time, and 95 percent of them contain the true difference. It is not \"95 percent probability the truth is in this interval\"; that is a Bayesian credible interval.\n\n## Power and sample size\n\nFour quantities are linked: alpha, power, minimum detectable effect (MDE) and sample size per group. Fix three and the fourth follows. For a proportion test with baseline p and absolute MDE d, n per group is about 2 times (z_alpha/2 + z_beta) squared times p(1 minus p) over d squared. With alpha 0.05 and power 0.8, (1.96 + 0.84) squared is about 7.85, so n is about 15.7 times p(1 minus p) over d squared.\n\nBaseline 4 percent, lift to 4.4 percent (d = 0.004): n is about 15.7 times 0.0384 / 0.000016, roughly 37,700 per group. Halve the MDE and n quadruples. This is why low-traffic pages cannot detect small effects and why high-variance metrics like revenue need far more traffic than conversion.\n\nUnderpowered tests miss real effects, and the effects they do call significant are exaggerated (the winner's curse), because only unusually large sample differences cross the threshold.\n\n## Significance versus importance\n\nA 0.1 percent lift in click-through can be highly significant with ten million users and irrelevant to the business. A 10 percent lift with p = 0.12 in a small test might be worth rerunning rather than discarding. Pair the statistical statement with the practical one: effect size, interval, and what it means in users or dollars.\n\n## Interview angle\n\nThe classic prompt is \"explain a p-value to a non-technical stakeholder.\" Have two sentences ready: \"It tells us how often we would see a gap this big from random noise if the change did nothing. Three percent is rare enough that we think the change is doing something, but it does not tell us how big the effect is, so here is the range.\" Expect follow-ups: what is power, what if the result is not significant, how long should the test run, what if the metric is skewed. At Google and Microsoft, interviewers push on CI interpretation; at Amazon, on the decision (\"would you ship it?\"). Decide, and say what evidence would change your mind.\n\n## Try it\n\nCompute by hand, then with scipy, the p-value and 95 percent CI for 1,200 of 30,000 versus 1,290 of 30,000 conversions. Then find the users per group needed to detect a 5 percent relative lift on that baseline at 80 percent power, and check it against Evan Miller's calculator.",
+    "resources": [
+      {
+        "title": "Khan Academy: Significance tests (hypothesis testing)",
+        "url": "https://www.khanacademy.org/math/statistics-probability/significance-tests-one-sample",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Evan Miller: Sample size calculator",
+        "url": "https://www.evanmiller.org/ab-testing/sample-size.html",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "Seeing Theory: Frequentist inference",
+        "url": "https://seeing-theory.brown.edu/frequentist-inference/index.html",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "SciPy stats reference",
+        "url": "https://docs.scipy.org/doc/scipy/reference/stats.html",
+        "type": "article",
+        "free": true
+      }
+    ]
   },
   {
     "id": "experimentation-ab-worked-lesson",
@@ -39,6 +291,90 @@
     "resources": []
   },
   {
+    "id": "ab-test-design-end-to-end",
+    "unitId": "experimentation-ab",
+    "order": 2,
+    "title": "Designing an A/B test end to end",
+    "summary": "An experiment is a set of decisions made before any data arrives: the hypothesis, the one metric that will decide it, the guardrails, the smallest effect worth detecting, the unit you randomise, how many units you need, and how long you run. This lesson walks through each decision in order with a worked example you can reuse in any interview.",
+    "keyPoints": [
+      "Write the hypothesis as: if we change X for users Y, metric Z will move by at least W because of mechanism M.",
+      "Pick one primary decision metric, two or three guardrails, and a few diagnostic metrics; decide what 'ship' looks like before launching.",
+      "The MDE is a business choice (the smallest lift worth the engineering cost), not a statistical one; sample size follows from it.",
+      "Randomise at the unit where the treatment is applied and where outcomes are measured; user-level is the default, but sessions, devices, sellers or regions each have cases.",
+      "Run for whole weeks to capture weekly seasonality, long enough to reach the sample size and to let novelty fade.",
+      "Check your pipeline with an A/A test or a sample ratio check before trusting any readout."
+    ],
+    "body": "Interviewers at Meta, Amazon and Microsoft ask \"how would you test this?\" about everything from a checkout button to a ranking model. They grade the process, and the process is a fixed sequence.\n\n## 1. Hypothesis and mechanism\n\nStart with the change and the reason it should work. \"Showing delivery dates on the product page will increase purchase conversion because shoppers abandon when delivery timing is uncertain.\" The mechanism matters: it tells you which metric should move, which segment should move most (shoppers who abandon at the product page), and what would falsify it.\n\n## 2. Metrics\n\nPrimary metric: one number that decides ship or not. It should be sensitive (moves when the mechanism works), attributable (the change can plausibly move it), and tied to value. For the delivery-date example: purchase conversion per visitor. Not revenue, which is noisier; not clicks on the date widget, which measure engagement with the feature, not the outcome.\n\nGuardrail metrics: things that must not get worse. Return rate (if clearer dates reduce returns, fine; if they shift purchases to items that get returned, not fine), page load time, customer-service contacts. A guardrail can veto a win.\n\nDiagnostic metrics: help you understand the result. Add-to-cart rate, checkout starts, bounce rate on the product page. They explain the mechanism but do not decide.\n\nDecide the ship rule now: \"ship if conversion lift is significant at 5 percent and no guardrail degrades beyond its threshold.\" Writing it down is what prevents later rationalisation.\n\n## 3. Minimum detectable effect\n\nAsk: what is the smallest lift that would justify shipping and maintaining this feature? If conversion is 3.0 percent and anything under a 2 percent relative lift (3.0 to 3.06) would not pay for the work, the MDE is 0.06 percentage points. This is a business judgement; your job is to extract it from the stakeholder and translate it into sample size.\n\n## 4. Sample size and duration\n\nWith baseline 3 percent, MDE 0.06 points, alpha 0.05 and power 0.8, the sample-size approximation from the statistics lesson gives about 15.7 times 0.0291 over 0.00000036, roughly 1.27 million visitors per group. At 400,000 visitors per day split evenly, that is about 6.3 days, so run for two full weeks: it clears the sample, covers two weekly cycles, and gives novelty time to fade. If the number came out at 90 days, you would go back to the stakeholder and renegotiate the MDE or choose a more sensitive metric, not run a 90-day test.\n\n```python\nfrom math import sqrt\ndef n_per_group(p, mde, z_a=1.96, z_b=0.84):\n    return 2 * (z_a + z_b) ** 2 * p * (1 - p) / mde ** 2\nprint(round(n_per_group(0.03, 0.0006)))   # about 1.27M\n```\n\n## 5. Randomisation unit\n\nRandomise at the level where the user experiences the treatment and where the metric is measured. User-level (by stable user id, or hashed cookie for logged-out traffic) is the default: it keeps a person's experience consistent and avoids one person contributing both to treatment and control. Alternatives with reasons:\n\n- Session-level when the treatment is session-scoped and cross-session consistency does not matter; more statistical power, but risk of a user seeing both variants.\n- Cluster-level (store, city, seller, team) when treating one unit affects others, as in marketplaces and social features. Fewer effective units, so much lower power.\n- Switchback (alternate time blocks) when you cannot split users, as in pricing or dispatch.\n\nAssignment should be a deterministic hash of unit id and an experiment-specific salt, so a unit always lands in the same arm and experiments are independent.\n\n## 6. Validity checks before readout\n\nSample ratio: a 50/50 split that comes out 50.4/49.6 on a million users is a red flag (chi-squared p near zero), usually an assignment or logging bug. Pre-period balance: did the groups match on the primary metric before the test? A/A test: two identical arms should show significance about 5 percent of the time. Exposure: did the variant actually render for everyone assigned?\n\n## 7. The analysis plan\n\nSpecify it up front: which test (two-proportion z-test), which users (visitors who reached a product page, since only they could see the change), how you handle outliers (cap revenue at p99.9), and which segments you will look at, labelled exploratory.\n\n## Interview angle\n\nWhen asked \"how would you test X?\", say the seven headings aloud before filling any in: hypothesis, metrics and ship rule, MDE, sample size and duration, randomisation unit, validity checks, analysis plan. Interviewers will skip you ahead to the one they care about. Candidates lose points by choosing a vanity metric as primary and by failing to connect MDE to duration. Have a number ready: \"at 3 percent baseline and 2 percent relative MDE this needs about 1.3 million per arm, so I would ask how much traffic the page gets before committing to a duration.\" Mention guardrails unprompted. For Amazon, tie the ship rule to a customer or cost outcome; for Meta, mention network effects and cluster randomisation if the feature is social.\n\n## Try it\n\nDesign a test for a notification that reminds users of items left in their cart. Write out the seven sections in under ten minutes, including a sample size with stated assumptions. Then change one assumption (randomise by session instead of user) and explain what breaks.",
+    "resources": [
+      {
+        "title": "Evan Miller: Sample size calculator",
+        "url": "https://www.evanmiller.org/ab-testing/sample-size.html",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "Trustworthy Online Controlled Experiments: companion site and chapter summaries",
+        "url": "https://experimentguide.com/",
+        "type": "book",
+        "free": true
+      },
+      {
+        "title": "Khan Academy: Study design and experiments",
+        "url": "https://www.khanacademy.org/math/statistics-probability/designing-studies",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Lenny's Newsletter: product metrics and experimentation posts",
+        "url": "https://www.lennysnewsletter.com/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "ab-pitfalls-reading-results",
+    "unitId": "experimentation-ab",
+    "order": 3,
+    "title": "Pitfalls and reading A/B results",
+    "summary": "Most experiments that produce a wrong decision were analysed, not designed, badly. This lesson covers the failure modes interviewers probe: peeking and early stopping, novelty and primacy, sample ratio mismatch, multiple comparisons across metrics and segments, network effects and interference, and the discipline of reading a results table in a fixed order.",
+    "keyPoints": [
+      "Peeking at a running test and stopping when it hits significance inflates the false-positive rate far above 5 percent; fix the duration or use a sequential method.",
+      "Novelty effects fade: compare the first and last week of exposure, and look at returning users, before believing a lift.",
+      "Sample ratio mismatch (SRM) means assignment or logging is broken; do not read any metric until it is explained.",
+      "Testing 20 metrics and 10 segments at 5 percent will produce false positives; pre-register the primary, treat the rest as hypotheses, and correct where you must.",
+      "Interference (two-sided markets, social features) biases user-level tests toward zero or toward exaggeration; randomise by cluster or run a switchback.",
+      "Read results in order: validity checks, primary metric with CI, guardrails, diagnostics, segments. Then decide, and say what you are unsure about."
+    ],
+    "body": "A readout is a table of lifts and p-values. Reading it well means knowing the ways that table can lie and checking each before believing the headline.\n\n## Peeking and early stopping\n\nIf you check a test every day and stop the moment p drops below 0.05, you are running many tests and taking the first win; the real false-positive rate for a two-week test checked daily can exceed 25 percent. The honest options: fix the sample size and duration in advance and read once, or use a method built for repeated looks (sequential testing, alpha spending, Bayesian decision rules). Looking is fine; deciding on an early look is not. When a stakeholder says \"it is already significant, can we ship?\", answer \"that p-value is not the one you think it is; we agreed on two weeks.\"\n\n## Novelty and primacy\n\nUsers click new things because they are new. A redesigned button can show a 10 percent lift in week one and 1 percent in week three. The opposite also happens: users resist change at first (primacy) and the effect appears later. Check the lift by week of exposure and split new versus returning users; a lift concentrated in returning users' first days that decays is novelty. Running at least two weeks and reading the trend is the defence.\n\n## Sample ratio mismatch\n\nYou planned 50/50 and got 500,000 versus 496,000. That looks close, but a chi-squared test gives a p-value around 0.0001. Something is systematically removing users from one arm: a bot filter triggered by the variant, a crash on one platform, a redirect that drops logging, or caching that serves control to some assigned users. Whatever metric lift you see is confounded by whoever went missing. Rule: an SRM invalidates the test until it is explained and fixed. Say this firmly in an interview; it is one of the clearest signals of experience.\n\n## Multiple comparisons\n\nOne metric at alpha 0.05 gives a 5 percent false-positive chance. Twenty metrics give about 64 percent odds that at least one is \"significant\" by chance. Ten segments of the same metric are the same problem in disguise, and the segment that wins is typically the one with the most noise. Defences: one pre-registered primary metric decides; guardrails use a one-sided test for harm; segment and secondary results are labelled exploratory and need a follow-up test; where you must make many decisions at once, apply a Bonferroni (divide alpha by the number of tests) or Benjamini-Hochberg correction and say which. \"The lift was only in iOS users aged 25 to 34\" is a hypothesis, not a finding.\n\n## Interference and network effects\n\nUser-level randomisation assumes one user's treatment does not affect another's outcome. That fails in marketplaces (a discount for treated buyers removes inventory from control buyers), ride-hailing (treated riders take drivers from control riders), social networks (a treated user's post is seen by control friends), and anything with shared budgets or queues. In marketplaces the bias often exaggerates the effect because control is harmed; in social features it often shrinks it because control gets spillover. Fixes: cluster randomisation by region or community, switchbacks over time, or budget-split designs, at the cost of power and a cluster-level analysis. Say the tradeoff out loud.\n\n## Other traps worth naming\n\n- Dilution: if only 20 percent of assigned users could see the change, the measured lift is one-fifth of the true effect on exposed users. Analyse triggered users where possible.\n- Ratio metrics: click-through per session and per user can move in opposite directions when session counts change. Pick the unit that matches randomisation.\n- Outliers: one bulk order can decide a revenue test. Cap or winsorise, and prespecify it.\n\n## Reading a results table\n\nFix the order and never skip a step:\n\n1. Validity: SRM check passes, exposure logging matches assignment, pre-period balance is fine.\n2. Primary metric: point estimate, confidence interval, p-value. Is the interval entirely above the MDE, straddling it, or below it?\n3. Guardrails: any significant harm, or an interval that cannot rule out harm beyond the agreed threshold?\n4. Diagnostics: does the mechanism story hold? Did add-to-cart rise if conversion rose?\n5. Segments: anything surprising to investigate later, labelled as such.\n6. Decision: ship, iterate, or stop, with the reason and the residual uncertainty.\n\n```python\nimport numpy as np\nfrom scipy import stats\nctrl, trt = 500_000, 496_000\nchi2, p = stats.chisquare([ctrl, trt], [(ctrl + trt) / 2] * 2)\nprint(round(p, 5))   # SRM check; tiny p means do not trust the test\n```\n\n## Interview angle\n\nThe common prompt is \"the test shows a 3 percent lift, do we ship?\" Do not answer immediately. Say: \"First I want to check validity, especially the sample ratio. Then the primary with its interval, then guardrails.\" Ask: how long did it run, was the duration fixed in advance, how many metrics were looked at, is there an interference channel. Interviewers usually have a trap planted (a short run, an SRM, a segment-only win); naming the category of trap is most of the credit. End with a decision and the one follow-up you would run.\n\n## Try it\n\nWrite five fake results tables, each hiding one pitfall (peeking, novelty, SRM, segment fishing, interference). Come back a day later and diagnose them cold, with the one-sentence explanation you would give a non-technical PM.",
+    "resources": [
+      {
+        "title": "Evan Miller: How not to run an A/B test",
+        "url": "https://www.evanmiller.org/how-not-to-run-an-ab-test.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Trustworthy Online Controlled Experiments: companion site",
+        "url": "https://experimentguide.com/",
+        "type": "book",
+        "free": true
+      },
+      {
+        "title": "Evan Miller: Chi-squared test calculator",
+        "url": "https://www.evanmiller.org/ab-testing/chi-squared.html",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "Khan Academy: Inference for categorical data (chi-square)",
+        "url": "https://www.khanacademy.org/math/statistics-probability/inference-categorical-data-chi-square-tests",
+        "type": "course",
+        "free": true
+      }
+    ]
+  },
+  {
     "id": "pandas-worked-lesson",
     "unitId": "pandas",
     "order": 1,
@@ -50,6 +386,90 @@
     ],
     "body": "Decide which keys identify each observation. Use merge(validate=\"many_to_one\") when every event may match one row in a lookup table. Check unmatched keys and compare row counts before and after the merge.\n\nMissing values can mean unknown, unrecorded, or inapplicable. Inspect missingness by group before filling it. A missing refund is only equivalent to zero when the data contract says so. Use groupby with explicit aggregation names to make the output grain readable.\n\n## Practice\n\nJoin purchase rows to a product lookup, detect unknown products, and compute revenue by category without discarding unmatched purchases silently.",
     "resources": []
+  },
+  {
+    "id": "pandas-core-idioms",
+    "unitId": "pandas",
+    "order": 2,
+    "title": "Pandas core idioms: groupby, merge, pivot, vectorisation, missing data",
+    "summary": "Pandas interviews test whether you can translate a question into a handful of standard operations without writing loops. This lesson covers selection and filtering, groupby and aggregation, merge with validation, reshaping with pivot and melt, why vectorised operations beat apply, and how to handle missing data on purpose.",
+    "keyPoints": [
+      "Select with .loc[rows, cols] and boolean masks; chained indexing (df[a][b]) is where SettingWithCopy warnings and silent bugs come from.",
+      "groupby(...).agg({...}) with named outputs is the SQL GROUP BY equivalent; transform returns a same-length result for window-style calculations.",
+      "merge(how=..., on=..., validate='one_to_many') catches key duplication before it corrupts a sum.",
+      "pivot_table reshapes long to wide with an aggregator; melt goes back from wide to long.",
+      "Prefer vectorised column arithmetic and np.where over apply with a Python lambda; apply is a loop in disguise.",
+      "isna, fillna, dropna: decide per column whether missing means zero, unknown or not applicable, and say which."
+    ],
+    "body": "In a pandas screen you are usually given a DataFrame and a question, and asked to produce an answer in a few lines. The grade is for clarity and correctness, with bonus points for knowing the gotchas. Think in SQL terms, then translate.\n\n## Selecting and filtering\n\n```python\nimport pandas as pd\ndf = pd.read_csv(\"orders.csv\", parse_dates=[\"created_at\"])\npaid = df.loc[df[\"status\"] == \"paid\", [\"customer_id\", \"amount\", \"created_at\"]]\nbig = df[(df[\"amount\"] > 100) & (df[\"status\"] != \"refunded\")]\nrecent = df[df[\"created_at\"] >= \"2024-01-01\"]\n```\n\nUse `.loc` for label-based selection and `.iloc` for positions. Combine boolean conditions with `&`, `|`, `~` and wrap each in parentheses. `df.query(\"amount > 100 and status == 'paid'\")` is readable for simple filters. Avoid chained indexing like `df[df.a > 0][\"b\"] = 1`; it may modify a copy. Write `df.loc[df.a > 0, \"b\"] = 1`.\n\n## groupby: the GROUP BY of pandas\n\n```python\nper_customer = (\n    df[df[\"status\"] == \"paid\"]\n      .groupby(\"customer_id\")\n      .agg(orders=(\"id\", \"count\"),\n           revenue=(\"amount\", \"sum\"),\n           first_order=(\"created_at\", \"min\"))\n      .reset_index()\n)\n```\n\nNamed aggregation (`new_name=(\"column\", \"func\")`) keeps column names flat. `reset_index()` turns the group keys back into columns so you can merge later. For multiple keys pass a list. `groupby(...).size()` counts rows including NaN; `count()` counts non-null per column, exactly like SQL's COUNT(*) versus COUNT(col).\n\n`transform` is the window-function equivalent: it returns a Series aligned to the original rows.\n\n```python\ndf[\"customer_total\"] = df.groupby(\"customer_id\")[\"amount\"].transform(\"sum\")\ndf[\"share_of_customer\"] = df[\"amount\"] / df[\"customer_total\"]\ndf[\"order_seq\"] = df.sort_values(\"created_at\").groupby(\"customer_id\").cumcount() + 1\n```\n\nFor top N per group: `df.sort_values(\"amount\", ascending=False).groupby(\"customer_id\").head(3)`.\n\n## merge: joins with a safety check\n\n```python\ncustomers = pd.read_csv(\"customers.csv\")\njoined = per_customer.merge(customers, on=\"customer_id\", how=\"left\",\n                            validate=\"many_to_one\", indicator=True)\nprint(joined[\"_merge\"].value_counts())\n```\n\n`how` is inner, left, right or outer. `validate` raises if the keys violate the stated cardinality, which catches the one-to-many multiplication bug from the SQL lessons before it reaches a sum. `indicator=True` adds a column showing which side each row came from, so you can see unmatched rows immediately. Use `left_on` and `right_on` when names differ, and `suffixes` to disambiguate overlapping columns. Concatenating rows (stacking) is `pd.concat([a, b])`, not merge.\n\n## Reshaping\n\n```python\nwide = df.pivot_table(index=\"customer_id\", columns=\"status\",\n                      values=\"amount\", aggfunc=\"sum\", fill_value=0)\nlong = wide.reset_index().melt(id_vars=\"customer_id\",\n                               var_name=\"status\", value_name=\"amount\")\n```\n\n`pivot_table` is the conditional aggregation pivot from SQL in one call. `pivot` without the table suffix requires unique index-column pairs and will error on duplicates, which is sometimes exactly the check you want. `melt` unpivots; `stack` and `unstack` move index levels in and out of columns.\n\n## Vectorise, do not apply\n\n```python\n# slow: Python-level loop per row\ndf[\"tier\"] = df.apply(lambda r: \"high\" if r[\"amount\"] > 100 else \"low\", axis=1)\n# fast: vectorised\nimport numpy as np\ndf[\"tier\"] = np.where(df[\"amount\"] > 100, \"high\", \"low\")\ndf[\"bucket\"] = pd.cut(df[\"amount\"], bins=[0, 50, 100, np.inf], labels=[\"s\", \"m\", \"l\"])\n```\n\nColumn arithmetic, comparisons, `np.where`, `np.select`, `pd.cut`, string methods via `.str`, and date parts via `.dt` all run in compiled code. `apply` with `axis=1` calls your function once per row in Python and can be a hundred times slower. Reserve `apply` for things with no vectorised equivalent, and prefer `map` with a dict for simple lookups.\n\n## Missing data on purpose\n\n```python\ndf.isna().sum()                                   # how much is missing, per column\ndf[\"discount\"] = df[\"discount\"].fillna(0)        # missing discount means none\ndf = df.dropna(subset=[\"customer_id\"])            # cannot analyse without a key\ndf[\"region\"] = df[\"region\"].fillna(\"unknown\")     # keep the rows, flag the gap\n```\n\nPandas aggregates skip NaN by default (`skipna=True`), like SQL. `mean()` divides by the non-null count. Comparisons with NaN are False, so `df[df.x != 5]` drops NaN rows, same as SQL. Decide per column: zero (absent means none), a sentinel (unknown), drop (unusable), or impute (median by group) and state the choice. Interviewers care about the decision more than the method.\n\n## Interview angle\n\nYou will be asked to \"find the top three products by revenue in each region\" or \"compute month-over-month growth per customer.\" Narrate the SQL plan first: filter, group, aggregate, join, reshape. Then type it with method chaining in parentheses, one step per line, so it reads top to bottom. Mention `validate` on merges and why; mention that you avoided `apply`. If asked about performance, say vectorisation first, then categoricals for low-cardinality strings, then chunked reading or Polars for data that does not fit in memory.\n\n## Try it\n\nLoad any CSV with a date, a category and a numeric column. Produce in one chain: revenue per category per month as a wide table, each category's share of monthly total, and the top two categories per month. Time a row-wise apply against a vectorised version on 100,000 rows.",
+    "resources": [
+      {
+        "title": "pandas user guide: Group by: split-apply-combine",
+        "url": "https://pandas.pydata.org/docs/user_guide/groupby.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "pandas user guide: Merge, join, concatenate and compare",
+        "url": "https://pandas.pydata.org/docs/user_guide/merging.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "pandas user guide: Working with missing data",
+        "url": "https://pandas.pydata.org/docs/user_guide/missing_data.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: Python and pandas interview questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "pandas-csv-to-answer-walkthrough",
+    "unitId": "pandas",
+    "order": 3,
+    "title": "A worked analysis: from CSV to answer",
+    "summary": "A take-home or live pandas exercise is graded on process as much as code: load, inspect, clean, define the metric, compute, sanity check, present. This lesson walks a realistic question (why did weekly active sellers fall?) from a raw CSV to a one-paragraph answer, showing what to type and what to say at each step.",
+    "keyPoints": [
+      "Inspect before you compute: shape, dtypes, head, describe, null counts, duplicate keys, date range.",
+      "Write the metric definition in words and as code before producing any number; ambiguity here is where most wrong answers start.",
+      "Clean deliberately: parse dates, fix types, deduplicate on the key, decide what to do with missing values, and log each decision.",
+      "Reproduce the headline number first, then decompose it (by segment, by component) to find where the change lives.",
+      "Sanity check every result: totals reconcile, counts are plausible, a hand check on one entity matches.",
+      "Finish with a sentence a stakeholder can act on, the evidence, and the caveats."
+    ],
+    "body": "Here is the question: \"Weekly active sellers dropped 8 percent last week. Here is `listings.csv`. What happened?\" You have thirty minutes and a notebook. The steps below are the whole method; the specifics change, the order does not.\n\n## Step 1: load and inspect (5 minutes)\n\n```python\nimport pandas as pd\ndf = pd.read_csv(\"listings.csv\")\nprint(df.shape)\nprint(df.dtypes)\nprint(df.head())\nprint(df.isna().sum())\nprint(df[\"listing_id\"].is_unique)\n```\n\nSuppose you see 1.2 million rows with columns listing_id, seller_id, category, country, created_at (as object, not datetime), price, status. Nulls in country (3 percent) and price (0.5 percent). listing_id is unique. Say what you see aloud: \"created_at is a string, I will parse it; country has some missing values, I will keep those rows but label them unknown so totals still reconcile.\"\n\n```python\ndf[\"created_at\"] = pd.to_datetime(df[\"created_at\"], errors=\"coerce\")\nprint(df[\"created_at\"].isna().sum(), df[\"created_at\"].min(), df[\"created_at\"].max())\ndf[\"country\"] = df[\"country\"].fillna(\"unknown\")\n```\n\nCheck the date range covers the weeks in question and that no dates failed to parse. If the last day looks partial (far fewer rows), note it: an 8 percent drop can be an incomplete day.\n\n## Step 2: define the metric (3 minutes)\n\nWeekly active seller: a seller with at least one listing created in that ISO week. Write that down and encode it. A different definition (listings sold, sellers who logged in) is a different metric; confirm with the interviewer which one the dashboard uses.\n\n```python\ndf[\"week\"] = df[\"created_at\"].dt.to_period(\"W-SUN\").dt.start_time\nwas = df.groupby(\"week\")[\"seller_id\"].nunique().rename(\"active_sellers\")\nprint(was.tail(6))\nprint(was.pct_change().tail(3))\n```\n\nIf the last two weeks show about minus 8 percent, you have reproduced the headline. If not, you and the stakeholder are counting different things, and that is the finding. Say so.\n\n## Step 3: decompose the change (10 minutes)\n\nThe drop lives somewhere. Decompose along every available dimension and look for the segment where the drop is concentrated.\n\n```python\nlast2 = was.index[-2:]\nseg = (df[df[\"week\"].isin(last2)]\n         .groupby([\"country\", \"week\"])[\"seller_id\"].nunique()\n         .unstack(\"week\"))\nseg[\"change\"] = seg[last2[1]] - seg[last2[0]]\nseg[\"pct\"] = seg[\"change\"] / seg[last2[0]]\nprint(seg.sort_values(\"change\").head(10))\n```\n\nRepeat for category and for new versus existing sellers (first-ever listing week equals this week). Look at the absolute change column, not just the percentage: a 40 percent drop in a country with 50 sellers is not your story; a 12 percent drop in a country with 20,000 sellers is. Suppose Germany lost 1,900 sellers and every other country is flat. Zoom in: by category within Germany, by day within the week.\n\n```python\nde = df[(df[\"country\"] == \"DE\") & (df[\"week\"].isin(last2))]\ndaily = de.groupby(de[\"created_at\"].dt.date)[\"seller_id\"].nunique()\nprint(daily)\n```\n\nIf daily active sellers in Germany collapse to near zero from Wednesday, that is an outage or a logging break, not seller behaviour. If they decline smoothly, look for a product or policy change. The data points you to the question; it does not usually answer it alone.\n\n## Step 4: sanity checks (5 minutes)\n\n- Segment changes sum to the total change (they must, if segments are exhaustive and include unknown).\n- Row counts per day are stable except where you found the drop; if rows fell everywhere, suspect the pipeline.\n- Hand-check one seller: pick a German seller active two weeks ago and inactive last week and look at their rows.\n- Check the duplicate and null decisions did not move the number: recompute the metric before and after cleaning.\n\n## Step 5: present (5 minutes)\n\nLead with the answer, then the evidence, then caveats and next steps. \"The 8 percent drop in weekly active sellers is entirely from Germany, where daily active sellers fell to near zero from Wednesday onward. All other countries are flat week over week. The pattern looks like an outage or logging failure rather than a behavioural change. I would check the German listing service deploy log for Wednesday and confirm with the events pipeline. If the data is correct, about 1,900 sellers were unable to list for four days.\" Then give the one table that shows it.\n\n## Interview angle\n\nThe grader is watching whether you inspect before computing, whether you write the metric down, whether you reproduce the headline before explaining it, and whether you check your own work. Talk through each step in a sentence. When you find the concentrated segment, say \"this is where the drop lives\" and then ask whether it is real or an artefact. Resist the urge to tell a product story before ruling out data problems. For Amazon, end with a decision and an owner; for Google and Meta, be precise about the metric definition and name what you could not determine from this file.\n\n## Try it\n\nTake any dataset with a date, an entity id and a category. Pick a metric, find the week with the largest change, and run the five steps in thirty minutes with a timer. Write the final paragraph before you look at any chart.",
+    "resources": [
+      {
+        "title": "pandas: 10 minutes to pandas",
+        "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "pandas user guide: Time series and date functionality",
+        "url": "https://pandas.pydata.org/docs/user_guide/timeseries.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Kaggle Learn: Pandas (free micro-course with exercises)",
+        "url": "https://www.kaggle.com/learn/pandas",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: data analysis projects and questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      }
+    ]
   },
   {
     "id": "metrics-product-sense-worked-lesson",
@@ -65,6 +485,132 @@
     "resources": []
   },
   {
+    "id": "metrics-north-star-inputs-guardrails",
+    "unitId": "metrics-product-sense",
+    "order": 2,
+    "title": "Defining metrics: North Star, inputs, guardrails and funnels",
+    "summary": "Product sense interviews start with 'how would you measure success for X?' A strong answer has a structure: the user value the product creates, one North Star that captures it, the input metrics that drive it, the guardrails that stop you gaming it, and the funnel that shows where value leaks. This lesson gives you that structure and a worked example.",
+    "keyPoints": [
+      "Start from the value exchange: what does the user get, what does the business get, and what action proves the user got it?",
+      "A North Star metric measures delivered value, is a leading indicator of revenue, and is movable by product teams. Revenue itself is usually a lagging output, not a North Star.",
+      "Input metrics decompose the North Star into levers: breadth (how many), depth (how much each), frequency (how often), retention (how long).",
+      "Guardrails are the metrics you refuse to trade away: quality, trust, cost, latency, long-term retention.",
+      "Funnels turn a vague 'conversion' into stages with rates between them; the biggest absolute leak is the first place to look, not the biggest percentage.",
+      "Every metric definition needs a numerator, a denominator, a time window and a filter. Write all four."
+    ],
+    "body": "\"How would you measure the success of Instagram Reels?\" is not a request for a list. It is a request for a model of how the product creates value and how you would know. Give the model, then the metrics fall out of it.\n\n## Start with the value exchange\n\nSay who the users are and what each gets. Reels: viewers get entertainment in short bursts; creators get reach; Meta gets attention it can monetise. The success metric should sit at the point where user value is delivered, because that is what makes the business value durable. For a marketplace it is a completed transaction both sides are happy with. For a productivity tool it is a task finished. For a subscription product it is a renewal, with the usage that predicts it as the leading indicator.\n\n## Choose a North Star\n\nA good North Star measures delivered value, moves before revenue does, and can be influenced by the teams who own it. Candidates for Reels: daily active Reels viewers with at least N minutes watched; or total time well spent, if you can define it. Avoid pure volume (total views) because it can rise while quality falls, and avoid revenue because ad load can raise it while harming the product. Say the tradeoff you are making: \"I prefer viewers with meaningful watch time over total minutes because total minutes rewards autoplay tricks.\"\n\nCommon North Stars to have in your pocket: Airbnb nights booked, Spotify time listening, Slack messages sent in active teams, Amazon Prime items delivered to active members, Duolingo daily active learners completing a lesson. Notice each is a count of value events, not dollars.\n\n## Decompose into input metrics\n\nThe North Star should be arithmetically or logically decomposable into levers that teams can own.\n\nWeekly watch minutes = weekly viewers x sessions per viewer x reels per session x seconds per reel.\n\nEach factor is an input metric with a natural owner: growth owns viewers, notifications and habit loops own sessions per viewer, ranking owns reels per session and seconds per reel. When the North Star moves, this tree tells you where. Group inputs as breadth (how many users), depth (how much per use), frequency (how often) and retention (how many come back), and you will rarely miss one.\n\n## Set guardrails\n\nGuardrails are what you are not willing to trade for the North Star. For Reels: reports and hides per thousand views (content quality and safety), share of time from under-18 accounts (regulatory and trust), creator posting rate (supply health), 28-day retention (are we borrowing engagement from the future), app crash rate and load time (technical). A launch that lifts the North Star while breaching a guardrail does not ship. Interviewers at Meta and Google specifically listen for this; it is the difference between an analyst and a growth hacker.\n\n## Build the funnel\n\nWhere the product requires a sequence of steps, define the funnel and the rate between each step. Checkout: product view, add to cart, start checkout, enter payment, confirm. Each stage needs a clear event, a denominator (unique users who reached the prior stage, within a session or within 7 days) and a de-duplication rule.\n\n```sql\nSELECT stage, users,\n       1.0 * users / LAG(users) OVER (ORDER BY stage_order) AS step_rate,\n       1.0 * users / FIRST_VALUE(users) OVER (ORDER BY stage_order) AS cumulative_rate\nFROM funnel_counts;\n```\n\nLook at absolute drop (users lost) rather than percentage alone: a 30 percent leak at a stage with 1,000 users matters less than a 10 percent leak at a stage with 100,000.\n\n## Write the definition precisely\n\nEvery metric you name should be specifiable as numerator, denominator, window, filter. \"Daily active Reels viewer: a logged-in account with at least 3 Reels played for 3 seconds or more in a calendar day (UTC), excluding employee and test accounts.\" Vague definitions produce dashboards nobody trusts. If an interviewer asks \"what counts as active?\", have the answer ready and explain the thresholds: 3 seconds filters accidental scrolls; 3 reels filters a single accidental tap.\n\n## Counter-metrics and gaming\n\nFor every metric, ask how a team could make it go up without creating value. Autoplay inflates views; shorter reels inflate completion rate; aggressive notifications inflate DAU while harming retention. Name the gaming vector and the counter-metric that catches it. This is the most senior-sounding thing a new graduate can say.\n\n## Interview angle\n\nStructure your answer out loud: \"First the value exchange, then a North Star, then the input tree, then guardrails, then the funnel if there is one.\" Spend most of your time on the North Star choice and the tradeoffs; interviewers remember the reasoning, not the list. Use numbers and thresholds when you define a metric. When they push with \"what if leadership wants revenue?\", explain lagging versus leading and offer revenue as the long-term output your North Star predicts. For Amazon, frame inputs as controllable input metrics in their sense (what the team does) versus output metrics (what results). For Microsoft and Apple, lean into quality guardrails and long-term satisfaction.\n\n## Try it\n\nPick three products you use (a maps app, a payment app, a study app). For each, write the value exchange, one North Star with a precise definition, four input metrics, three guardrails, and one gaming vector with its counter-metric. Time yourself: ten minutes each.",
+    "resources": [
+      {
+        "title": "Amplitude: The North Star Playbook (free book)",
+        "url": "https://amplitude.com/books/north-star",
+        "type": "book",
+        "free": true
+      },
+      {
+        "title": "Lenny's Newsletter: Choosing your North Star metric",
+        "url": "https://www.lennysnewsletter.com/p/choosing-your-north-star-metric",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Trustworthy Online Controlled Experiments: companion site (metric chapters)",
+        "url": "https://experimentguide.com/",
+        "type": "book",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: product sense and non-coding questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "metrics-diagnosing-a-drop",
+    "unitId": "metrics-product-sense",
+    "order": 3,
+    "title": "Diagnosing a metric drop",
+    "summary": "'DAU fell 10 percent yesterday, what do you do?' is the most common product analytics question at every large tech company. The answer is a repeatable investigation: confirm the number is real, then segment to localise it, then separate mix shift from rate change, then rule out external and seasonal causes, then form and test a hypothesis. This lesson gives you the procedure and the questions to ask.",
+    "keyPoints": [
+      "Clarify first: how is the metric defined, how big is the drop relative to normal variation, when did it start, is it a step or a slope?",
+      "Rule out data problems before product stories: logging, pipeline delays, definition changes, partial days, time zones.",
+      "Segment along platform, country, user tenure, acquisition channel, app version and feature; the drop is almost always concentrated.",
+      "Distinguish mix shift (the composition changed) from rate change (behaviour changed within a segment); Simpson's paradox lives here.",
+      "Check internal causes (launches, experiments, outages, pricing, policy) and external ones (holidays, competitors, weather, news, platform changes).",
+      "End with a ranked hypothesis, the evidence for and against, and the next concrete check."
+    ],
+    "body": "A metric moved and someone wants to know why. Your value is that you do not guess; you narrow. This procedure gets you from \"DAU is down 10 percent\" to \"Android users on version 14.2 in Brazil cannot log in since Tuesday's release\" in a dozen queries, and works as a spoken structure in an interview.\n\n## Step 0: clarify the question\n\nBefore touching data, ask: What exactly is the metric and how is it computed? Ten percent compared to what: yesterday, the same weekday last week, a forecast? Is it a sudden step or a gradual slope? A 10 percent drop in a metric that normally swings 8 percent is noise; in one with a 1 percent band it is a fire. A step points to a release or outage; a slope points to behaviour, seasonality or competition.\n\n## Step 1: is the number real?\n\nMost sudden drops are measurement problems. Check in this order:\n\n- Pipeline: did yesterday's data finish loading? Partial days look like drops.\n- Logging: did a client release change or remove the event that defines the metric?\n- Definition: did anyone change the metric query, the bot filter, or the deduplication?\n- Time zones and daylight saving: a one-hour shift moves events across the day boundary.\n- Instrumentation on one platform: compare the same metric computed from a second source (server logs versus client events).\n\n```sql\nSELECT date(event_at) AS d, platform, COUNT(*) AS events, COUNT(DISTINCT user_id) AS users\nFROM events\nWHERE event_at >= date('now', '-14 days')\nGROUP BY 1, 2 ORDER BY 1, 2;\n```\n\nIf raw event volume fell on one platform while others held, you already have a lead. Say \"I want to rule out a data issue before I tell a product story\" and interviewers will nod.\n\n## Step 2: segment to localise\n\nCut the metric along every dimension you have and compare the drop day with the same weekday a week earlier. Platform and OS version, country and region, new versus returning users (tenure buckets), acquisition channel, device type, app version, logged-in versus guest, and the feature or surface where the activity happened. Look at absolute contribution to the drop, not percentage within the segment: the segment that lost the most users is where the story is.\n\n```sql\nWITH base AS (\n  SELECT platform, country,\n         COUNT(DISTINCT CASE WHEN date(event_at) = '2024-06-11' THEN user_id END) AS today,\n         COUNT(DISTINCT CASE WHEN date(event_at) = '2024-06-04' THEN user_id END) AS last_week\n  FROM events GROUP BY 1, 2\n)\nSELECT *, today - last_week AS delta\nFROM base ORDER BY delta LIMIT 10;\n```\n\nA drop spread evenly across segments is rare and points to something global: a holiday, a shared-service outage, a definition change. A concentrated drop points to something that happened to that segment.\n\n## Step 3: mix shift versus rate change\n\nSuppose conversion fell from 5 to 4.5 percent. Either every segment converts as before but the mix changed (a campaign brought low-intent visitors), or a segment's rate fell. Decompose: hold the mix at last week's shares and apply this week's rates, then hold the rates and apply this week's mix. The two counterfactuals split the move into composition and behaviour. Simpson's paradox is the extreme case: every segment improved yet the total fell because the mix shifted toward a weaker segment. Check it whenever a ratio metric moves.\n\n## Step 4: internal and external causes\n\nInternal: launches and feature flags, experiments that ramped, app releases and deploys, pricing or policy changes, marketing spend, notification volume, outages. Line the release and incident calendar up with the drop.\n\nExternal: holidays and school terms in the affected country, weather, major news or sports events, competitor promotions, app store or OS changes, payment provider outages, search or social referral changes.\n\nSeasonality: compare to the same period last year and to the weekday pattern.\n\n## Step 5: hypothesis, evidence, next check\n\nWrite the leading hypothesis in one sentence, list the evidence for it and the evidence that would contradict it, and name the single next check. \"Hypothesis: the Android 14.2 release broke login for users on older devices in Brazil. For: the drop is 90 percent Android, 80 percent Brazil, starts the hour of the release, and login failures rose. Against: none yet. Next: check login error codes by app version.\" Give a confidence level and what you would tell the stakeholder today versus after the next check.\n\n## Interview angle\n\nWhen asked \"DAU dropped 10 percent, what do you do?\", do not jump to causes. Say the steps: clarify the metric and the size relative to normal, rule out data issues, segment to localise, separate mix from rate, check internal and external events, then hypothesise and test. Ask clarifying questions as if the interviewer were the stakeholder; they usually have a planted answer (one country, one platform, a holiday). Meta and Google love this question; Amazon will add \"and what would you do about it,\" so end with an action.\n\n## Try it\n\nWrite a one-page runbook for diagnosing a drop in a metric from a product you know well. Include the exact segments you would cut, the two SQL queries you would run first, and the three external causes most likely for that product. Then practise saying the whole procedure in under three minutes.",
+    "resources": [
+      {
+        "title": "Lenny's Newsletter: analytics and metrics posts",
+        "url": "https://www.lennysnewsletter.com/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Mode SQL Tutorial: Using SQL date functions and CASE",
+        "url": "https://mode.com/sql-tutorial/sql-case/",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Khan Academy: Simpson's paradox and confounding (study design)",
+        "url": "https://www.khanacademy.org/math/statistics-probability/designing-studies",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: product analytics interview questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "metrics-estimation-sizing",
+    "unitId": "metrics-product-sense",
+    "order": 4,
+    "title": "Estimation and sizing questions",
+    "summary": "'How many YouTube videos are uploaded per day?' and 'how much storage does Gmail need per year?' test whether you can build a defensible number from pieces you know, state assumptions out loud, and sanity check the result. This lesson gives you the decomposition method, the anchor numbers to memorise, and how to present a range rather than a false-precision point.",
+    "keyPoints": [
+      "Decompose top-down (population x penetration x frequency x size) or bottom-up (one unit's behaviour scaled up); do both when you can and reconcile.",
+      "Memorise anchors: world 8 billion, internet users about 5.5 billion, US 330 million with about 130 million households, a day has 86,400 seconds, a year about 31.5 million seconds.",
+      "Round aggressively to one significant figure during the arithmetic; precision you cannot justify is a liability.",
+      "State every assumption as you make it and flag the one you are least sure of; the interviewer can swap in a better number.",
+      "Sanity check against a known quantity at the end and give a range, not a point.",
+      "For business sizing, convert to the unit the stakeholder cares about: dollars, servers, people, hours."
+    ],
+    "body": "Estimation questions are not about knowing the answer. They are about showing you can build one. The interviewer wants to see a clear decomposition, reasonable assumptions stated out loud, clean arithmetic, and a check at the end. Panic is the only way to fail.\n\n## The method\n\n1. Clarify scope: per day or per year, worldwide or one country, uploads or views.\n2. Choose a decomposition and write the equation before putting in numbers.\n3. Fill in each term with an anchor or an assumption, saying which it is.\n4. Compute with rounded numbers; carry powers of ten carefully.\n5. Sanity check against something you know. Adjust.\n6. Give a range and name the assumption that drives most of the uncertainty.\n\nTop-down starts from a population and applies rates. Bottom-up starts from one unit (one store, one user, one server) and scales. Doing both and seeing them agree within a factor of two or three is the strongest possible answer.\n\n## Worked example: YouTube uploads per day\n\nTop-down. Internet users: about 5.5 billion. YouTube monthly users: roughly half, say 2.5 billion. Share who ever upload: most watch only; assume 5 percent upload in a given month, so 125 million uploaders. Uploads per uploader per month: heavy creators post daily, most post rarely; assume an average of 4. That is 500 million uploads per month, about 17 million per day.\n\nBottom-up check. A commonly cited figure is around 500 hours of video uploaded per minute. With an average upload of 10 minutes, that is 3,000 videos per minute, about 4.3 million per day. The two estimates differ by a factor of four, which is normal for Fermi work. Say so: \"My top-down is 17 million, my bottom-up is 4 million; the gap is in my 5 percent uploader assumption, which is probably high. I would call it 5 to 15 million per day.\" A range with a stated driver beats a confident wrong point.\n\n## Worked example: Gmail storage per year\n\nUsers: about 1.8 billion. Emails received per user per day: assume 40 (a lot are promotional). Average email size including attachments: most are a few kilobytes of text, a minority carry megabyte attachments; assume 75 KB average. Daily: 1.8 billion x 40 x 75 KB = 5.4 trillion KB = 5.4 petabytes per day. Yearly: about 2 exabytes. Then adjust for replication (3x for durability) and deduplication (the same newsletter to millions is stored once; cuts a lot). Say both directions and land on \"a few exabytes of raw mail per year, order of 10 exabytes with replication.\" This is the shape of every infrastructure sizing question: units x per-unit volume x time, then multiply by replication and divide by dedup or compression.\n\n## Business sizing\n\n\"How big is the market for a dog-walking app in the US?\" Households: 130 million. With a dog: about 45 percent, so 60 million. Living in dense enough areas and with income to pay for walking: assume 20 percent, 12 million. Would use an app at all: 25 percent, 3 million. Walks per week: 2, at 20 dollars each, 40 weeks per year accounting for churn and seasonality: 1,600 dollars per customer per year. Market: about 5 billion dollars gross bookings; platform take rate 20 percent gives 1 billion in revenue. Round at each step; say which assumption you would validate first (the 25 percent app adoption).\n\n## Anchors to carry\n\nWorld population 8 billion; internet users 5.5 billion; smartphones about 7 billion in use. US 330 million people, 130 million households, 260 million adults, 160 million employed. Big countries: China 1.4 billion, India 1.4 billion, EU 450 million, UK 68 million, Zimbabwe 16 million. Time: 86,400 seconds per day (call it 100,000), 8,760 hours per year, 31.5 million seconds per year. Data: a text email a few KB, a photo 3 MB, a minute of 1080p video 100 MB, a server with a few TB of SSD. Money: US GDP about 27 trillion, median US household income about 75,000 dollars.\n\n```python\nusers, per_day, kb = 1.8e9, 40, 75\ndaily_pb = users * per_day * kb / 1e12\nprint(round(daily_pb, 1), \"PB/day\", round(daily_pb * 365 / 1000, 1), \"EB/year\")\n```\n\nJotting the arithmetic in a scratch cell is fine in a live session; it shows you care about getting powers of ten right.\n\n## Interview angle\n\nTalk the whole time. Say the decomposition before any number. Label each number as \"anchor I know\" or \"assumption.\" Round to one significant figure and carry units. When you finish, do the sanity check out loud and then give a range. If the interviewer offers a correction, take it gracefully and recompute; they are testing whether you can update. Amazon frames these as business cases (how many delivery vans for a city); Google and Meta as infrastructure or product scale; Microsoft often as market sizing. The structure is identical. Never say \"I don't know\"; say \"I don't know that number, so I will assume X and flag it.\"\n\n## Try it\n\nEstimate, in under five minutes each with a timer: daily Uber rides worldwide; storage for all Spotify audio; annual revenue of a single busy Starbucks; number of data analysts employed in the US. For each, do one top-down and one bottom-up and write the range and the driving assumption.",
+    "resources": [
+      {
+        "title": "Khan Academy: Scientific notation and orders of magnitude",
+        "url": "https://www.khanacademy.org/math/pre-algebra/pre-algebra-exponents-radicals",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Our World in Data: reference statistics for population and technology",
+        "url": "https://ourworldindata.org/",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "Lenny's Newsletter: product and market sizing discussions",
+        "url": "https://www.lennysnewsletter.com/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: product and business case questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      }
+    ]
+  },
+  {
     "id": "case-studies-storytelling-worked-lesson",
     "unitId": "case-studies-storytelling",
     "order": 1,
@@ -76,5 +622,89 @@
     ],
     "body": "Restate the decision and identify the audience. A product lead asking why orders fell may need to decide where to investigate first. Decompose orders into eligible visits, conversion and completed checkouts so you can locate the change before proposing causes.\n\nPresent magnitude, comparison period and strongest supporting evidence. Say what remains uncertain and propose one action that can resolve it. For an observational finding, describe plausible confounders and the check or experiment you would run next.\n\n## Practice\n\nOrders are down 10% while visits are flat. Give a concise update that names the next breakdown and one plausible alternative explanation.",
     "resources": []
+  },
+  {
+    "id": "case-interview-structure",
+    "unitId": "case-studies-storytelling",
+    "order": 2,
+    "title": "Case interview structure: clarify, frame, analyse, recommend",
+    "summary": "Analyst case interviews give you a business situation and some data, then watch how you think. The winning pattern is a four-step loop: clarify the goal and constraints, frame the problem as a tree of testable questions, analyse the branches with the data you have (and name the data you wish you had), and recommend a decision with risks and next steps. This lesson gives you the loop and a worked case.",
+    "keyPoints": [
+      "Clarify: restate the goal in one sentence, confirm the metric of success, ask about constraints (time, budget, scope) and what decision the answer will inform.",
+      "Frame: build a mutually exclusive, collectively exhaustive tree of drivers; write it where the interviewer can see it and say which branch you will start with and why.",
+      "Analyse: for each branch, state the hypothesis, the data you would use, the calculation, and the result; always do the arithmetic aloud.",
+      "Prioritise by impact and confidence; say which branches you are skipping and why.",
+      "Recommend: a decision, the quantified reason, the two biggest risks, and the next analysis or experiment.",
+      "Checkpoint with the interviewer at each transition; a case is a conversation, not a monologue."
+    ],
+    "body": "A case question sounds like \"our ride-hailing business in Lagos has seen driver supply fall 15 percent over two months; what should we do?\" The interviewer has a model answer in mind, but they are grading your process: do you structure, do you use numbers, do you drive to a decision. The loop below works for profitability, growth, launch, pricing and operations cases alike.\n\n## Clarify (2 to 3 minutes)\n\nRestate the problem in your own words and confirm it. \"So driver hours online fell 15 percent in Lagos since September, demand is roughly flat, and you want to know how to restore supply.\" Then ask the questions that change the shape of the problem: What is the metric exactly (active drivers, hours online, completed trips)? Over what period and against what baseline? Is this specific to Lagos or company-wide? What has changed recently that you know of? What decision does this analysis inform, and by when? Is there a budget constraint?\n\nDo not ask for every number up front; ask for what you need to frame. Interviewers reward focused questions and penalise fishing.\n\n## Frame (3 to 5 minutes)\n\nWrite a tree whose branches are mutually exclusive and together cover the causes. For supply falling:\n\n- Fewer drivers joining: acquisition channels, onboarding friction, vehicle or licence requirements, competitor sign-up bonuses.\n- More drivers leaving or going inactive: earnings per hour (fares, incentives, trips per hour), costs (fuel, maintenance, fees), experience (safety, app reliability, support), competitor poaching.\n- Same drivers working fewer hours: earnings per hour again, external events (fuel shortages, protests, curfews, weather), seasonal patterns, app changes.\n\nSay the logic aloud: \"Supply is drivers times hours per driver, so the drop is in headcount, in hours, or both. Headcount is joiners minus leavers. I would first check which of these three moved, because that tells me which branch to open.\" Ask the interviewer for the one number that splits the tree, and then follow it.\n\nThe tree can be a formula (profit = revenue minus cost, revenue = customers x frequency x price) or a process (funnel stages) or a stakeholder map (drivers, riders, regulators). Choose whichever makes the branches separable.\n\n## Analyse (10 to 15 minutes)\n\nFor each branch you open, say the hypothesis, the data, the calculation and the implication. Suppose the interviewer says headcount is flat but hours per driver fell 15 percent, and shows you that trips per online hour fell from 2.0 to 1.6 while average fare was unchanged.\n\nDo the arithmetic aloud: earnings per hour fell 20 percent, from 2.0 x 1,500 naira to 1.6 x 1,500 naira. That is bigger than the hours drop, consistent with drivers responding to lower earnings. Then ask why trips per hour fell when demand is flat: more drivers per rider at peak (oversupply at certain hours), longer pickup distances (dispatch or geography change), or riders switching to a competitor at peak. Ask for the demand by hour or the competitor's pricing.\n\nIf given a table, scan totals first, then the largest changes, then the ratios. Write the formula before the numbers, round sensibly and state units. When a branch is not supported by the data, close it explicitly; \"this branch is unlikely because X\" is as valuable as a finding. If the data you need does not exist, say what you would collect and continue with a stated assumption.\n\n## Recommend (2 to 3 minutes)\n\nLead with the decision, then the reason in numbers, then risks, then next steps. \"I recommend a targeted peak-hour incentive in the three zones where trips per hour fell most, sized to restore earnings per hour to the September level, about 300 naira per hour. Reason: the data shows the drop is in hours per driver, driven by a 20 percent fall in earnings per hour from fewer trips per hour, not fewer drivers. Risks: if the real cause is a competitor's pricing, incentives are a bidding war; and incentives may be gamed by drivers idling in those zones. Next steps: run the incentive as a two-week test in half the zones, measure hours online and trips per hour, and in parallel pull competitor fares.\"\n\nAlways offer a test before a rollout; it signals that you know what you do not know.\n\n## Interview angle\n\nSay the four steps as you enter each: \"Let me clarify first,\" \"Here is how I would frame it,\" \"Let me dig into the second branch,\" \"To recommend.\" Check in at each transition: \"Is there a branch I am missing?\" Put the tree on the whiteboard or shared doc. If you went down the wrong branch, say so and switch; recovering well scores higher than never erring. Amazon cases will push toward customer impact and a decision with an owner; Google and Meta cases often hinge on metric definitions and a proposed experiment; Fortune 500 analytics cases lean toward profitability trees and operations.\n\n## Try it\n\nTake three prompts (a subscription product with rising churn, a retailer deciding whether to open a new region, a food-delivery app with falling order frequency). For each, spend ten minutes: write the clarifying questions, draw the tree, pick the first branch and justify it, and write a two-sentence recommendation assuming the branch is confirmed. Record yourself and listen for whether you narrate the transitions.",
+    "resources": [
+      {
+        "title": "Lenny's Newsletter: product and analytics case thinking",
+        "url": "https://www.lennysnewsletter.com/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "StrataScratch: business case and product sense questions",
+        "url": "https://www.stratascratch.com/",
+        "type": "practice",
+        "free": true
+      },
+      {
+        "title": "Trustworthy Online Controlled Experiments: companion site (deciding with data)",
+        "url": "https://experimentguide.com/",
+        "type": "book",
+        "free": true
+      },
+      {
+        "title": "Khan Academy: Statistics and probability (for the arithmetic under pressure)",
+        "url": "https://www.khanacademy.org/math/statistics-probability",
+        "type": "course",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "case-presenting-findings-with-numbers",
+    "unitId": "case-studies-storytelling",
+    "order": 3,
+    "title": "Presenting findings and telling the story with numbers",
+    "summary": "Analysis nobody acts on is wasted. This lesson covers how to structure a findings presentation (answer first, then evidence, then caveats), how to choose and label the one chart that carries the point, how to say numbers so they land, and how to handle the questions and pushback that follow. It applies to take-home debriefs, final-round presentations and your first week on the job.",
+    "keyPoints": [
+      "Lead with the answer in one sentence, then the two or three pieces of evidence that support it, then caveats and next steps. Never narrate your process chronologically.",
+      "Every slide or section has a headline that states the finding, not the topic: 'Churn is concentrated in month-two users on the basic plan' rather than 'Churn analysis'.",
+      "Pick one chart per point; choose the chart type for the comparison (bar for categories, line for time, scatter for relationships) and remove everything that is not the point.",
+      "Say numbers in context: the change, the baseline, the comparison, and what it means in users or dollars.",
+      "Separate what the data shows from what you infer and from what you recommend, and label each.",
+      "Anticipate the three hardest questions and have the backup table ready."
+    ],
+    "body": "You found the answer. Now you have fifteen minutes with a hiring panel, or a product director, and they will remember two things: what you concluded and whether they trusted you. Both depend on how you tell it.\n\n## Answer first\n\nThe structure that works is the inverted pyramid. State the conclusion in the first sentence. Give the two or three findings that support it. Then the detail, the caveats, and what you propose next. People who need only the headline can leave after thirty seconds; people who want to challenge you know where the evidence is.\n\nBad opening: \"I started by loading the data and found some missing values, then I looked at retention by cohort...\" Good opening: \"Churn rose because month-two users on the basic plan are leaving at twice last year's rate; the other plans are unchanged. I recommend testing an onboarding nudge for that group. Here is the evidence.\"\n\nWrite the one-sentence answer before you build any slide. If you cannot write it, you are not done analysing.\n\n## Headlines that state findings\n\nEach slide gets a headline that is a claim with a number: \"Basic-plan month-two churn doubled from 6 to 12 percent since January; all other segments are within 1 point of last year.\" The chart beneath proves it. A reader who sees only headlines should get the whole story. This is the action-title approach; consulting-influenced analytics teams expect it and everyone else is relieved by it.\n\n## One chart per point\n\nMatch the chart to the comparison: bars for categories, lines for change over time, a scatter for the relationship between two measures, a table when exact values matter. Avoid pie charts beyond three categories and avoid dual axes. Then subtract: unneeded gridlines, legend entries that are not the point, meaningless decimals. Colour the one series that is the story and grey the rest. Label axes with units and add the source and date range so the chart stands alone in an email.\n\n```python\nimport matplotlib.pyplot as plt\nax = churn.plot(kind=\"line\", color=\"lightgrey\", legend=False)\nchurn[\"basic_m2\"].plot(ax=ax, color=\"tab:red\", linewidth=2.5)\nax.set_title(\"Basic-plan month-two churn doubled since January; other segments flat\")\nax.set_ylabel(\"Monthly churn (%)\")\nax.annotate(\"12.1%\", xy=(churn.index[-1], churn[\"basic_m2\"].iloc[-1]))\n```\n\nThirty seconds of annotation turns a chart into an argument.\n\n## Say numbers so they land\n\nA number alone is noise. Give it four companions: the baseline, the comparison that shows it is unusual, the time frame, and the translation into something the audience cares about. \"Churn is 12 percent\" becomes \"Month-two churn on basic is 12 percent, up from 6 percent in January, while every other segment is flat; that is about 4,000 extra lost customers a month, roughly 200,000 dollars a year.\" Round to the precision you can defend, keep one unit throughout, and put absolute numbers beside percentages so a 50 percent change in a tiny segment is not mistaken for the story.\n\n## Show, infer, recommend\n\nKeep three categories separate and label them: what the data shows (facts you can point to in a table), what you infer (the explanation you believe, with your confidence), and what you recommend (the action). \"The data shows the churn rise is confined to basic month-two. I infer, with moderate confidence, that the January pricing page change pushed price-sensitive users onto basic who were never a fit. I recommend an onboarding experiment and a look at the pricing page funnel.\" Mixing these is how analysts lose credibility: a stakeholder catches one speculative claim stated as fact and discounts everything else.\n\n## Caveats without undermining yourself\n\nState the limits of the data in one or two specific sentences: \"This excludes enterprise accounts, which are billed separately, and February is through the 25th.\" Do not list every possible flaw; it reads as hedging. Put caveats after the evidence and before the recommendation, so the recommendation is the last thing heard.\n\n## Handling questions\n\nAnticipate the three hardest questions and prepare a backup table for each: \"Is it seasonal?\" (last year's same months), \"Is it a data issue?\" (the metric from a second source), \"Why not just lower the price?\" (the revenue arithmetic). When you cannot answer, say what you would check and how long it would take. When someone disagrees with your inference, separate fact from inference again and ask what evidence would change their view.\n\n## Interview angle\n\nFinal-round presentations at Amazon, Google and Fortune 500 analytics teams typically give you a dataset and 48 hours, then 20 minutes to present and 20 for questions. Rehearse the first sentence until it is automatic. Keep the deck short: answer, three evidence slides, caveats and recommendation, appendix with backups. Panels test whether you know the difference between what you showed and what you believe, and whether you can take a challenge without collapsing or digging in. If asked about a past analysis in a behavioural round, use the same shape: the decision at stake, the one finding that mattered, the number that made it land, and what happened.\n\n## Try it\n\nTake any analysis you have done, even a course project. Write the one-sentence answer, three action-title headlines with numbers, and the single chart for each headline. Present it to a friend in five minutes, then have them ask \"is it seasonal?\" and \"is it a data problem?\" and see whether your appendix holds.",
+    "resources": [
+      {
+        "title": "Storytelling with Data: blog and free resources",
+        "url": "https://www.storytellingwithdata.com/blog",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Lenny's Newsletter: communicating with data and stakeholders",
+        "url": "https://www.lennysnewsletter.com/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "From Data to Viz: choosing the right chart",
+        "url": "https://www.data-to-viz.com/",
+        "type": "tool",
+        "free": true
+      },
+      {
+        "title": "matplotlib: annotations and styling guide",
+        "url": "https://matplotlib.org/stable/users/explain/text/annotations.html",
+        "type": "article",
+        "free": true
+      }
+    ]
   }
 ]

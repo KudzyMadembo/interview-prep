@@ -58,7 +58,7 @@ data/        progress.sqlite (git-ignored)
 
 ## Content
 
-Current content includes 68 Python problems across 16 patterns, 50 SQL exercises, 340 short exercises, 81 flashcards, 50 lessons, 20 design prompts, 70 behavioural questions, and 6 company guides. The v1 targets are 120 Python problems, about 210 flashcards, and about 100 lessons.
+Current content includes 120 Python problems across 16 patterns, 50 SQL exercises, 340 short exercises, 211 flashcards, 93 lessons, 20 design prompts, 70 behavioural questions, and 6 company guides. Problems, lessons and flashcards have reached their v1 targets.
 
 Validate after editing content:
 

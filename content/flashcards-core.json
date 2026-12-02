@@ -448,5 +448,461 @@
     "unitId": "company-prep",
     "q": "Which source should guide preparation for an upcoming interview loop?",
     "a": "Start with the recruiter’s current instructions and the job description, then fill gaps with public materials."
+  },
+  {
+    "id": "arrays-strings-recall-1",
+    "unitId": "arrays-strings",
+    "q": "Clue: 'in-place', 'O(1) extra space', 'rearrange the array'. Which technique?",
+    "a": "Swap-based in-place work: two pointers (partition / Dutch national flag) or cyclic placement using indices as slots. Do not build a second list."
+  },
+  {
+    "id": "arrays-strings-recall-2",
+    "unitId": "arrays-strings",
+    "q": "What is the prefix-sum trick and which query does it make O(1)?",
+    "a": "Precompute `P[i]` = sum of the first i elements in O(n). Any range sum is then `P[j+1] - P[i]` in O(1)."
+  },
+  {
+    "id": "arrays-strings-recall-3",
+    "unitId": "arrays-strings",
+    "q": "Python idiom to reverse a string, and its cost?",
+    "a": "`s[::-1]`. O(n) time and O(n) space, because strings are immutable and a new one is built."
+  },
+  {
+    "id": "arrays-strings-recall-4",
+    "unitId": "arrays-strings",
+    "q": "Time complexity of `x in some_list` vs `x in some_set`?",
+    "a": "List: O(n) linear scan. Set: O(1) average. Convert a list to a set once if you will test membership repeatedly."
+  },
+  {
+    "id": "linked-lists-recall-1",
+    "unitId": "linked-lists",
+    "q": "How do you detect a cycle in a linked list without extra memory?",
+    "a": "Floyd's tortoise and hare: slow moves one step, fast two; they meet if a cycle exists. O(n) time, O(1) space."
+  },
+  {
+    "id": "linked-lists-recall-2",
+    "unitId": "linked-lists",
+    "q": "Why use a dummy (sentinel) head node?",
+    "a": "It removes the special cases for inserting or deleting at the head. Return `dummy.next` at the end."
+  },
+  {
+    "id": "linked-lists-recall-3",
+    "unitId": "linked-lists",
+    "q": "Iterative reversal of a singly linked list: the pointers and the loop body?",
+    "a": "`prev`, `curr`, `nxt`. Loop: `nxt = curr.next; curr.next = prev; prev = curr; curr = nxt`. O(n) time, O(1) space."
+  },
+  {
+    "id": "linked-lists-recall-4",
+    "unitId": "linked-lists",
+    "q": "Remove the k-th node from the end in one pass: how?",
+    "a": "Two pointers k apart: advance the lead k steps, then move both until the lead hits the end; the trailer sits just before the target."
+  },
+  {
+    "id": "trees-recall-1",
+    "unitId": "trees",
+    "q": "Clue: 'level by level', 'minimum depth', 'rightmost node of each row'. Which traversal?",
+    "a": "BFS with a queue, one level per outer iteration: record `len(queue)` before the inner loop so you know where the level ends."
+  },
+  {
+    "id": "trees-recall-2",
+    "unitId": "trees",
+    "q": "Time and space of DFS on a binary tree with n nodes and height h?",
+    "a": "O(n) time. O(h) space for the recursion stack: O(log n) if balanced, O(n) if the tree is a chain."
+  },
+  {
+    "id": "trees-recall-3",
+    "unitId": "trees",
+    "q": "How do you validate a BST correctly?",
+    "a": "Pass a (low, high) range down the recursion; each node must satisfy low < val < high. Comparing only with the parent misses violations deeper in the subtree."
+  },
+  {
+    "id": "trees-recall-4",
+    "unitId": "trees",
+    "q": "Lowest common ancestor in a BST: idea and complexity?",
+    "a": "Walk from the root: both values smaller, go left; both larger, go right; otherwise the current node is the LCA. O(h) time."
+  },
+  {
+    "id": "tries-intervals-bits-recall-2",
+    "unitId": "tries-intervals-bits",
+    "q": "Standard first step for interval problems (merge, insert, meeting rooms)?",
+    "a": "Sort by start time, O(n log n). Then one pass compares each interval with the last merged one."
+  },
+  {
+    "id": "tries-intervals-bits-recall-3",
+    "unitId": "tries-intervals-bits",
+    "q": "When do two intervals [a, b] and [c, d] overlap?",
+    "a": "When `a <= d and c <= b` (equivalently `max(a, c) <= min(b, d)`). Check whether touching endpoints count as overlap in the problem."
+  },
+  {
+    "id": "tries-intervals-bits-recall-4",
+    "unitId": "tries-intervals-bits",
+    "q": "What does `x & (x - 1)` do, and what is it used for?",
+    "a": "Clears the lowest set bit. Loop it to count set bits (Kernighan), or test `x & (x - 1) == 0` for a power of two."
+  },
+  {
+    "id": "tries-intervals-bits-recall-5",
+    "unitId": "tries-intervals-bits",
+    "q": "Find the one number that appears once when every other number appears twice?",
+    "a": "XOR all values: pairs cancel to 0 and the lone value remains. O(n) time, O(1) space."
+  },
+  {
+    "id": "backtracking-recall-1",
+    "unitId": "backtracking",
+    "q": "Clue: 'all combinations', 'every valid arrangement', 'n is at most about 15'. Which technique?",
+    "a": "Backtracking. The tiny input bound is the tell: exponential enumeration is expected."
+  },
+  {
+    "id": "backtracking-recall-2",
+    "unitId": "backtracking",
+    "q": "How do you avoid duplicate subsets or combinations when the input has repeated values?",
+    "a": "Sort first, then at each depth skip a candidate equal to the previous one in the same position: `if i > start and nums[i] == nums[i-1]: continue`."
+  },
+  {
+    "id": "backtracking-recall-3",
+    "unitId": "backtracking",
+    "q": "Permutations vs combinations: what differs in the recursion?",
+    "a": "Permutations pick from all unused elements (track a used set). Combinations only pick elements after the current index, so no reorderings are generated."
+  },
+  {
+    "id": "backtracking-recall-4",
+    "unitId": "backtracking",
+    "q": "Where does pruning go in a backtracking solution?",
+    "a": "Before the recursive call: skip choices that already break a constraint (sum exceeded, queen attacked). It does not change worst-case Big-O but cuts real runtime a lot."
+  },
+  {
+    "id": "two-pointers-sliding-window-recall-1",
+    "unitId": "two-pointers-sliding-window",
+    "q": "Clue: 'sorted array', 'pair with a given sum', 'remove duplicates in place'. Which technique?",
+    "a": "Two pointers: from both ends for pairs in a sorted array, or a slow writer and fast reader for in-place compaction."
+  },
+  {
+    "id": "two-pointers-sliding-window-recall-2",
+    "unitId": "two-pointers-sliding-window",
+    "q": "Fixed-size vs variable-size sliding window?",
+    "a": "Fixed: window length k is given; each step adds the entering element and removes the leaving one. Variable: expand right, shrink left while the constraint is violated."
+  },
+  {
+    "id": "two-pointers-sliding-window-recall-3",
+    "unitId": "two-pointers-sliding-window",
+    "q": "Time complexity of a correctly written sliding window, and why?",
+    "a": "O(n). Each element enters the window once and leaves at most once, so the two pointers move at most 2n steps in total."
+  },
+  {
+    "id": "two-pointers-sliding-window-recall-4",
+    "unitId": "two-pointers-sliding-window",
+    "q": "What state does a window usually carry for substring problems?",
+    "a": "A count map (dict, or array of 26/128) of characters inside the window, plus a counter of how many required characters are currently satisfied."
+  },
+  {
+    "id": "two-pointers-sliding-window-recall-5",
+    "unitId": "two-pointers-sliding-window",
+    "q": "Why does the two-pointer pair-sum technique need a sorted array?",
+    "a": "The move rule depends on order: sum too small means advance left, too large means retreat right. Unsorted input needs a hash map instead."
+  },
+  {
+    "id": "dynamic-programming-recall-1",
+    "unitId": "dynamic-programming",
+    "q": "Two properties a problem needs before DP applies?",
+    "a": "Overlapping subproblems (the same sub-state recurs) and optimal substructure (an optimal answer is built from optimal sub-answers)."
+  },
+  {
+    "id": "dynamic-programming-recall-2",
+    "unitId": "dynamic-programming",
+    "q": "Clue: 'number of ways', 'minimum cost to reach', 'longest ... subsequence'. Which technique?",
+    "a": "Dynamic programming. Counting or optimising over choices with repeated sub-states is the DP signature."
+  },
+  {
+    "id": "dynamic-programming-recall-3",
+    "unitId": "dynamic-programming",
+    "q": "Four steps to set up a DP solution?",
+    "a": "Define the state (what `dp[i]` means), write the recurrence, set the base cases, choose the fill order (or memoise top-down)."
+  },
+  {
+    "id": "dynamic-programming-recall-4",
+    "unitId": "dynamic-programming",
+    "q": "Space optimisation for 1D DP such as climbing stairs or Fibonacci?",
+    "a": "Keep only the last two values instead of the whole table: O(n) time, O(1) space."
+  },
+  {
+    "id": "dynamic-programming-recall-5",
+    "unitId": "dynamic-programming",
+    "q": "Python idiom for memoisation in one line?",
+    "a": "`from functools import lru_cache` and decorate the recursive function with `@lru_cache(None)`. Arguments must be hashable (tuples, not lists)."
+  },
+  {
+    "id": "stacks-queues-recall-1",
+    "unitId": "stacks-queues",
+    "q": "Clue: 'matching brackets', 'nested structure', 'undo', 'evaluate an expression'. Which structure?",
+    "a": "A stack: push on open, pop and compare on close; an empty stack at the end means valid."
+  },
+  {
+    "id": "stacks-queues-recall-2",
+    "unitId": "stacks-queues",
+    "q": "Time complexity of a monotonic stack pass over n elements?",
+    "a": "O(n). Each index is pushed once and popped at most once, even though the inner while loop looks nested."
+  },
+  {
+    "id": "stacks-queues-recall-3",
+    "unitId": "stacks-queues",
+    "q": "How do you implement a queue with two stacks, and what is the amortised cost?",
+    "a": "Push onto an in-stack; to pop, move everything to the out-stack only when it is empty, then pop from it. Each element moves once, so amortised O(1)."
+  },
+  {
+    "id": "heaps-recall-1",
+    "unitId": "heaps",
+    "q": "Clue: 'k-th largest', 'merge k sorted lists', 'always take the earliest finishing task'. Which structure?",
+    "a": "A heap (priority queue). Repeated best-of-many retrieval is its signature."
+  },
+  {
+    "id": "heaps-recall-2",
+    "unitId": "heaps",
+    "q": "Python idiom to heap-push a tuple so ties never crash?",
+    "a": "`heapq.heappush(h, (priority, counter, item))` with a unique increasing counter, so equal priorities never fall through to comparing `item`."
+  },
+  {
+    "id": "heaps-recall-3",
+    "unitId": "heaps",
+    "q": "Median of a stream: structures and per-insert cost?",
+    "a": "A max-heap for the lower half and a min-heap for the upper half, rebalanced so sizes differ by at most one. O(log n) per insert, O(1) to read the median."
+  },
+  {
+    "id": "graphs-recall-1",
+    "unitId": "graphs",
+    "q": "Dijkstra's algorithm: when does it apply, and complexity with a binary heap?",
+    "a": "Shortest paths with non-negative edge weights. O((V + E) log V). Negative edges need Bellman-Ford."
+  },
+  {
+    "id": "graphs-recall-2",
+    "unitId": "graphs",
+    "q": "How do you detect a cycle in a directed graph with DFS?",
+    "a": "Three colours: white (unseen), grey (on the current path), black (finished). Reaching a grey node is a back edge, so a cycle."
+  },
+  {
+    "id": "graphs-recall-3",
+    "unitId": "graphs",
+    "q": "Grid problems ('number of islands', 'rotting oranges'): what are the nodes and edges?",
+    "a": "Each cell is a node; edges go to its 4 (or 8) neighbours. Flood fill with BFS/DFS in O(rows x cols)."
+  },
+  {
+    "id": "binary-search-sorting-recall-1",
+    "unitId": "binary-search-sorting",
+    "q": "Clue: 'smallest value such that a condition holds', 'minimum capacity', 'first bad version'. Which technique?",
+    "a": "Binary search on the answer: the condition is monotonic (false...false true...true), so find the boundary in O(log range x cost of one check)."
+  },
+  {
+    "id": "binary-search-sorting-recall-2",
+    "unitId": "binary-search-sorting",
+    "q": "Python idiom for binary search on a sorted list?",
+    "a": "`bisect.bisect_left(a, x)` returns the first index with `a[i] >= x`; `bisect_right` the first index with `a[i] > x`."
+  },
+  {
+    "id": "binary-search-sorting-recall-3",
+    "unitId": "binary-search-sorting",
+    "q": "Which sort runs in O(n), and when does it apply?",
+    "a": "Counting sort (or bucket sort) when keys are small integers in a known range k: O(n + k). It is not comparison-based, so the n log n lower bound does not apply."
+  },
+  {
+    "id": "hashing-recall-1",
+    "unitId": "hashing",
+    "q": "Python idiom to count frequencies in one line?",
+    "a": "`from collections import Counter; c = Counter(items)`. `c.most_common(k)` gives the k highest counts."
+  },
+  {
+    "id": "hashing-recall-2",
+    "unitId": "hashing",
+    "q": "Why can a list not be a dict key, and what do you use instead?",
+    "a": "Lists are mutable, so their hash could change. Use a tuple (e.g. `tuple(sorted(word))` as an anagram key) or a string."
+  },
+  {
+    "id": "sdlc-recall-2",
+    "unitId": "sdlc",
+    "q": "The usual stages of the software development lifecycle?",
+    "a": "Requirements, design, implementation, testing, deployment, maintenance. Agile runs this loop in short iterations instead of once."
+  },
+  {
+    "id": "sdlc-recall-3",
+    "unitId": "sdlc",
+    "q": "Agile vs waterfall in one line each?",
+    "a": "Waterfall: each stage finishes before the next, so change is costly. Agile: short sprints that deliver working increments and let requirements shift."
+  },
+  {
+    "id": "sdlc-recall-4",
+    "unitId": "sdlc",
+    "q": "What is CI/CD?",
+    "a": "Continuous integration: every merge triggers an automated build and test run. Continuous delivery/deployment: passing builds are automatically releasable or released."
+  },
+  {
+    "id": "sdlc-recall-5",
+    "unitId": "sdlc",
+    "q": "What belongs in a good pull request description?",
+    "a": "What changed and why, how it was tested, and what a reviewer should look at closely (risk, migrations, rollback plan)."
+  },
+  {
+    "id": "sdlc-recall-6",
+    "unitId": "sdlc",
+    "q": "What is a feature flag and why ship behind one?",
+    "a": "A runtime switch that enables code for a subset of users. You can deploy dark, test in production, and roll back instantly without redeploying."
+  },
+  {
+    "id": "company-prep-recall-2",
+    "unitId": "company-prep",
+    "q": "Amazon behavioural rounds: what structure do the questions follow?",
+    "a": "Each question maps to a Leadership Principle (Customer Obsession, Ownership, Dive Deep...). Answer in STAR with a measurable result and be clear about what you personally did."
+  },
+  {
+    "id": "company-prep-recall-3",
+    "unitId": "company-prep",
+    "q": "Google coding rounds: what is distinctive about the bar?",
+    "a": "Clean, general solutions with explicit complexity analysis. Interviewers add follow-ups that change the constraints, so design for extension."
+  },
+  {
+    "id": "company-prep-recall-4",
+    "unitId": "company-prep",
+    "q": "Meta coding rounds: what is the pacing expectation?",
+    "a": "Typically two problems in about 45 minutes with no IDE, so move quickly to an optimal approach and keep talking while you code."
+  },
+  {
+    "id": "company-prep-recall-5",
+    "unitId": "company-prep",
+    "q": "What should you research about a company the night before?",
+    "a": "The product you would work on, recent launches or news, the team's tech stack, and the exact interview format the recruiter described."
+  },
+  {
+    "id": "company-prep-recall-6",
+    "unitId": "company-prep",
+    "q": "How do you prepare 'any questions for us?'",
+    "a": "Three specific questions on the team, growth, and how success is measured. Nothing answerable from the careers page."
+  },
+  {
+    "id": "testing-debugging-recall-1",
+    "unitId": "testing-debugging",
+    "q": "Unit, integration and end-to-end tests: one line each?",
+    "a": "Unit: one function in isolation, fast. Integration: several components together (DB, API). End-to-end: the whole system as a user; slow and brittle, so keep few."
+  },
+  {
+    "id": "testing-debugging-recall-2",
+    "unitId": "testing-debugging",
+    "q": "What is the testing pyramid?",
+    "a": "Many unit tests at the base, fewer integration tests, fewest end-to-end tests. Cost and run time rise as you move up."
+  },
+  {
+    "id": "testing-debugging-recall-3",
+    "unitId": "testing-debugging",
+    "q": "Mock vs stub vs fake?",
+    "a": "Stub returns canned data. Mock also asserts how it was called. Fake is a working lightweight implementation (an in-memory database)."
+  },
+  {
+    "id": "testing-debugging-recall-4",
+    "unitId": "testing-debugging",
+    "q": "Red-green-refactor in TDD?",
+    "a": "Write a failing test (red), write the minimum code to pass (green), then clean up with the tests as a safety net."
+  },
+  {
+    "id": "testing-debugging-recall-5",
+    "unitId": "testing-debugging",
+    "q": "First step when a bug report arrives?",
+    "a": "Reproduce it deterministically, ideally as a failing test. Then bisect: shrink the input or the commit range until the cause is isolated."
+  },
+  {
+    "id": "testing-debugging-recall-6",
+    "unitId": "testing-debugging",
+    "q": "pytest idiom to run one test body over many cases?",
+    "a": "`@pytest.mark.parametrize('a,b,expected', [(1, 2, 3), (0, 0, 0)])` on the test function; each tuple becomes a separate test."
+  },
+  {
+    "id": "oop-low-level-design-recall-1",
+    "unitId": "oop-low-level-design",
+    "q": "Four pillars of OOP in one line each?",
+    "a": "Encapsulation: hide state behind methods. Abstraction: expose what, not how. Inheritance: reuse via is-a. Polymorphism: same call, different behaviour per type."
+  },
+  {
+    "id": "oop-low-level-design-recall-2",
+    "unitId": "oop-low-level-design",
+    "q": "SOLID: expand the acronym.",
+    "a": "Single responsibility, Open/closed, Liskov substitution, Interface segregation, Dependency inversion."
+  },
+  {
+    "id": "oop-low-level-design-recall-3",
+    "unitId": "oop-low-level-design",
+    "q": "Composition over inheritance: why?",
+    "a": "Inheritance couples you to a parent's implementation and grows fragile hierarchies. Composition (has-a) lets you swap parts and test them independently."
+  },
+  {
+    "id": "oop-low-level-design-recall-4",
+    "unitId": "oop-low-level-design",
+    "q": "Abstract class vs interface (Python: ABC vs Protocol)?",
+    "a": "An abstract class can carry shared implementation and state; an interface or Protocol only declares methods. Use Protocol for structural (duck) typing."
+  },
+  {
+    "id": "oop-low-level-design-recall-5",
+    "unitId": "oop-low-level-design",
+    "q": "Steps to approach a low-level design question (parking lot, library)?",
+    "a": "Clarify requirements, list nouns as classes and verbs as methods, define relationships and cardinality, then walk one use case end to end."
+  },
+  {
+    "id": "oop-low-level-design-recall-6",
+    "unitId": "oop-low-level-design",
+    "q": "Which pattern: 'exactly one shared instance', 'create objects without naming the concrete class', 'notify many objects on change'?",
+    "a": "Singleton; Factory; Observer."
+  },
+  {
+    "id": "computing-basics-recall-1",
+    "unitId": "computing-basics",
+    "q": "Process vs thread?",
+    "a": "A process has its own memory space; threads share their process's memory. Threads are cheaper to create and communicate but need synchronisation."
+  },
+  {
+    "id": "computing-basics-recall-2",
+    "unitId": "computing-basics",
+    "q": "Stack vs heap memory?",
+    "a": "Stack: fixed-size frames for calls and locals, freed automatically, fast. Heap: dynamically allocated objects whose lifetime is managed by the programmer or a garbage collector."
+  },
+  {
+    "id": "computing-basics-recall-3",
+    "unitId": "computing-basics",
+    "q": "What happens between typing a URL and seeing the page?",
+    "a": "DNS resolves the name to an IP (cache, resolver, authoritative server), TCP connects, TLS handshakes, then the HTTP request is sent and the response rendered."
+  },
+  {
+    "id": "computing-basics-recall-4",
+    "unitId": "computing-basics",
+    "q": "TCP vs UDP?",
+    "a": "TCP: connection-oriented, ordered, reliable, slower. UDP: connectionless, no delivery guarantee, lower latency (video, DNS, games)."
+  },
+  {
+    "id": "computing-basics-recall-5",
+    "unitId": "computing-basics",
+    "q": "What is a race condition and the standard fix?",
+    "a": "Two threads read-modify-write shared state, so the result depends on timing. Guard the critical section with a lock, or use atomic operations."
+  },
+  {
+    "id": "computing-basics-recall-6",
+    "unitId": "computing-basics",
+    "q": "Compiled vs interpreted languages, and where does Python sit?",
+    "a": "Compiled: source becomes machine code ahead of time (C, Go). Interpreted: a runtime executes the code. Python compiles to bytecode that the CPython VM interprets."
+  },
+  {
+    "id": "resume-star-recall-1",
+    "unitId": "resume-star",
+    "q": "How do you quantify a Result when there was no hard metric?",
+    "a": "Use scale or scope (users served, rows processed, hours saved per week), a before/after comparison, or who adopted the work. An honest estimate beats no number."
+  },
+  {
+    "id": "design-worked-examples-recall-1",
+    "unitId": "design-worked-examples",
+    "q": "Rate limiter: which algorithm and where does the state live?",
+    "a": "Token bucket (or sliding window counter) keyed by user or IP, stored in Redis so all API servers share the counts. Return HTTP 429 when the bucket is empty."
+  },
+  {
+    "id": "ai-tools-recall-1",
+    "unitId": "ai-tools",
+    "q": "How do you verify code an AI tool produced?",
+    "a": "Read it line by line, run the existing tests, add a test for the edge case you care about, and check it against the requirement rather than the tool's own description."
+  },
+  {
+    "id": "ai-tools-recall-2",
+    "unitId": "ai-tools",
+    "q": "What does a good prompt to a coding agent contain?",
+    "a": "The goal, the constraints (language, files, style), an example of expected behaviour, and how to verify (which tests to run)."
   }
 ]

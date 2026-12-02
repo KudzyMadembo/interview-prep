@@ -34,5 +34,329 @@
     "unitId": "case-studies-storytelling",
     "q": "How should you summarize a suspected cause supported only by observational data?",
     "a": "State the association, identify a plausible confounder, and propose a follow-up that could test the explanation."
+  },
+  {
+    "id": "sql-recall-2",
+    "unitId": "sql",
+    "q": "What does `NULL = NULL` evaluate to, and how do you test for NULL?",
+    "a": "Unknown, which WHERE treats as false. Use `IS NULL` / `IS NOT NULL`."
+  },
+  {
+    "id": "sql-recall-3",
+    "unitId": "sql",
+    "q": "How do aggregates treat NULL? `COUNT(*)` vs `COUNT(col)`?",
+    "a": "Aggregates skip NULLs. `COUNT(*)` counts rows; `COUNT(col)` counts non-NULL values; `AVG(col)` divides by the non-NULL count only."
+  },
+  {
+    "id": "sql-recall-4",
+    "unitId": "sql",
+    "q": "Logical evaluation order of a SELECT statement?",
+    "a": "FROM/JOIN, WHERE, GROUP BY, HAVING, SELECT, DISTINCT, ORDER BY, LIMIT. So a SELECT alias is unusable in WHERE but fine in ORDER BY."
+  },
+  {
+    "id": "sql-recall-5",
+    "unitId": "sql",
+    "q": "WHERE vs HAVING?",
+    "a": "WHERE filters rows before grouping; HAVING filters groups after aggregation. Prefer WHERE whenever the predicate needs no aggregate."
+  },
+  {
+    "id": "sql-recall-6",
+    "unitId": "sql",
+    "q": "INNER vs LEFT vs FULL OUTER JOIN: what happens to row counts?",
+    "a": "INNER: only matched pairs. LEFT: every left row, NULLs where the right side is missing. FULL: every row from both sides. A one-to-many match multiplies rows in all three."
+  },
+  {
+    "id": "sql-recall-7",
+    "unitId": "sql",
+    "q": "Default window frame when ORDER BY is given and no frame clause is written?",
+    "a": "`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, so rows tied on the ORDER BY key are included together. Use `ROWS BETWEEN ...` for a true row-by-row running total."
+  },
+  {
+    "id": "sql-recall-8",
+    "unitId": "sql",
+    "q": "`ROW_NUMBER` vs `RANK` vs `DENSE_RANK` on ties?",
+    "a": "ROW_NUMBER: unique 1, 2, 3. RANK: ties share a rank and leave gaps (1, 1, 3). DENSE_RANK: ties share with no gaps (1, 1, 2)."
+  },
+  {
+    "id": "sql-recall-9",
+    "unitId": "sql",
+    "q": "Idiom to keep the latest row per customer?",
+    "a": "`ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) AS rn` in a CTE, then `WHERE rn = 1`."
+  },
+  {
+    "id": "sql-recall-10",
+    "unitId": "sql",
+    "q": "Pitfall of `NOT IN (subquery)`?",
+    "a": "If the subquery returns any NULL the whole predicate is unknown and zero rows come back. Use `NOT EXISTS` or filter NULLs out of the subquery."
+  },
+  {
+    "id": "statistics-probability-recall-2",
+    "unitId": "statistics-probability",
+    "q": "Define a p-value precisely.",
+    "a": "The probability, assuming the null hypothesis is true, of a test statistic at least as extreme as the one observed. It is not the probability that the null is true."
+  },
+  {
+    "id": "statistics-probability-recall-3",
+    "unitId": "statistics-probability",
+    "q": "What is statistical power and what raises it?",
+    "a": "P(reject H0 | H0 is false) = 1 - beta. A larger sample, a larger true effect, lower variance or a higher alpha all raise it; 80% is the usual target."
+  },
+  {
+    "id": "statistics-probability-recall-4",
+    "unitId": "statistics-probability",
+    "q": "Correct interpretation of a 95% confidence interval?",
+    "a": "If you repeated the sampling many times, 95% of intervals built this way would contain the true parameter. Any single interval either does or does not."
+  },
+  {
+    "id": "statistics-probability-recall-5",
+    "unitId": "statistics-probability",
+    "q": "Bayes' theorem and the classic trap?",
+    "a": "P(A|B) = P(B|A) P(A) / P(B). Trap: ignoring the base rate P(A). A 99%-accurate test for a 1-in-10,000 condition still yields mostly false positives."
+  },
+  {
+    "id": "statistics-probability-recall-6",
+    "unitId": "statistics-probability",
+    "q": "Type I vs Type II error?",
+    "a": "Type I: rejecting a true null (false positive, rate alpha). Type II: failing to reject a false null (false negative, rate beta)."
+  },
+  {
+    "id": "statistics-probability-recall-7",
+    "unitId": "statistics-probability",
+    "q": "Central limit theorem in one line, and why analysts lean on it?",
+    "a": "The mean of n independent draws is approximately normal for large n whatever the population's shape, so z or t intervals on means work even for skewed metrics like revenue."
+  },
+  {
+    "id": "statistics-probability-recall-8",
+    "unitId": "statistics-probability",
+    "q": "Variance of the sum vs the difference of two independent variables?",
+    "a": "Var(X + Y) = Var(X - Y) = Var(X) + Var(Y). Variances add either way under independence; they never subtract."
+  },
+  {
+    "id": "statistics-probability-recall-9",
+    "unitId": "statistics-probability",
+    "q": "Mean vs median: which for skewed data and why?",
+    "a": "Median. A few extreme values drag the mean (revenue per user, session length). Report both when the tail matters to the business."
+  },
+  {
+    "id": "statistics-probability-recall-10",
+    "unitId": "statistics-probability",
+    "q": "Mean and variance of Bernoulli(p) and Binomial(n, p)?",
+    "a": "Bernoulli: mean p, variance p(1 - p). Binomial: mean np, variance np(1 - p)."
+  },
+  {
+    "id": "experimentation-ab-recall-2",
+    "unitId": "experimentation-ab",
+    "q": "What is the peeking problem?",
+    "a": "Checking significance repeatedly and stopping at the first p < 0.05 inflates the false-positive rate well above 5%. Fix the sample size in advance or use a sequential test."
+  },
+  {
+    "id": "experimentation-ab-recall-3",
+    "unitId": "experimentation-ab",
+    "q": "Novelty and primacy effects?",
+    "a": "Users react to anything new: early lift fades (novelty) or an early dip recovers (primacy). Run at least one or two full weeks and compare effects by user tenure."
+  },
+  {
+    "id": "experimentation-ab-recall-4",
+    "unitId": "experimentation-ab",
+    "q": "What is a sample ratio mismatch and what do you do about it?",
+    "a": "The observed split (say 48/52) differs from the assigned one by more than chance allows (chi-square test). Do not read the results; find the assignment or logging bug first."
+  },
+  {
+    "id": "experimentation-ab-recall-5",
+    "unitId": "experimentation-ab",
+    "q": "Inputs to a sample-size calculation?",
+    "a": "Baseline rate, minimum detectable effect, significance level alpha, and power. Halving the MDE roughly quadruples the users needed."
+  },
+  {
+    "id": "experimentation-ab-recall-6",
+    "unitId": "experimentation-ab",
+    "q": "What is the randomisation unit and why does it matter for analysis?",
+    "a": "The entity assigned to a variant (user, session, page view). Analysing at a finer grain than you randomised (sessions when users were assigned) understates variance and inflates significance."
+  },
+  {
+    "id": "experimentation-ab-recall-7",
+    "unitId": "experimentation-ab",
+    "q": "Why do multiple metrics or multiple variants need a correction?",
+    "a": "Each extra comparison adds roughly another 5% chance of a false positive. Pre-register one primary metric and apply Bonferroni or Benjamini-Hochberg to the rest."
+  },
+  {
+    "id": "experimentation-ab-recall-8",
+    "unitId": "experimentation-ab",
+    "q": "What is a guardrail metric in an experiment?",
+    "a": "A metric that must not degrade (latency, crash rate, unsubscribe rate). A win on the primary metric ships only if the guardrails hold."
+  },
+  {
+    "id": "experimentation-ab-recall-9",
+    "unitId": "experimentation-ab",
+    "q": "Network or spillover effects: what breaks and what is the fix?",
+    "a": "Treatment leaks into control through shared users or inventory (marketplaces, social). Randomise by cluster (region, community) or use a switchback design."
+  },
+  {
+    "id": "experimentation-ab-recall-10",
+    "unitId": "experimentation-ab",
+    "q": "When is an A/A test useful?",
+    "a": "To validate the platform: with identical variants about 5% of metrics should be significant at alpha = 0.05. Noticeably more means a bug in assignment, logging or the statistics."
+  },
+  {
+    "id": "pandas-recall-2",
+    "unitId": "pandas",
+    "q": "`loc` vs `iloc`?",
+    "a": "`loc` selects by label (index values, boolean masks); `iloc` by integer position. `df.loc[mask, 'col'] = v` is the safe way to assign to a subset."
+  },
+  {
+    "id": "pandas-recall-3",
+    "unitId": "pandas",
+    "q": "What triggers SettingWithCopyWarning and how do you avoid it?",
+    "a": "Chained indexing such as `df[df.a > 0]['b'] = 1` may write to a temporary copy. Use one `df.loc[df.a > 0, 'b'] = 1` instead."
+  },
+  {
+    "id": "pandas-recall-4",
+    "unitId": "pandas",
+    "q": "Idiom for several statistics per group with clean column names?",
+    "a": "Named aggregation: `df.groupby('k').agg(total=('amount', 'sum'), n=('id', 'count'))` returns one flat column per name."
+  },
+  {
+    "id": "pandas-recall-5",
+    "unitId": "pandas",
+    "q": "`merge` on keys with duplicates: what happens to the row count?",
+    "a": "Rows multiply: each left match pairs with each right match. Use `validate='one_to_one'` or `indicator=True` to catch it."
+  },
+  {
+    "id": "pandas-recall-6",
+    "unitId": "pandas",
+    "q": "`transform` vs `apply` after `groupby`?",
+    "a": "`transform` returns a result aligned to the original index (same length), e.g. `df.groupby('u')['x'].transform('mean')` for a group-level feature. `apply` returns one row per group."
+  },
+  {
+    "id": "pandas-recall-7",
+    "unitId": "pandas",
+    "q": "Count missing values per column in one line?",
+    "a": "`df.isna().sum()`. For the share, `df.isna().mean()`."
+  },
+  {
+    "id": "pandas-recall-8",
+    "unitId": "pandas",
+    "q": "`pivot_table` vs `pivot`?",
+    "a": "`pivot` only reshapes and fails on duplicate index/column pairs. `pivot_table` aggregates duplicates (mean by default) and takes `aggfunc`, `fill_value` and `margins`."
+  },
+  {
+    "id": "pandas-recall-9",
+    "unitId": "pandas",
+    "q": "Why avoid `df.iterrows()` and what replaces it?",
+    "a": "It builds a Series per row, is very slow and loses dtypes. Use vectorised column operations or `np.where`; fall back to `.map` or `.apply` on one column only when you must."
+  },
+  {
+    "id": "pandas-recall-10",
+    "unitId": "pandas",
+    "q": "Idiom for a 7-day rolling mean per group, ordered by date?",
+    "a": "`df.sort_values('date').groupby('user')['x'].transform(lambda s: s.rolling(7, min_periods=1).mean())`."
+  },
+  {
+    "id": "metrics-product-sense-recall-2",
+    "unitId": "metrics-product-sense",
+    "q": "What is a North Star metric and what makes a good one?",
+    "a": "The single metric that best captures the value users get from the product (e.g. weekly active teams). Good: leading, movable by teams, hard to game, tied to revenue over time."
+  },
+  {
+    "id": "metrics-product-sense-recall-3",
+    "unitId": "metrics-product-sense",
+    "q": "Driver (input) metrics vs guardrail metrics?",
+    "a": "Drivers are the levers that move the North Star (activation rate, posts per user). Guardrails are health metrics that must not degrade (latency, churn, support tickets)."
+  },
+  {
+    "id": "metrics-product-sense-recall-4",
+    "unitId": "metrics-product-sense",
+    "q": "The AARRR funnel stages?",
+    "a": "Acquisition, Activation, Retention, Referral, Revenue. Diagnose a drop by finding the stage whose conversion fell."
+  },
+  {
+    "id": "metrics-product-sense-recall-5",
+    "unitId": "metrics-product-sense",
+    "q": "How is retention defined and how do you read a cohort table?",
+    "a": "Share of a signup cohort active again in period k. Read down a column to compare cohorts, along a row to see decay, and look for where the curve flattens: that is the retained core."
+  },
+  {
+    "id": "metrics-product-sense-recall-6",
+    "unitId": "metrics-product-sense",
+    "q": "DAU/MAU ratio: what does it measure?",
+    "a": "Stickiness: how many days per month a typical monthly user shows up. 50% means about 15 days a month; 10-20% is common for non-daily products."
+  },
+  {
+    "id": "metrics-product-sense-recall-7",
+    "unitId": "metrics-product-sense",
+    "q": "Framework for 'our metric dropped 10% yesterday'?",
+    "a": "Check data and logging first, then segment (platform, region, new vs existing), then internal changes (releases, experiments), then external (seasonality, holidays, outage, competitor)."
+  },
+  {
+    "id": "metrics-product-sense-recall-8",
+    "unitId": "metrics-product-sense",
+    "q": "Counter-metric for 'increase notifications sent'?",
+    "a": "Notification opt-out or uninstall rate. Pairing a growth metric with its abuse signal shows product judgement."
+  },
+  {
+    "id": "metrics-product-sense-recall-9",
+    "unitId": "metrics-product-sense",
+    "q": "Vanity metric vs actionable metric?",
+    "a": "Vanity: looks good but changes no decision (total registered users). Actionable: tied to a lever and compared against a baseline (activation rate of this week's cohort)."
+  },
+  {
+    "id": "metrics-product-sense-recall-10",
+    "unitId": "metrics-product-sense",
+    "q": "How do you define success metrics for a feature like 'Save for later'?",
+    "a": "Start from user intent (return to the item), define success (saved items opened within 7 days), add adoption (share of actives who save) and a guardrail (purchase rate not cannibalised)."
+  },
+  {
+    "id": "case-studies-storytelling-recall-2",
+    "unitId": "case-studies-storytelling",
+    "q": "How should you open a case-study answer in the first minute?",
+    "a": "Restate the question, ask two or three clarifying questions (goal, timeframe, data available), then state the structure you will follow before diving in."
+  },
+  {
+    "id": "case-studies-storytelling-recall-3",
+    "unitId": "case-studies-storytelling",
+    "q": "The 'so what' test for a chart or slide?",
+    "a": "The title states the insight ('Churn doubled after the price change'), not the content ('Churn by month'). If no one would act on it, cut it."
+  },
+  {
+    "id": "case-studies-storytelling-recall-4",
+    "unitId": "case-studies-storytelling",
+    "q": "Pyramid principle for presenting findings?",
+    "a": "Lead with the answer, then the two or three supporting reasons, then the evidence. A listener can stop at any point and still have the conclusion."
+  },
+  {
+    "id": "case-studies-storytelling-recall-5",
+    "unitId": "case-studies-storytelling",
+    "q": "How do you present uncertainty without losing credibility?",
+    "a": "Give the estimate with its range, name the main assumption, and say what would change your mind. 'Roughly 8-12%, driven mainly by X' beats false precision."
+  },
+  {
+    "id": "case-studies-storytelling-recall-6",
+    "unitId": "case-studies-storytelling",
+    "q": "Correlation vs causation in a case answer: what do you say?",
+    "a": "State the association, offer at least one confounder or reverse-causality story, and name the design that would settle it (experiment, natural experiment, difference-in-differences)."
+  },
+  {
+    "id": "case-studies-storytelling-recall-7",
+    "unitId": "case-studies-storytelling",
+    "q": "STAR for 'tell me about an analysis that changed a decision'?",
+    "a": "Situation: the decision and the stakeholder. Task: the question asked. Action: data, method, what you ruled out. Result: the decision made and its measured outcome."
+  },
+  {
+    "id": "case-studies-storytelling-recall-8",
+    "unitId": "case-studies-storytelling",
+    "q": "How do you handle 'the data you need does not exist'?",
+    "a": "Say so, then propose a proxy, a quick manual sample, or an instrumentation change, and give a bounded estimate with the proxy's limitations stated."
+  },
+  {
+    "id": "case-studies-storytelling-recall-9",
+    "unitId": "case-studies-storytelling",
+    "q": "Hypothesis-driven analysis: what is the sequence?",
+    "a": "Write the candidate explanations up front, decide which data would confirm or refute each, test the cheapest first, and report what was eliminated as well as what survived."
+  },
+  {
+    "id": "case-studies-storytelling-recall-10",
+    "unitId": "case-studies-storytelling",
+    "q": "How should you end a case presentation?",
+    "a": "A recommendation with a next step, an owner and a timeline, plus the one risk you would monitor. Not a recap of what you did."
   }
 ]

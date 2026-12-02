@@ -18,3 +18,6 @@ data/*.sqlite-*
 docs/mupiwa-transcript-2026-11-23.txt
 docs/HANDOFF.md
 *.tsbuildinfo
+
+# Local Claude Code launcher config (absolute paths)
+.claude/launch.json
