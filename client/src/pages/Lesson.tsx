@@ -3,7 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { useApp } from "../state";
 import { lessonById, lessonsFor, loadLesson, unitById } from "../content";
 import type { Lesson as LessonRecord } from "../types";
-import Markdown from "../components/Markdown";
+import Markdown, { headingsOf } from "../components/Markdown";
 import Chat from "../components/Chat";
 import Video from "../components/Video";
 import LessonCheck from "../components/LessonCheck";
@@ -38,6 +38,10 @@ export default function Lesson() {
   const questions = full?.check ?? [];
   const steps: StepId[] = ["read", ...(video ? (["watch"] as StepId[]) : []), ...(questions.length ? (["check"] as StepId[]) : [])];
   const after = (s: StepId): StepId | undefined => steps[steps.indexOf(s) + 1];
+  const sections = full ? headingsOf(full.body) : [];
+  const words = full ? full.body.replace(/```[\s\S]*?```/g, " ").split(/\s+/).filter(Boolean).length : 0;
+  const minutes = Math.max(1, Math.round(words / 200));
+  const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   const go = (s: StepId) => {
     setStep(s);
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -71,15 +75,30 @@ export default function Lesson() {
 
         {step === "read" && (
           <>
-            {lesson.keyPoints?.length > 0 && (
+            {full && (
+              <div className="row small muted" style={{ marginBottom: 10 }}>
+                <span>📖 About {minutes} min read</span>
+                {sections.length > 2 && (
+                  <details className="toc">
+                    <summary>Sections</summary>
+                    <ol>
+                      {sections.map((h) => (
+                        <li key={h.id}><a href={`#${h.id}`} onClick={(e) => { e.preventDefault(); jump(h.id); }}>{h.title}</a></li>
+                      ))}
+                    </ol>
+                  </details>
+                )}
+              </div>
+            )}
+            {full && full.keyPoints?.length > 0 && (
               <div className="feedback" style={{ marginBottom: 14 }}>
                 <b>Key points</b>
                 <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>
-                  {lesson.keyPoints.map((k, i) => <li key={i}>{k}</li>)}
+                  {full.keyPoints.map((k, i) => <li key={i}>{k}</li>)}
                 </ul>
               </div>
             )}
-            {full ? <Markdown text={full.body} /> : <p className="muted">Loading lesson…</p>}
+            {full ? <Markdown text={full.body} anchors className="lesson-body" /> : <p className="muted">Loading lesson…</p>}
             {full && full.resources?.length > 0 && (
               <>
                 <hr />
@@ -95,6 +114,7 @@ export default function Lesson() {
             )}
             <hr />
             <div className="row">
+              <button className="btn-sm" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>↑ Top</button>
               {after("read") === "watch" && <button className="btn-primary" onClick={() => go("watch")}>Next: watch the lecture →</button>}
               {after("read") === "check" && <button className="btn-primary" onClick={() => go("check")}>Next: check your understanding →</button>}
               {full && !after("read") && !done && <button className="btn-primary" onClick={() => void lessonDone(lesson.id, lesson.unitId)}>✓ Mark as read (+15 XP)</button>}
@@ -131,7 +151,7 @@ export default function Lesson() {
       </div>
       <div className="card">
         <h2>🤖 Ask the coach</h2>
-        <Chat role="tutor" compact placeholder="Something unclear? Ask." context={{ lesson: lesson.title, unit: unit?.title, summary: lesson.summary, keyPoints: lesson.keyPoints }} />
+        <Chat role="tutor" compact placeholder="Something unclear? Ask." context={{ lesson: lesson.title, unit: unit?.title, summary: lesson.summary, keyPoints: full?.keyPoints }} />
       </div>
     </div>
   );

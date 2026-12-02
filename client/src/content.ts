@@ -8,6 +8,7 @@ import designJson from "../../content/design.json";
 import behaviouralJson from "../../content/behavioural.json";
 import companiesJson from "../../content/companies.json";
 import { lessonIndex, problemIndex } from "virtual:content-index";
+import { lessonLoaders } from "virtual:lesson-loaders";
 import type { Unit, Lesson, LessonMeta, Exercise, Problem, ProblemMeta, Flashcard, DesignPrompt, BehaviouralQ, Company } from "./types";
 
 export const units = ([...(unitsJson as unknown as Unit[])] as Unit[]).sort((a, b) => a.order - b.order);
@@ -28,11 +29,6 @@ export const exerciseById = new Map(exercises.map((e) => [e.id, e]));
 export const problems: ProblemMeta[] = [...problemIndex].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 export const problemById = new Map(problems.map((p) => [p.id, p]));
 
-const LESSON_FILES: Record<LessonMeta["file"], () => Promise<{ default: unknown }>> = {
-  core: () => import("../../content/lessons-core.json"),
-  developer: () => import("../../content/lessons-developer.json"),
-  analyst: () => import("../../content/lessons-analyst.json"),
-};
 const PROBLEM_FILES: Record<ProblemMeta["file"], () => Promise<{ default: unknown }>> = {
   a: () => import("../../content/problems-a.json"),
   b: () => import("../../content/problems-b.json"),
@@ -48,12 +44,11 @@ function loadFile<T>(key: string, loader: () => Promise<{ default: unknown }>): 
   return pending as Promise<T[]>;
 }
 
-/** Full lesson (body, resources); the chunk for its file is fetched once and cached. */
+/** Full lesson (body, video, check); each lesson is its own small chunk, fetched once and cached by the browser. */
 export async function loadLesson(id: string): Promise<Lesson | undefined> {
-  const meta = lessonById.get(id);
-  if (!meta) return undefined;
-  const all = await loadFile<Lesson>(`lesson:${meta.file}`, LESSON_FILES[meta.file]);
-  return all.find((l) => l.id === id);
+  const loader = lessonLoaders[id];
+  if (!loader) return undefined;
+  return (await loader()).default;
 }
 
 /** Full problem (statement, tests, solution); the chunk for its file is fetched once and cached. */

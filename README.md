@@ -6,7 +6,7 @@ Why this path, with sources: [docs/research.md](docs/research.md). Project histo
 
 ## What it does
 
-- **Every lesson is a study session**: read the lesson, watch a short YouTube lecture on the same idea (embedded, 93 verified videos), then answer three understanding questions aloud or typed. The AI coach grades each answer against a rubric and teaches the missing piece; an average of 6/10 passes the lesson. Without an API key you rate yourself against the rubric.
+- **Every lesson is a study session**: read a full beginner-first lesson (about 15 minutes; every term defined, step-by-step worked examples, code explained line by line, common mistakes, answers to try-it exercises hidden until you click), then watch a short YouTube lecture on the same idea (embedded, 93 verified videos), then answer three understanding questions aloud or typed. The AI coach grades each answer against a rubric and teaches the missing piece; an average of 6/10 passes the lesson. Without an API key you rate yourself against the rubric.
 - **A 29-unit path over 8 weeks** (core + developer + analyst tracks). Units unlock in order; each week ends with a **boss mock interview** that gates the next week (override allowed, recorded).
 - **Duolingo mechanics**: daily XP goal, streak, levels, mixed short exercises (multiple choice, fill the blank, order the steps, predict the output, pick the Big-O, fix the bug, write code, write SQL, answer aloud), spaced review (SM-2), wrong answers re-queued.
 - **Coding problems with a 5-step flow**: clarify with the AI interviewer, plan in words and get it checked, code in Python with hidden tests (Pyodide in the browser), write your own edge cases and get graded on coverage, state time and space complexity. Hint ladder, linked video solutions, timed mode.
@@ -67,6 +67,7 @@ Validate after editing content:
 npm run content:check
 python3 -I scripts/verify_problems.py content/problems-a.json
 python3 -I scripts/verify_problems_b.py content/problems-b.json
+python3 -I scripts/verify_lessons.py      # lessons meet content/LESSON_STYLE.md
 ```
 
 ## Deploying the server edition (Fly.io)

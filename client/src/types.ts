@@ -47,7 +47,7 @@ export interface Lesson {
 }
 
 /** Lesson without its body and resources; what lists, the path and Home need. */
-export type LessonMeta = Pick<Lesson, "id" | "unitId" | "order" | "title" | "summary" | "keyPoints"> & { file: "core" | "developer" | "analyst"; hasVideo: boolean; hasCheck: boolean };
+export type LessonMeta = Pick<Lesson, "id" | "unitId" | "order" | "title" | "summary"> & { file: "core" | "developer" | "analyst"; hasVideo: boolean; hasCheck: boolean };
 
 export interface TestCase {
   args: unknown[];

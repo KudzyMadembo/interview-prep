@@ -3,3 +3,8 @@ declare module "virtual:content-index" {
   export const lessonIndex: LessonMeta[];
   export const problemIndex: ProblemMeta[];
 }
+
+declare module "virtual:lesson-loaders" {
+  import type { Lesson } from "./types";
+  export const lessonLoaders: Record<string, () => Promise<{ default: Lesson }>>;
+}
