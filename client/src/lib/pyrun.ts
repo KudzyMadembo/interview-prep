@@ -31,7 +31,7 @@ function resetWorker(w: Worker, error: Error) {
 }
 
 function spawn(): Worker {
-  const w = new Worker("/py-worker.js");
+  const w = new Worker(import.meta.env.BASE_URL + "py-worker.js");
   w.onmessage = (e: MessageEvent) => {
     const { id, result, error, ready } = e.data as { id: number; result?: unknown; error?: string; ready?: boolean };
     const p = pending.get(id);

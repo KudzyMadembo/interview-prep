@@ -52,7 +52,7 @@ export default function App() {
     <div className="app">
       <header className="topbar">
         <NavLink to="/" className="brand">
-          <img src="/icon.svg" width={26} height={26} alt="" /> Prep
+          <img src={import.meta.env.BASE_URL + "icon.svg"} width={26} height={26} alt="" /> Prep
         </NavLink>
         <nav>
           {NAV.map((n) => (

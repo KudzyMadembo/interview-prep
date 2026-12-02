@@ -112,7 +112,7 @@ export default function Mock() {
       <div className="card stack" style={{ maxWidth: 720, margin: "0 auto" }}>
         <h1>🎙️ Mock interview{bossWeek ? ` · week ${bossWeek} boss` : ""}</h1>
         <p className="small muted">Spoken, like the real thing. The interviewer greets you, gives the prompt, answers clarifying questions, shows a reminder after 45 seconds of silence, insists on tests and complexity, then scores you on Mupiwa's rubric with three fixes. {bossWeek ? `Pass (20+/30, nothing below 2) to unlock week ${bossWeek + 1}.` : ""}</p>
-        {!aiOn && <div className="feedback wrong small">Mocks need the AI coach. Add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart.</div>}
+        {!aiOn && <div className="feedback wrong small">Live mocks require the server edition with AI enabled.</div>}
         <div className="grid grid-2">
           <label className="small">Type
             <select value={type} onChange={(e) => { setType(e.target.value as MockType); setPromptId(""); }}>

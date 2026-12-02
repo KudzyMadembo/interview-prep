@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useApp } from "../state";
-import { api } from "../api";
+import { api, pagesMode } from "../api";
 import { usd } from "../lib/util";
 
 export default function Settings() {
@@ -76,7 +76,7 @@ export default function Settings() {
           </>
         ) : (
           <div className="small">
-            Off. Create <code>.env</code> from <code>.env.example</code>, paste your <code>ANTHROPIC_API_KEY</code> there (never in chat), and restart <code>npm run dev</code>.
+            {pagesMode ? "This edition saves progress in this browser. AI tutoring and live mocks require the server edition." : <>Off. Create <code>.env</code> from <code>.env.example</code>, paste your <code>ANTHROPIC_API_KEY</code> there (never in chat), and restart <code>npm run dev</code>.</>}
           </div>
         )}
       </div>
@@ -85,7 +85,7 @@ export default function Settings() {
         <h2>Backup</h2>
         <p className="small muted">Progress lives in <code>data/progress.sqlite</code> on the server. Export a JSON copy any time; import replaces everything.</p>
         <div className="row">
-          <a className="btn" href="/api/export" download>⬇ Export JSON</a>
+          {pagesMode ? <button onClick={api.exportLocal}>⬇ Export JSON</button> : <a className="btn" href="/api/export" download>⬇ Export JSON</a>}
           <label className="btn">⬆ Import JSON<input type="file" accept="application/json" style={{ display: "none" }} onChange={(e) => e.target.files?.[0] && void importFile(e.target.files[0])} /></label>
         </div>
       </div>

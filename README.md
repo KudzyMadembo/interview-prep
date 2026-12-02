@@ -71,3 +71,9 @@ python3 -I scripts/verify_problems_b.py content/problems-b.json
 ## Deploying (week 2 plan)
 
 Fly.io or Railway with a persistent volume mounted at `/data` (`DATA_DIR=/data`). Set `ANTHROPIC_API_KEY`, `APP_PASSWORD_HASH`, `SESSION_SECRET`, `DAILY_COST_CAP_USD`, `NODE_ENV=production`. A `Dockerfile` is included.
+
+## Phone edition on GitHub Pages
+
+Open [Interview Prep](https://kudzymadembo.github.io/interview-prep/) in your phone browser. Study progress is stored in that browser. Use Settings to export a backup. AI tutoring, live mocks, and server progress sync require the Express edition.
+
+Build a Pages update with `npm exec -w client -- vite build --mode pages` and publish the contents of `client/dist` to the root of the `gh-pages` branch with a `.nojekyll` file.

@@ -128,7 +128,7 @@ export default function Home() {
           </div>
           <div className="row between small muted" style={{ marginTop: 10 }}>
             <span>{state.totals.xp} XP total · {state.totals.items} items</span>
-            {state.ai.configured ? <span>🤖 {usd(state.ai.totalUsd)} spent on AI overall</span> : <span>🤖 AI coach off (no API key)</span>}
+            {state.ai.configured ? <span>🤖 {usd(state.ai.totalUsd)} spent on AI overall</span> : <span>🤖 AI coach off</span>}
           </div>
         </div>
       </div>

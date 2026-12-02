@@ -2,7 +2,8 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  base: mode === "pages" ? "/interview-prep/" : "/",
   plugins: [
     react(),
     VitePWA({
@@ -13,12 +14,12 @@ export default defineConfig({
         short_name: "Prep",
         description: "Kudzai's interview-prep path: data structures, algorithms, SQL, system design, mocks.",
         theme_color: "#0f766e",
-        background_color: "#0b1020",
+        background_color: "#faf7ef",
         display: "standalone",
-        start_url: "/",
+        start_url: "./",
         icons: [
-          { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
+          { src: "icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" },
         ],
       },
       workbox: {
@@ -42,4 +43,4 @@ export default defineConfig({
     fs: { allow: [".."] },
   },
   build: { outDir: "dist", sourcemap: false, chunkSizeWarningLimit: 2000 },
-});
+}));

@@ -122,7 +122,7 @@ export default function Chat({
       {intro && <div className="msg system">{intro}</div>}
       {aiOff && (
         <div className="feedback wrong small">
-          The AI coach is off: add <code>ANTHROPIC_API_KEY</code> to <code>.env</code> and restart the server. Everything else works without it.
+          The AI coach is available in the server edition with AI enabled.
         </div>
       )}
       <div className="chat" style={{ maxHeight: compact ? 320 : 520, overflowY: "auto", padding: "4px 2px" }}>

@@ -1,4 +1,6 @@
 import type { AttemptInput, ServerState } from "./types";
+import { localApi } from "./local-api";
+export const pagesMode = import.meta.env.MODE === "pages";
 
 export function localDate(d = new Date()): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -27,7 +29,7 @@ async function j<T>(res: Response): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const api = {
+const serverApi = {
   authStatus: () => fetch("/api/auth/status").then(j<{ enabled: boolean; authed: boolean }>),
   login: (password: string) =>
     fetch("/api/auth/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password }) }).then(
@@ -75,6 +77,12 @@ export const api = {
       j<{ result: T; cost: number; todayUsd: number; capUsd: number }>,
     ),
   usage: () => fetch("/api/ai/usage").then(j<{ todayUsd: number; capUsd: number; model: string; configured: boolean; days: unknown[] }>),
+};
+
+export const api: typeof serverApi & { exportLocal: typeof localApi.exportLocal } = {
+  ...serverApi,
+  exportLocal: localApi.exportLocal,
+  ...(pagesMode ? localApi : {}),
 };
 
 export type ChatMessage = { role: "user" | "assistant"; content: string };

@@ -20,7 +20,7 @@ export default function CodeEditor({
       <CodeMirror
         value={value}
         height={height}
-        theme="dark"
+        theme="light"
         readOnly={readOnly}
         extensions={[lang === "sql" ? sql() : python()]}
         basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true, autocompletion: false }}
