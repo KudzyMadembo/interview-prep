@@ -1,0 +1,180 @@
+[
+  {
+    "id": "google",
+    "name": "Google",
+    "process": [
+      "Online application or referral; a recruiter screen by phone covering background and logistics",
+      "Technical phone screen(s): one or two 45-minute coding interviews in a shared document or online editor, data structures and algorithms",
+      "Onsite (virtual or in person): typically four to five 45-minute rounds, mostly coding, plus one Googleyness and Leadership behavioural round; new-grad SWE loops usually have no system design round, though some teams add one",
+      "Hiring committee reviews written feedback from all interviewers and decides on hire; the committee, not the interviewers, makes the call",
+      "Team matching: conversations with potential managers, then an offer; order of team match and committee varies",
+      "Data analyst roles: recruiter screen, then rounds that mix SQL (live, often several queries of increasing difficulty), statistics and probability, analytical case or product-sense questions, and a behavioural round; coding in Python or R for some roles"
+    ],
+    "codingStyle": "Two or three medium to hard algorithm problems per 45 minutes with heavy emphasis on clean, correct code and clear communication. Interviewers probe complexity, edge cases and alternative approaches, and often extend the problem with follow-ups. Graded on problem solving, coding quality, communication and the ability to test your own code. Language of your choice; Python is fine.",
+    "designStyle": "System design is usually not part of the new-grad SWE loop; it appears from mid-level onwards. If a team includes it, expect a 45-minute open-ended prompt where scoping, trade-offs and depth on one component matter more than covering everything. Be ready for resume-driven questions such as how a project of yours would scale.",
+    "behavioural": "One Googleyness and Leadership round: collaboration, navigating ambiguity, handling feedback, helping others, and leadership without authority. Answers should be specific stories with your individual contribution clear. Google publishes general interview tips rather than a fixed rubric; the hiring committee reads your examples, so concrete detail travels.",
+    "analystNotes": "Expect rigorous SQL (joins, window functions, CTEs) and genuine statistics (experiments, significance, confidence intervals, sampling). Product and metrics sense rounds ask you to define success metrics and diagnose a change. Communication of findings matters as much as the query.",
+    "newGradBar": "Strong fundamentals: fast, correct implementations of standard patterns, clear reasoning about time and space, and an ability to adapt when the interviewer changes the problem. Rough edges in syntax are tolerated; vague reasoning is not. Process details vary by team and region.",
+    "sources": [
+      {
+        "title": "Google Careers: How we hire",
+        "url": "https://www.google.com/about/careers/applications/how-we-hire/"
+      },
+      {
+        "title": "Google Tech Dev Guide",
+        "url": "https://techdevguide.withgoogle.com/"
+      },
+      {
+        "title": "Google: Preparing for technical internship interviews (PDF)",
+        "url": "https://services.google.com/fh/files/misc/preparing_for_google_technical_internship_interviews.pdf"
+      }
+    ]
+  },
+  {
+    "id": "meta",
+    "name": "Meta",
+    "process": [
+      "Application or referral; recruiter call about background, timeline and the interview format",
+      "Initial technical screen: about 45 minutes with a Meta engineer, two coding problems in an online editor after a short introduction; Meta has said many interviews now include an AI assistant in the environment that candidates are expected to use",
+      "Full loop (virtual or onsite): typically two coding rounds, one behavioural round, and for new grads sometimes a design round that is lighter than for experienced engineers; Meta publishes prep guides per round through the Career Profile",
+      "Interviewers submit feedback; a hiring committee decides; successful candidates then go through team matching (Bootcamp for many new-grad engineers), followed by an offer",
+      "Data analyst and data science (analytics) roles: recruiter screen, technical screen in SQL and often Python or R, then a loop with analytical execution (statistics and experiments), analytical reasoning (product and metrics), technical analysis, and behavioural rounds"
+    ],
+    "codingStyle": "Two problems in roughly 35 minutes of coding time, so speed and fluency matter. Problems lean on hashing, arrays, strings, trees, graphs and two pointers more than exotic algorithms. Expect to write complete working code, talk through complexity, and test with your own cases. Clear communication while coding is part of the grade.",
+    "designStyle": "For new grads, design is either absent or a lighter product-architecture conversation. When present, Meta separates system design (backend infrastructure) from product design (user-facing systems: a news feed, a messaging app). Expect to clarify, draw the main components, and go deep on one hard part such as fan-out or real-time delivery.",
+    "behavioural": "One round focused on motivation, collaboration, conflict, growth from feedback, and ownership. Meta's culture emphasises moving fast, impact and ownership. Stories should quantify impact and show how you handled feedback and ambiguity. Expect follow-up probing on specifics.",
+    "analystNotes": "SQL is tested live and in depth, including window functions and tricky joins. Statistics rounds cover experiment design, significance testing and interpreting results. Product rounds ask you to define metrics for a feature and investigate a metric drop. Communication and structured thinking are explicitly scored.",
+    "newGradBar": "Fluent coding under time pressure with correct, tested solutions to two problems per round, plus clear communication. Behavioural answers should show impact and growth. Exact loop composition varies by team and role; your recruiter's guide is authoritative.",
+    "sources": [
+      {
+        "title": "Meta Careers: Hiring process",
+        "url": "https://www.metacareers.com/hiring-process/"
+      },
+      {
+        "title": "Meta Careers: Preparing for your full loop interview",
+        "url": "https://www.metacareers.com/swe-prep-onsite/"
+      },
+      {
+        "title": "Meta Careers blog: Preparing for your software engineering interview at Meta",
+        "url": "https://www.metacareers.com/blog/preparing-for-your-software-engineering-interview-at-meta/"
+      }
+    ]
+  },
+  {
+    "id": "amazon",
+    "name": "Amazon",
+    "process": [
+      "Online application; for university SDE roles an online assessment (OA) with coding problems, a work-style survey, and often a work simulation or system design scenario section",
+      "For some candidates a phone screen with an engineer covering a coding problem and Leadership Principle questions; many university candidates go straight from the OA to the loop",
+      "Virtual or onsite loop: typically three to four interviews of about an hour each; every interview includes Leadership Principle behavioural questions plus a technical section (coding, and for SDE roles a logical and maintainable code or system design component); one interviewer is a Bar Raiser from outside the team",
+      "Interviewers debrief and decide together; the Bar Raiser can veto; offer follows, with team placement often decided at or after the offer stage",
+      "Data analyst and business intelligence engineer roles: OA or phone screen with SQL, then a loop mixing SQL (live), data modelling, statistics or analytical cases, and Leadership Principle questions in every round"
+    ],
+    "codingStyle": "One or two problems per technical round, usually medium difficulty, with emphasis on correct, syntactically valid code rather than pseudocode, handling of edge cases and bad input, and clear communication of complexity. Amazon also probes 'logical and maintainable' code: naming, structure, testability. Data structures and algorithms topics are published on the Amazon.jobs prep pages.",
+    "designStyle": "Even for new grads, expect some design: either a scenario in the OA or a 20 to 30 minute segment in the loop. Prompts are practical (a URL shortener, an order-processing pipeline, a notification system). Interviewers want requirements clarification, a sensible high-level architecture, scale numbers and trade-offs rather than deep distributed-systems theory.",
+    "behavioural": "The defining feature. Every interviewer asks two or three Leadership Principle questions and expects STAR answers with metrics and personal ownership. Prepare at least one story per principle, with several stories that can flex across principles. Follow-ups dive deep: 'what exactly did you do', 'what was the data', 'what would you do differently'. Amazon says it does not ask brain teasers.",
+    "analystNotes": "SQL is tested live and must be correct; expect joins, aggregation, window functions and data-cleaning reasoning. Data modelling (fact and dimension tables) appears for BIE roles. Analytical cases ask you to define metrics and investigate anomalies. Leadership Principle questions carry equal weight to the technical rounds.",
+    "newGradBar": "Solid medium-level coding with correct code and edge cases, basic design fluency, and above all well-prepared Leadership Principle stories with numbers. Candidates are frequently declined on behavioural rounds despite good coding. Exact loop shape varies by team and country.",
+    "sources": [
+      {
+        "title": "Amazon.jobs: Interviewing at Amazon",
+        "url": "https://www.amazon.jobs/en/landing_pages/interviewing-at-amazon"
+      },
+      {
+        "title": "Amazon.jobs: Leadership Principles",
+        "url": "https://www.amazon.jobs/content/en/our-workplace/leadership-principles"
+      },
+      {
+        "title": "Amazon.jobs: Software development interview topics",
+        "url": "https://amazon.jobs/content/en/how-we-hire/interview-prep/software-development-topics"
+      },
+      {
+        "title": "Amazon.jobs: Online assessment prep for university SDE roles",
+        "url": "https://amazon.jobs/content/en/how-we-hire/university/sde-oa"
+      }
+    ]
+  },
+  {
+    "id": "microsoft",
+    "name": "Microsoft",
+    "process": [
+      "Online application; for university hires a recruiter screen and often an online coding assessment",
+      "Technical phone or Teams screen with an engineer: one coding problem and discussion of projects",
+      "Final round (virtual or onsite): typically three to four interviews of 45 to 60 minutes, mostly coding with design and behavioural questions woven in; one is often with a hiring manager or a senior 'as appropriate' interviewer who makes the final call",
+      "Decision and offer; for university hires team placement may happen after the offer through a matching process",
+      "Data analyst roles: recruiter screen, then rounds combining SQL and data manipulation, statistics and experimentation, a business case or product question, and behavioural questions; Excel or Power BI familiarity sometimes asked for depending on team"
+    ],
+    "codingStyle": "Generally medium difficulty, with a conversational style: interviewers often discuss your approach, ask you to code it fully, then extend with follow-ups and ask about testing. Expect to be asked how you would test your solution and to walk through examples. Problem difficulty and emphasis vary noticeably by team.",
+    "designStyle": "Design for new grads is usually lightweight and may be folded into a coding round: object-oriented design of a small system, or a discussion of how you would scale a project from your resume. Some teams run a dedicated system design round; clarify with your recruiter.",
+    "behavioural": "Microsoft's published interview tips emphasise growth mindset, collaboration, customer focus, diversity and inclusion, and the STAR(R) method including what you learned. Questions about failure, feedback and learning are common. Interviewers want to see how you think and how you work with others.",
+    "analystNotes": "SQL fluency and comfort with messy data are expected; statistics questions cover hypothesis testing and experiment interpretation. Business cases ask you to structure a question, propose metrics and present a recommendation. Clear communication and a customer-focused framing are valued.",
+    "newGradBar": "Reliable medium-level coding with good communication, clear testing habits, and genuine examples of learning and collaboration. Microsoft is more varied team to team than the other large companies, so treat your recruiter's description of the loop as authoritative.",
+    "sources": [
+      {
+        "title": "Microsoft Careers: How we hire",
+        "url": "https://careers.microsoft.com/v2/global/en/hiring-tips.html"
+      },
+      {
+        "title": "Microsoft Careers: Interview tips",
+        "url": "https://careers.microsoft.com/v2/global/en/hiring-tips/interview-tips.html"
+      },
+      {
+        "title": "Microsoft Careers: Student interviewing",
+        "url": "https://careers.microsoft.com/v2/global/en/hiring-tips/student-interviewing"
+      }
+    ]
+  },
+  {
+    "id": "apple",
+    "name": "Apple",
+    "process": [
+      "Application to a specific team or role (Apple hires by team, so the process is set by the hiring team); recruiter screen",
+      "One or two technical phone screens with team engineers: coding plus questions about your projects and domain knowledge relevant to the team",
+      "Onsite or virtual loop: commonly four to six interviews across a day, mixing coding, domain-specific technical questions (for example OS, networking, embedded, ML, or frontend depending on team), a design or architecture discussion, and conversations with the hiring manager and sometimes a cross-functional partner",
+      "Team debrief and hiring manager decision; offer. There is no company-wide committee; standards and format vary by team more than at the other large companies",
+      "Data analyst roles: recruiter screen, then rounds with SQL, statistics, a business or product case tied to the team's area, and behavioural questions; Apple analyst roles are also team-specific and often emphasise domain knowledge"
+    ],
+    "codingStyle": "Medium-level algorithm and data structure problems, frequently blended with practical questions about the team's domain (memory, concurrency, performance, APIs). Interviewers care about correctness, clean code and your ability to explain design decisions. Depth in fundamentals such as how things work under the hood is valued.",
+    "designStyle": "Design discussions are often concrete and tied to the team's products rather than generic web-scale prompts: designing a component, an API, or a data pipeline, with attention to performance, reliability and user experience. Resume projects are examined in depth; be ready to explain architecture and trade-offs.",
+    "behavioural": "Less formulaic than Amazon; questions arise naturally in conversation with the hiring manager and team. Themes: attention to detail, ownership, collaboration across disciplines, confidentiality, passion for the product, and handling disagreement. Apple publishes little official interview guidance, so expect variation.",
+    "analystNotes": "SQL and statistics are tested, and cases are tied to the team (retail, services, operations, hardware quality). Expect to explain how you would present findings to a non-technical partner. Domain interest and precision in communication are noticed.",
+    "newGradBar": "Solid fundamentals, correct medium-level coding, and the ability to go deep on your own projects and on how computers actually work. Because Apple hires by team, the bar and format vary by team; research the specific team and ask the recruiter what to expect.",
+    "sources": [
+      {
+        "title": "Apple Careers",
+        "url": "https://www.apple.com/careers/us/"
+      },
+      {
+        "title": "Apple Careers: Students",
+        "url": "https://www.apple.com/careers/us/students.html"
+      }
+    ]
+  },
+  {
+    "id": "fortune500",
+    "name": "Fortune 500 (non-tech large companies)",
+    "process": [
+      "Online application, often through a university recruiting programme or careers portal; automated resume screening and sometimes a short online assessment (coding, aptitude, or personality)",
+      "Recruiter or HR phone screen: background, interest in the company, salary expectations and logistics",
+      "Technical interview(s): one or two rounds that are typically easier than big-tech (easy to medium problems, practical coding, SQL, or a take-home project) and often include questions about frameworks and tools listed on the job description",
+      "Final round or 'super day': several interviews in one day with hiring managers and team members, heavily behavioural, plus a presentation or case for some roles",
+      "Offer, sometimes with a rotational programme or training period for new graduates",
+      "Data analyst roles: often SQL plus Excel or a BI tool test, a case study or take-home analysis presented back to the team, and behavioural interviews; statistics depth varies widely by industry"
+    ],
+    "codingStyle": "Practical and less algorithmic: easy to medium problems, questions about languages and frameworks you have used, debugging a snippet, basic SQL, and sometimes a take-home. Clean, readable code and the ability to explain it matter more than optimal complexity. Expect fundamentals questions (OOP, databases, HTTP, testing).",
+    "designStyle": "Rarely a formal system design round for new grads. You may be asked to explain the architecture of a resume project, how you would design a simple service or database schema, or how you would handle growth. Clear diagrams and plain-language trade-offs are enough.",
+    "behavioural": "The largest component. Standard STAR questions on teamwork, conflict, failure, deadlines, leadership, learning and 'why this company'. Interviewers often have a scoring rubric and ask every candidate the same questions. Research the company's stated values and prepare stories that map to them.",
+    "analystNotes": "Analyst roles here are often the core of the business: SQL, Excel, a BI tool (Tableau or Power BI), and the ability to present a finding to a non-technical manager. Case studies and take-homes are common. Industry knowledge (finance, retail, healthcare, insurance) helps noticeably.",
+    "newGradBar": "Reliable fundamentals, clear communication, evidence of professionalism and teamwork, and genuine interest in the company. The technical bar is lower than big-tech but the behavioural and 'fit' bar is high and consistently applied. Processes vary widely by company and industry; ask the recruiter for the exact stages.",
+    "sources": [
+      {
+        "title": "Tech Interview Handbook (free)",
+        "url": "https://www.techinterviewhandbook.org/"
+      },
+      {
+        "title": "System Design Primer (GitHub)",
+        "url": "https://github.com/donnemartin/system-design-primer"
+      }
+    ]
+  }
+]

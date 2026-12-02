@@ -1,0 +1,858 @@
+[
+  {
+    "id": "amz-lp-1",
+    "company": "amazon",
+    "principle": "Customer Obsession",
+    "question": "Tell me about a time you went out of your way to understand what a user or customer actually needed, and changed what you built because of it.",
+    "lookingFor": [
+      "Starts from the user's problem, not the technical solution",
+      "Evidence of talking to or observing users (classmates, club members, internship stakeholders)",
+      "A concrete change made because of what was learned",
+      "Measures the result from the user's side"
+    ],
+    "starNotes": "Situation: who the users were and what you assumed. Task: what you were building. Action: how you found out what they really needed (interviews, watching them use it, support tickets) and what you changed. Result: how the user outcome improved, with a number if you have one. A course project where you redesigned a feature after user testing works well."
+  },
+  {
+    "id": "amz-lp-2",
+    "company": "amazon",
+    "principle": "Ownership",
+    "question": "Describe a time you took responsibility for something that was not strictly your job, or stayed with a problem after you could have handed it off.",
+    "lookingFor": [
+      "Acts on behalf of the whole team or project, not just their slice",
+      "Does not say 'that was not my job'",
+      "Follows through to completion",
+      "Thinks long-term, not just to the next deadline"
+    ],
+    "starNotes": "Pick a moment where something was falling through the cracks: a broken build nobody owned, a teammate's unfinished module before a demo, a bug reported after your internship project shipped. Action should show you stepped in and saw it through. Result should include what happened because you did, and ideally what you put in place so it would not recur."
+  },
+  {
+    "id": "amz-lp-3",
+    "company": "amazon",
+    "principle": "Invent and Simplify",
+    "question": "Tell me about a time you found a simpler way to do something, or built something new when the existing approach was not working.",
+    "lookingFor": [
+      "Identifies unnecessary complexity or a missing capability",
+      "Proposes something new or simpler, not just more effort",
+      "Looks for ideas from outside (libraries, other teams, other fields)",
+      "Accepts that new ideas may be misunderstood at first"
+    ],
+    "starNotes": "Situation: the complicated or missing thing. Action: your idea, how you tested it cheaply, how you got others to try it. Result: time saved, steps removed, lines deleted. Replacing a manual 10-step process with a script, or a 2,000-line module with a library call, is a strong new-grad example."
+  },
+  {
+    "id": "amz-lp-4",
+    "company": "amazon",
+    "principle": "Are Right, A Lot",
+    "question": "Tell me about a time you had to make a decision with incomplete information. How did you decide, and how did it turn out?",
+    "lookingFor": [
+      "Uses judgement and data rather than waiting for certainty",
+      "Seeks out other perspectives before deciding",
+      "Willing to change their mind when new evidence arrives",
+      "Honest about what turned out wrong"
+    ],
+    "starNotes": "Situation: a decision with a deadline and gaps in what you knew. Action: what information you gathered quickly, who you asked, what assumption you made explicit, and the decision. Result: what happened; if you were partly wrong, say what you learned and how you corrected. Choosing a tech stack or an algorithm under time pressure is a natural example."
+  },
+  {
+    "id": "amz-lp-5",
+    "company": "amazon",
+    "principle": "Learn and Be Curious",
+    "question": "Tell me about a time you taught yourself something difficult because the project needed it. How did you go about it?",
+    "lookingFor": [
+      "Self-directed learning with a clear method",
+      "Applies the new knowledge to real work quickly",
+      "Curious beyond the immediate need",
+      "Can describe what was hard and how they got unstuck"
+    ],
+    "starNotes": "Situation: a project needing a skill you did not have (a language, a framework, a statistics method). Action: your learning plan, resources, how you practised, how you checked understanding. Result: what you shipped with it and how fast. Add one sentence on what you went on to explore afterwards."
+  },
+  {
+    "id": "amz-lp-6",
+    "company": "amazon",
+    "principle": "Hire and Develop the Best",
+    "question": "Describe a time you helped someone else on your team get better at something, or raised the bar for how your team worked.",
+    "lookingFor": [
+      "Invests in others' growth, not just their own output",
+      "Gives specific, kind, useful feedback",
+      "Recognises talent and shares credit",
+      "Raises the standard of the group"
+    ],
+    "starNotes": "New-grad versions: mentoring a junior team member in a club, tutoring, onboarding a teammate, running code review sessions, or writing a guide that lifted the whole team. Action should include how you tailored your help to the person. Result: how they improved, in their words or in outcomes."
+  },
+  {
+    "id": "amz-lp-7",
+    "company": "amazon",
+    "principle": "Insist on the Highest Standards",
+    "question": "Tell me about a time you were not satisfied with work that others thought was good enough. What did you do?",
+    "lookingFor": [
+      "Has a personal bar above the minimum",
+      "Pushes back on 'good enough' with reasons, not perfectionism",
+      "Fixes root causes, not symptoms",
+      "Balances standards with delivery"
+    ],
+    "starNotes": "Situation: the work in question and why it was considered done. Action: what you noticed (missing tests, a flaky edge case, unclear docs), how you raised it, and what you did to fix it. Result: the defect avoided or quality gained. Be careful to show judgement about when it mattered, not stubbornness."
+  },
+  {
+    "id": "amz-lp-8",
+    "company": "amazon",
+    "principle": "Think Big",
+    "question": "Tell me about a time you proposed or pursued an idea that was bigger than what was asked of you.",
+    "lookingFor": [
+      "Sees beyond the immediate task to a larger opportunity",
+      "Communicates a direction that inspires others",
+      "Takes a practical first step toward the bigger idea",
+      "Not just ambition: a path"
+    ],
+    "starNotes": "Situation: the narrow ask. Action: the larger vision you saw, how you framed it to others, and the concrete first step you delivered to prove it. Result: what grew from it. Example: asked to fix one report, you proposed and prototyped a dashboard the whole department later adopted."
+  },
+  {
+    "id": "amz-lp-9",
+    "company": "amazon",
+    "principle": "Bias for Action",
+    "question": "Describe a time you made a decision or took action quickly rather than waiting for more information or permission.",
+    "lookingFor": [
+      "Values speed when the decision is reversible",
+      "Takes calculated risks",
+      "Distinguishes reversible from irreversible choices",
+      "Does not confuse action with recklessness"
+    ],
+    "starNotes": "Situation: a stalled decision or a window closing. Action: what you did, why the risk was acceptable (reversible, small blast radius), and how you kept people informed. Result: what moving fast gained. Say explicitly what you would have done differently had the decision been irreversible."
+  },
+  {
+    "id": "amz-lp-10",
+    "company": "amazon",
+    "principle": "Frugality",
+    "question": "Tell me about a time you accomplished something with fewer resources than you wanted: less time, less money, fewer people or less compute.",
+    "lookingFor": [
+      "Treats constraints as a source of invention",
+      "Finds cheap ways to test ideas",
+      "Does not equate budget with quality",
+      "Resourceful with what is available"
+    ],
+    "starNotes": "Situation: the constraint (a free-tier cloud account, a two-person team, a weekend). Action: how you chose what to cut, what you reused, what clever shortcut you found. Result: what you delivered and what it cost. Student projects are full of these; pick one where the constraint led to a better design."
+  },
+  {
+    "id": "amz-lp-11",
+    "company": "amazon",
+    "principle": "Earn Trust",
+    "question": "Tell me about a time you made a mistake that affected others. How did you handle it?",
+    "lookingFor": [
+      "Owns the mistake plainly, without blame-shifting",
+      "Communicates early and honestly",
+      "Fixes it and prevents recurrence",
+      "Listens and treats others with respect throughout"
+    ],
+    "starNotes": "Situation: the mistake and its impact. Action: how quickly you told the affected people, what you said, how you fixed it, and what you changed so it would not happen again. Result: the outcome and how the relationship stood afterwards. The grade is on candour and repair, not on the mistake being small."
+  },
+  {
+    "id": "amz-lp-12",
+    "company": "amazon",
+    "principle": "Dive Deep",
+    "question": "Tell me about a time you dug into the details to find the real cause of a problem that others had explained away.",
+    "lookingFor": [
+      "Does not accept surface explanations",
+      "Uses data and investigation",
+      "Can go from metrics to root cause",
+      "Stays connected to the details"
+    ],
+    "starNotes": "Situation: the symptom and the easy explanation everyone accepted. Action: how you investigated (logs, reproducing it, reading the code, bisecting), what you found. Result: the fix and what it prevented. A debugging story is ideal; include the specific evidence that cracked it."
+  },
+  {
+    "id": "amz-lp-13",
+    "company": "amazon",
+    "principle": "Have Backbone; Disagree and Commit",
+    "question": "Tell me about a time you disagreed with a teammate, professor, manager or team decision. What did you do, and what happened?",
+    "lookingFor": [
+      "Challenges respectfully with reasons and data",
+      "Does not cave to be liked or go along quietly",
+      "Once decided, commits fully even if the decision went the other way",
+      "No resentment or sabotage"
+    ],
+    "starNotes": "Situation: the decision and your disagreement. Action: how you made your case (data, prototype, risks), how you listened, and how the decision was made. Result: either your view was adopted and what happened, or it was not and how you committed wholeheartedly. Both endings are strong if you show conviction and then commitment."
+  },
+  {
+    "id": "amz-lp-14",
+    "company": "amazon",
+    "principle": "Deliver Results",
+    "question": "Tell me about a time you delivered something important under a tight deadline despite obstacles.",
+    "lookingFor": [
+      "Focuses on the key inputs and delivers on them",
+      "Overcomes setbacks rather than explaining them",
+      "Does not lower the bar quietly",
+      "Quantifies the result"
+    ],
+    "starNotes": "Situation: the deliverable, the deadline, and the obstacle (scope creep, a teammate dropping out, a broken dependency). Action: how you prioritised, what you cut openly, how you kept stakeholders informed. Result: shipped on time, with numbers (users, grade, performance, hours saved)."
+  },
+  {
+    "id": "amz-lp-15",
+    "company": "amazon",
+    "principle": "Strive to be Earth's Best Employer",
+    "question": "Describe a time you made your team a safer, more inclusive or more enjoyable place to work, or helped a teammate who was struggling.",
+    "lookingFor": [
+      "Cares about teammates' wellbeing and growth",
+      "Creates an environment where people can speak up",
+      "Notices when someone is struggling and acts",
+      "Leads with empathy as well as results"
+    ],
+    "starNotes": "Situation: the team dynamic or the person struggling. Action: what you noticed, what you did (redistributing work, checking in, changing how meetings ran, making space for a quieter member). Result: how the team or person was better off. Keep the other person's dignity; do not share details they would not want shared."
+  },
+  {
+    "id": "amz-lp-16",
+    "company": "amazon",
+    "principle": "Success and Scale Bring Broad Responsibility",
+    "question": "Tell me about a time you considered the wider impact of something you built: on users who were not the target, on privacy, on fairness, or on the environment.",
+    "lookingFor": [
+      "Thinks about second-order effects and people outside the immediate goal",
+      "Raises ethical or societal concerns constructively",
+      "Takes action to reduce harm, not just notices it",
+      "Humble about unintended consequences"
+    ],
+    "starNotes": "Situation: the project and the wider effect you spotted (bias in a dataset, accessibility, data retention, cost or energy use). Action: how you raised it and what you changed. Result: the safer or fairer outcome. A class project where you flagged a privacy issue in data handling and redesigned it is a strong example."
+  },
+  {
+    "id": "goog-1",
+    "company": "google",
+    "question": "Tell me about a time you worked on a team with people whose working styles differed from yours.",
+    "lookingFor": [
+      "Adapts without abandoning their own standards",
+      "Seeks to understand the other style",
+      "Finds a shared process",
+      "Team outcome improved"
+    ],
+    "starNotes": "Googleyness and leadership rounds look for collaboration. Describe the difference concretely (planner vs improviser, sync vs async), what you changed about how you worked, and the result for the team."
+  },
+  {
+    "id": "goog-2",
+    "company": "google",
+    "question": "Describe a situation where you had to navigate ambiguity: the goal or requirements were unclear and nobody could tell you the answer.",
+    "lookingFor": [
+      "Breaks ambiguity into questions",
+      "Makes and states assumptions",
+      "Iterates and seeks feedback",
+      "Comfortable deciding without certainty"
+    ],
+    "starNotes": "Walk through how you turned a vague brief (a capstone, a research task) into a plan: the questions you asked, the assumptions you wrote down, the first small deliverable you used to get feedback."
+  },
+  {
+    "id": "goog-3",
+    "company": "google",
+    "question": "Tell me about a time you received critical feedback. How did you respond?",
+    "lookingFor": [
+      "Listens without defensiveness",
+      "Separates the useful part from the delivery",
+      "Acts on it visibly",
+      "Follows up with the person"
+    ],
+    "starNotes": "Name the feedback specifically, including the sting. Action: what you did in the next weeks. Result: evidence it changed (a later review, a teammate's comment, a metric)."
+  },
+  {
+    "id": "goog-4",
+    "company": "google",
+    "question": "Describe a time you helped a struggling teammate or someone on another team.",
+    "lookingFor": [
+      "Notices problems beyond their own work",
+      "Helps in a way that builds the other person's capability",
+      "Respects their autonomy",
+      "Does not take over"
+    ],
+    "starNotes": "Keep the focus on how you helped them succeed rather than on you rescuing the project. Mention what you learned about helping well."
+  },
+  {
+    "id": "goog-5",
+    "company": "google",
+    "question": "Tell me about a project you are most proud of. What was your specific contribution?",
+    "lookingFor": [
+      "Clear about personal contribution vs team's",
+      "Explains the hard part and why it mattered",
+      "Reflects on what they would do differently",
+      "Shows depth, not just scope"
+    ],
+    "starNotes": "Interviewers will drill into 'I' vs 'we'. Prepare the architecture, the hardest bug, the trade-off you made, and the scale numbers. Be ready for 'how would you make it work for 100 million users'."
+  },
+  {
+    "id": "goog-6",
+    "company": "google",
+    "question": "Describe a time you had to influence a decision without having authority.",
+    "lookingFor": [
+      "Uses data, prototypes and clear writing to persuade",
+      "Understands others' motivations",
+      "Builds consensus",
+      "Accepts the outcome gracefully"
+    ],
+    "starNotes": "Situation: a decision someone else owned. Action: the evidence you gathered, how you framed it in their terms, who you brought along. Result: the decision and relationship afterwards."
+  },
+  {
+    "id": "goog-7",
+    "company": "google",
+    "question": "Tell me about a time you set a goal and did not achieve it.",
+    "lookingFor": [
+      "Owns the shortfall honestly",
+      "Analyses why without excuses",
+      "Extracts a specific lesson",
+      "Shows how later behaviour changed"
+    ],
+    "starNotes": "Pick a real miss (a hackathon, a research target, a grade). Spend most of the time on the diagnosis and what you changed next time, with evidence it worked."
+  },
+  {
+    "id": "goog-8",
+    "company": "google",
+    "question": "Describe a time you had to learn a new technology or domain quickly to contribute.",
+    "lookingFor": [
+      "Structured approach to learning",
+      "Asks good questions early",
+      "Ships something small fast",
+      "Knows the limits of their new knowledge"
+    ],
+    "starNotes": "Give the timeline (days or weeks), the resources, how you validated your understanding, and the first real contribution. Say what you still did not know and how you handled that."
+  },
+  {
+    "id": "goog-9",
+    "company": "google",
+    "question": "Tell me about a time you improved a process or tool for your team.",
+    "lookingFor": [
+      "Identifies friction from observation",
+      "Measures before and after",
+      "Gets buy-in from the team",
+      "Keeps it simple"
+    ],
+    "starNotes": "Situation: the friction (slow builds, manual deploys, repeated questions). Action: what you built or changed and how you rolled it out. Result: time saved per week, fewer errors, adoption."
+  },
+  {
+    "id": "goog-10",
+    "company": "google",
+    "question": "Describe a time you had a conflict with a teammate about the technical direction of a project.",
+    "lookingFor": [
+      "Frames it as a disagreement about ideas, not people",
+      "Seeks the strongest version of the other view",
+      "Uses experiments or data to resolve",
+      "Maintains the relationship"
+    ],
+    "starNotes": "Situation: the two options. Action: how you argued, what you proposed to settle it (a spike, a benchmark, a reviewer), and how you behaved after the decision. Result: outcome and how the team worked afterward."
+  },
+  {
+    "id": "meta-1",
+    "company": "meta",
+    "question": "Tell me about a time you moved fast and shipped something, and what you learned from the result.",
+    "lookingFor": [
+      "Bias toward shipping and learning",
+      "Measures impact",
+      "Iterates based on data",
+      "Owns any fallout"
+    ],
+    "starNotes": "Meta values velocity with accountability. Describe what you shipped, how quickly, what the data or users told you, and what you changed in the next iteration."
+  },
+  {
+    "id": "meta-2",
+    "company": "meta",
+    "question": "Describe a time you took on a project with little direction and made it successful.",
+    "lookingFor": [
+      "Self-starting",
+      "Defines the goal and the metric",
+      "Finds the right people to ask",
+      "Delivers"
+    ],
+    "starNotes": "Situation: the open-ended ask. Action: how you scoped it, your first milestone, who you consulted. Result: outcome plus what you would scope differently."
+  },
+  {
+    "id": "meta-3",
+    "company": "meta",
+    "question": "Tell me about a time you had to work with a difficult stakeholder or teammate.",
+    "lookingFor": [
+      "Seeks to understand what is driving them",
+      "Stays professional and direct",
+      "Finds common ground",
+      "Protects the project"
+    ],
+    "starNotes": "Avoid portraying the other person as a villain. Show the perspective you discovered, the conversation you had, and the working arrangement you reached."
+  },
+  {
+    "id": "meta-4",
+    "company": "meta",
+    "question": "Describe a time you had to make a trade-off between speed and quality.",
+    "lookingFor": [
+      "Makes the trade-off explicit",
+      "Chooses based on reversibility and risk",
+      "Communicates the debt taken",
+      "Pays it back"
+    ],
+    "starNotes": "Say what you shipped with known gaps, why that was right for that moment, who you told, and when and how you went back to fix it."
+  },
+  {
+    "id": "meta-5",
+    "company": "meta",
+    "question": "Tell me about a time you disagreed with your manager or project lead.",
+    "lookingFor": [
+      "Disagrees openly with reasons",
+      "Listens for what they know that you do not",
+      "Commits once decided",
+      "Keeps trust"
+    ],
+    "starNotes": "Situation and your reasons. Action: how you raised it (one-to-one, with data), how the conversation went. Result: the decision and your follow-through either way."
+  },
+  {
+    "id": "meta-6",
+    "company": "meta",
+    "question": "Describe the most significant impact you have had on a project or team.",
+    "lookingFor": [
+      "Impact framed in outcomes for users or the team",
+      "Honest about scale",
+      "Clear on personal contribution",
+      "Reflects on what enabled it"
+    ],
+    "starNotes": "Meta's rubric centres on impact. Quantify: users, time saved, performance, adoption. Then explain the specific decisions you made that produced it."
+  },
+  {
+    "id": "meta-7",
+    "company": "meta",
+    "question": "Tell me about a time you received feedback that was hard to hear.",
+    "lookingFor": [
+      "Takes it seriously without collapsing",
+      "Asks clarifying questions",
+      "Changes behaviour",
+      "Thanks the giver"
+    ],
+    "starNotes": "Be concrete about the feedback and about the specific behaviour change, with a later data point that shows it stuck."
+  },
+  {
+    "id": "meta-8",
+    "company": "meta",
+    "question": "Describe a time you had to prioritise among several urgent things.",
+    "lookingFor": [
+      "Uses a clear criterion (impact, urgency, dependency)",
+      "Communicates what will slip",
+      "Revisits as things change",
+      "Delivers the most important item"
+    ],
+    "starNotes": "List the competing items, the criterion you applied, who you told about what would wait, and what happened. Mention how you handled the thing that slipped."
+  },
+  {
+    "id": "meta-9",
+    "company": "meta",
+    "question": "Tell me about a time you failed. What happened and what did you do next?",
+    "lookingFor": [
+      "Owns it fully",
+      "Specific about the cause",
+      "Took concrete corrective action",
+      "Shows growth with evidence"
+    ],
+    "starNotes": "Pick a real failure with stakes. Keep the setup short and spend the time on diagnosis, repair and what you do differently now."
+  },
+  {
+    "id": "meta-10",
+    "company": "meta",
+    "question": "Describe a time you went above your role to help your team or a user succeed.",
+    "lookingFor": [
+      "Sees the bigger picture",
+      "Acts without being asked",
+      "Collaborates across boundaries",
+      "Measures the result"
+    ],
+    "starNotes": "Situation: the gap you saw. Action: what you did outside your lane and how you kept the owner informed. Result: the outcome for the team or user."
+  },
+  {
+    "id": "msft-1",
+    "company": "microsoft",
+    "question": "Tell me about a time you demonstrated a growth mindset: you were not good at something and worked to improve.",
+    "lookingFor": [
+      "Views ability as developable",
+      "Specific practice and feedback loop",
+      "Measurable improvement",
+      "Applies the lesson elsewhere"
+    ],
+    "starNotes": "Microsoft's culture language is growth mindset. Describe the skill gap, the deliberate practice, the feedback you sought, and evidence of improvement."
+  },
+  {
+    "id": "msft-2",
+    "company": "microsoft",
+    "question": "Describe a time you collaborated with people from a different team, discipline or background to deliver something.",
+    "lookingFor": [
+      "Values diverse perspectives",
+      "Builds shared understanding",
+      "Resolves cross-team friction",
+      "Shared success"
+    ],
+    "starNotes": "Situation: the teams and the differences. Action: how you aligned on goals and language, how you handled a misunderstanding. Result: what you delivered together."
+  },
+  {
+    "id": "msft-3",
+    "company": "microsoft",
+    "question": "Tell me about a time you focused on what a customer needed rather than what was technically interesting.",
+    "lookingFor": [
+      "Customer-first decision making",
+      "Willing to drop a clever solution",
+      "Validates with the customer",
+      "Measures customer outcome"
+    ],
+    "starNotes": "Show the tension between the interesting approach and the useful one, and how you chose. Include how you confirmed it was what the customer needed."
+  },
+  {
+    "id": "msft-4",
+    "company": "microsoft",
+    "question": "Describe a time you made a mistake and how you handled it.",
+    "lookingFor": [
+      "Owns it",
+      "Communicates promptly",
+      "Fixes and prevents",
+      "Learns"
+    ],
+    "starNotes": "Keep the mistake real. Action should emphasise early, honest communication and the concrete prevention you put in place."
+  },
+  {
+    "id": "msft-5",
+    "company": "microsoft",
+    "question": "Tell me about a time you had to simplify a complex problem so others could understand or act on it.",
+    "lookingFor": [
+      "Communicates clearly to a non-expert audience",
+      "Finds the essential structure",
+      "Checks for understanding",
+      "Enables a decision"
+    ],
+    "starNotes": "Situation: the complex thing and the audience. Action: how you structured the explanation (analogy, diagram, three options). Result: the decision or action it enabled."
+  },
+  {
+    "id": "msft-6",
+    "company": "microsoft",
+    "question": "Describe a time you took initiative to fix something nobody had asked you to fix.",
+    "lookingFor": [
+      "Notices problems",
+      "Weighs whether it is worth doing",
+      "Acts and communicates",
+      "Lasting improvement"
+    ],
+    "starNotes": "Mention how you confirmed it was worth your time and how you told the team, so it reads as initiative rather than going rogue."
+  },
+  {
+    "id": "msft-7",
+    "company": "microsoft",
+    "question": "Tell me about a time you had to adapt to a significant change in requirements or direction.",
+    "lookingFor": [
+      "Stays constructive under change",
+      "Re-plans quickly",
+      "Communicates impact",
+      "Delivers under the new direction"
+    ],
+    "starNotes": "Situation: what changed and when. Action: how you re-scoped, what you salvaged, how you reset expectations. Result: the delivery and what you learned about building for change."
+  },
+  {
+    "id": "msft-8",
+    "company": "microsoft",
+    "question": "Describe a time you helped build an inclusive environment on a team or in a group project.",
+    "lookingFor": [
+      "Notices who is not being heard",
+      "Changes the process so everyone can contribute",
+      "Respectful and specific",
+      "Team benefited"
+    ],
+    "starNotes": "Concrete actions count: rotating who speaks first, written proposals before meetings, pairing a quieter member with a task that showcased them."
+  },
+  {
+    "id": "msft-9",
+    "company": "microsoft",
+    "question": "Tell me about a time you used data to make or change a decision.",
+    "lookingFor": [
+      "Identifies the right data",
+      "Honest about data limits",
+      "Decision changes because of the data",
+      "Communicates the finding"
+    ],
+    "starNotes": "Situation: the decision and the prior belief. Action: what you measured and how. Result: the change the data caused. Good for both SWE and analyst candidates."
+  },
+  {
+    "id": "msft-10",
+    "company": "microsoft",
+    "question": "Describe a time you had to deliver under pressure with competing demands on your time.",
+    "lookingFor": [
+      "Prioritises explicitly",
+      "Asks for help or renegotiates scope",
+      "Stays reliable",
+      "Delivers the critical path"
+    ],
+    "starNotes": "List the demands, how you ranked them, who you talked to about what would slip, and what you delivered. Avoid heroics; show judgement."
+  },
+  {
+    "id": "appl-1",
+    "company": "apple",
+    "question": "Tell me about a time you sweated the details on something most people would not notice.",
+    "lookingFor": [
+      "Cares about quality at a fine grain",
+      "Can articulate why the detail mattered",
+      "Balances polish with delivery",
+      "User benefited"
+    ],
+    "starNotes": "Apple interviews reward craft. Describe the detail (a transition, an error message, a 2 ms latency), why it mattered to the user, and how you decided it was worth the time."
+  },
+  {
+    "id": "appl-2",
+    "company": "apple",
+    "question": "Describe a time you had to deliver high quality under a tight and immovable deadline.",
+    "lookingFor": [
+      "Protects the core experience",
+      "Cuts scope rather than quality",
+      "Communicates clearly",
+      "Delivers"
+    ],
+    "starNotes": "Situation: the fixed date. Action: what you cut, what you refused to compromise, how you tested. Result: what shipped and how it was received."
+  },
+  {
+    "id": "appl-3",
+    "company": "apple",
+    "question": "Tell me about a time you worked closely with people from another discipline, such as design, hardware or research.",
+    "lookingFor": [
+      "Respects other disciplines' constraints",
+      "Builds a shared vocabulary",
+      "Iterates together",
+      "Better product because of it"
+    ],
+    "starNotes": "Show specific moments of translation between disciplines and a decision that was better because both sides were in the room."
+  },
+  {
+    "id": "appl-4",
+    "company": "apple",
+    "question": "Describe a time you kept something confidential or handled sensitive information carefully.",
+    "lookingFor": [
+      "Understands why secrecy or privacy mattered",
+      "Follows through consistently",
+      "Handles pressure to share",
+      "Trustworthy"
+    ],
+    "starNotes": "Apple cares about confidentiality. Examples: unreleased project details, user data in an internship, an NDA. Do not reveal the secret in the answer."
+  },
+  {
+    "id": "appl-5",
+    "company": "apple",
+    "question": "Tell me about a time you disagreed with a design or product decision. What did you do?",
+    "lookingFor": [
+      "Argues from the user's experience",
+      "Prototypes or demonstrates rather than only debating",
+      "Respects the final call",
+      "Keeps collaboration intact"
+    ],
+    "starNotes": "Situation: the decision. Action: how you made the case, ideally with a working alternative. Result: the outcome and your commitment to it."
+  },
+  {
+    "id": "appl-6",
+    "company": "apple",
+    "question": "Describe a time you simplified a product or feature by removing something.",
+    "lookingFor": [
+      "Values simplicity over feature count",
+      "Uses data or user feedback to decide what to cut",
+      "Handles pushback",
+      "Better experience after"
+    ],
+    "starNotes": "Situation: the clutter. Action: how you identified what to remove and convinced others. Result: fewer steps, fewer errors, happier users."
+  },
+  {
+    "id": "appl-7",
+    "company": "apple",
+    "question": "Tell me about a time you owned a problem end to end, from understanding it to shipping and supporting the fix.",
+    "lookingFor": [
+      "Full ownership",
+      "Deep understanding before acting",
+      "Quality in the fix",
+      "Follows up after shipping"
+    ],
+    "starNotes": "Walk the whole arc: how you understood the root cause, the fix, the testing, the release, and what you watched afterwards."
+  },
+  {
+    "id": "appl-8",
+    "company": "apple",
+    "question": "Describe a time you had to learn an unfamiliar system or codebase quickly.",
+    "lookingFor": [
+      "Systematic exploration",
+      "Asks precise questions",
+      "Contributes early",
+      "Documents for the next person"
+    ],
+    "starNotes": "Explain your method: reading entry points, tracing one request, running tests, asking targeted questions. Result: first contribution and the notes you left behind."
+  },
+  {
+    "id": "appl-9",
+    "company": "apple",
+    "question": "Tell me about a time you pushed back on something because it was not good enough for users.",
+    "lookingFor": [
+      "User advocacy",
+      "Specific about the gap",
+      "Constructive alternative",
+      "Outcome improved"
+    ],
+    "starNotes": "Describe exactly what was wrong from the user's view, how you raised it, the alternative you proposed, and what shipped."
+  },
+  {
+    "id": "appl-10",
+    "company": "apple",
+    "question": "Describe a time you worked on something you were passionate about. What did that passion change about how you worked?",
+    "lookingFor": [
+      "Genuine enthusiasm for the work",
+      "Passion translated into extra care, not just extra hours",
+      "Self-aware about balance",
+      "Shipped"
+    ],
+    "starNotes": "Pick a project you can talk about with energy. Connect the passion to specific quality choices and to what you learned."
+  },
+  {
+    "id": "gen-1",
+    "company": "general",
+    "question": "Tell me about yourself.",
+    "lookingFor": [
+      "A two-minute arc: background, what you have done, why this role",
+      "Relevant and specific",
+      "Ends by connecting to the job",
+      "Confident, not a recital of the resume"
+    ],
+    "starNotes": "Not STAR. Structure: present (what you are finishing and your focus), past (two highlights with a number each), future (why this role and company). Rehearse to two minutes."
+  },
+  {
+    "id": "gen-2",
+    "company": "general",
+    "question": "Tell me about a time you had a conflict with a team member. How did you resolve it?",
+    "lookingFor": [
+      "Addresses conflict directly and respectfully",
+      "Seeks the other view",
+      "Focuses on the shared goal",
+      "Relationship intact afterwards"
+    ],
+    "starNotes": "Situation: the disagreement, in neutral language. Action: the conversation you initiated, what you learned about their view, the compromise or decision. Result: outcome and working relationship. Group projects provide plenty of material."
+  },
+  {
+    "id": "gen-3",
+    "company": "general",
+    "question": "Describe a time you failed or made a significant mistake. What did you learn?",
+    "lookingFor": [
+      "Real failure with stakes",
+      "Takes responsibility",
+      "Specific lesson",
+      "Evidence of changed behaviour"
+    ],
+    "starNotes": "Short setup, honest ownership, then the bulk on what you changed and a later example of the new behaviour working."
+  },
+  {
+    "id": "gen-4",
+    "company": "general",
+    "question": "Tell me about a time you had to meet a tight deadline. How did you manage it?",
+    "lookingFor": [
+      "Plans and prioritises",
+      "Communicates risk early",
+      "Sustainable effort rather than only heroics",
+      "Delivers"
+    ],
+    "starNotes": "Situation: the deadline and the gap. Action: how you broke the work down, what you cut, how you kept people informed. Result: delivered, with the quality outcome."
+  },
+  {
+    "id": "gen-5",
+    "company": "general",
+    "question": "Describe a time you received constructive criticism. How did you handle it?",
+    "lookingFor": [
+      "Open and non-defensive",
+      "Reflects and acts",
+      "Follows up",
+      "Growth shown"
+    ],
+    "starNotes": "Name the feedback, your initial reaction honestly, what you did about it, and proof it changed."
+  },
+  {
+    "id": "gen-6",
+    "company": "general",
+    "question": "Tell me about a time you demonstrated leadership without a formal title.",
+    "lookingFor": [
+      "Steps up when needed",
+      "Brings people together around a goal",
+      "Enables others",
+      "Outcome achieved by the group"
+    ],
+    "starNotes": "Group project, club, hackathon or volunteer work. Show how you set direction, divided work, handled a wobble, and shared credit."
+  },
+  {
+    "id": "gen-7",
+    "company": "general",
+    "question": "Describe a time you had to learn something quickly to complete a task.",
+    "lookingFor": [
+      "Efficient learning strategy",
+      "Applies knowledge fast",
+      "Knows what to skip",
+      "Delivers"
+    ],
+    "starNotes": "Timeline, resources, first useful output, and how you checked you were doing it right."
+  },
+  {
+    "id": "gen-8",
+    "company": "general",
+    "question": "Tell me about a time you had to work with someone whose personality or style was very different from yours.",
+    "lookingFor": [
+      "Adapts communication",
+      "Assumes good intent",
+      "Finds complementary strengths",
+      "Productive partnership"
+    ],
+    "starNotes": "Describe the difference, the friction it caused, the adjustment you made, and how the pairing ended up working."
+  },
+  {
+    "id": "gen-9",
+    "company": "general",
+    "question": "Describe a time you went above and beyond what was expected.",
+    "lookingFor": [
+      "Initiative tied to real value",
+      "Not just extra hours",
+      "Communicated appropriately",
+      "Measurable impact"
+    ],
+    "starNotes": "Make the extra effort about outcome: a problem solved that nobody had asked about, with a number attached."
+  },
+  {
+    "id": "gen-10",
+    "company": "general",
+    "question": "Tell me about a time you had to explain a technical concept to a non-technical audience.",
+    "lookingFor": [
+      "Knows the audience",
+      "Uses analogy and structure",
+      "Checks understanding",
+      "Enables a decision or action"
+    ],
+    "starNotes": "Situation: the concept and the audience (a client, a professor from another field, your team's non-engineers). Action: how you simplified without being wrong. Result: what they did with the understanding."
+  },
+  {
+    "id": "gen-11",
+    "company": "general",
+    "question": "Describe a time you had to juggle multiple responsibilities. How did you prioritise?",
+    "lookingFor": [
+      "Explicit prioritisation method",
+      "Communicates trade-offs",
+      "Keeps commitments",
+      "Learns about capacity"
+    ],
+    "starNotes": "Coursework, a part-time job and a project at once is a fine example. Explain the criteria, the calendar, what you dropped and told people about, and the result."
+  },
+  {
+    "id": "gen-12",
+    "company": "general",
+    "question": "Tell me about a time you used data to solve a problem or make a decision.",
+    "lookingFor": [
+      "Defines the question",
+      "Gets and cleans appropriate data",
+      "Draws a justified conclusion",
+      "Acts on it"
+    ],
+    "starNotes": "Walk the analysis: question, data source, method, finding, decision. Mention a limitation of the data to show honesty."
+  },
+  {
+    "id": "gen-13",
+    "company": "general",
+    "question": "Describe a time you took a risk at work or school. What was the outcome?",
+    "lookingFor": [
+      "Calculated, not reckless",
+      "Considers downside",
+      "Owns the outcome either way",
+      "Learns"
+    ],
+    "starNotes": "Situation and the safer alternative. Action: why the risk was worth it and how you limited the downside. Result: honest about outcome, including if it did not pay off."
+  },
+  {
+    "id": "gen-14",
+    "company": "general",
+    "question": "Why do you want to work here, and what questions do you have for us?",
+    "lookingFor": [
+      "Researched the company and role specifically",
+      "Connects own goals to the team's work",
+      "Thoughtful questions about the work, team and growth",
+      "Genuine interest"
+    ],
+    "starNotes": "Not STAR. Prepare two specific reasons tied to the company's products or engineering culture, and three questions about the team's problems, how new grads are onboarded, and how success is measured."
+  }
+]

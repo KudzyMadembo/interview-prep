@@ -1,0 +1,452 @@
+[
+  {
+    "id": "f-ds-1",
+    "unitId": "arrays-strings",
+    "q": "Big-O of index access, search, insert-at-middle and append for a dynamic array?",
+    "a": "Access O(1); search O(n); insert in middle O(n); append amortised O(1)."
+  },
+  {
+    "id": "f-ds-2",
+    "unitId": "arrays-strings",
+    "q": "Why is building a string with += in a loop slow in Python?",
+    "a": "Repeated concatenation can copy growing prefixes and take quadratic time. Collect pieces and use join for time linear in the total output length."
+  },
+  {
+    "id": "f-ds-3",
+    "unitId": "hashing",
+    "q": "Average and worst-case lookup in a hash map, and why?",
+    "a": "Average O(1) via hashing to a bucket. Worst O(n) when many keys collide into one bucket."
+  },
+  {
+    "id": "f-ds-4",
+    "unitId": "hashing",
+    "q": "When do you choose a set over a hash map?",
+    "a": "When you only need membership (have I seen this?) with no associated value."
+  },
+  {
+    "id": "f-ds-5",
+    "unitId": "hashing",
+    "q": "Three problem types where a hash map replaces a nested loop.",
+    "a": "Pair lookup (Two Sum), counting frequencies, grouping by a computed key (anagrams)."
+  },
+  {
+    "id": "f-ds-6",
+    "unitId": "linked-lists",
+    "q": "Linked list vs array: which operations are better on each?",
+    "a": "Linked list: O(1) insert/delete at a known node. Array: O(1) index access, better cache locality."
+  },
+  {
+    "id": "f-ds-7",
+    "unitId": "linked-lists",
+    "q": "How do you find the middle of a linked list in one pass?",
+    "a": "Fast and slow pointers: fast moves two steps, slow one. When fast hits the end, slow is at the middle."
+  },
+  {
+    "id": "f-ds-8",
+    "unitId": "stacks-queues",
+    "q": "Why is list.pop(0) a mistake for a queue in Python?",
+    "a": "It shifts every element: O(n). Use collections.deque.popleft() for O(1)."
+  },
+  {
+    "id": "f-ds-9",
+    "unitId": "stacks-queues",
+    "q": "What does the monotonic stack pattern solve?",
+    "a": "Next greater/smaller element problems (daily temperatures, stock span) in O(n)."
+  },
+  {
+    "id": "f-ds-10",
+    "unitId": "trees",
+    "q": "In-order traversal of a BST produces what?",
+    "a": "The keys in sorted ascending order."
+  },
+  {
+    "id": "f-ds-11",
+    "unitId": "trees",
+    "q": "Why can a BST degrade to O(n) operations?",
+    "a": "Inserting sorted input makes it a chain (height n). Self-balancing trees (AVL, red-black) keep height O(log n)."
+  },
+  {
+    "id": "f-ds-12",
+    "unitId": "heaps",
+    "q": "Heap: cost of peek min, insert, pop min, build from n items?",
+    "a": "Peek O(1); insert O(log n); pop O(log n); build O(n)."
+  },
+  {
+    "id": "f-ds-13",
+    "unitId": "heaps",
+    "q": "How do you get a max-heap from Python's heapq?",
+    "a": "Push negated values and negate on pop."
+  },
+  {
+    "id": "f-ds-14",
+    "unitId": "heaps",
+    "q": "Top-k elements from n items: structure and complexity?",
+    "a": "Min-heap of size k: O(n log k) time, O(k) space."
+  },
+  {
+    "id": "f-ds-15",
+    "unitId": "graphs",
+    "q": "BFS vs DFS: which finds shortest path in an unweighted graph?",
+    "a": "BFS, because it explores level by level. Both are O(V + E)."
+  },
+  {
+    "id": "f-ds-16",
+    "unitId": "graphs",
+    "q": "Preferred graph representation in interviews and why?",
+    "a": "Adjacency list (dict of lists): O(V + E) space and easy iteration over neighbours."
+  },
+  {
+    "id": "f-ds-17",
+    "unitId": "tries-intervals-bits",
+    "q": "What is a trie good for?",
+    "a": "Prefix lookups and autocomplete: O(L) per operation where L is the word length."
+  },
+  {
+    "id": "f-ds-18",
+    "unitId": "stacks-queues",
+    "q": "Need repeated min/max retrieval. Need recent-first. Need arrival order. Which structures?",
+    "a": "Heap; stack; queue."
+  },
+  {
+    "id": "f-ds-19",
+    "unitId": "big-o-analysis",
+    "q": "What do you say if the data will not fit in memory (Mupiwa's 10 billion rows)?",
+    "a": "Stream or chunk the data, use external sort, or push the work to a database. Name the memory limit explicitly."
+  },
+  {
+    "id": "f-al-1",
+    "unitId": "big-o-analysis",
+    "q": "Order these fastest to slowest: O(n log n), O(1), O(2ⁿ), O(n), O(log n), O(n²).",
+    "a": "O(1) < O(log n) < O(n) < O(n log n) < O(n²) < O(2ⁿ)."
+  },
+  {
+    "id": "f-al-2",
+    "unitId": "big-o-analysis",
+    "q": "Simplify 3n² + 10n + 7.",
+    "a": "O(n²). Drop constants and lower-order terms."
+  },
+  {
+    "id": "f-al-3",
+    "unitId": "big-o-analysis",
+    "q": "Two sequential loops over n vs two nested loops over n?",
+    "a": "Sequential: O(n) + O(n) = O(n). Nested: O(n) × O(n) = O(n²)."
+  },
+  {
+    "id": "f-al-4",
+    "unitId": "big-o-analysis",
+    "q": "What kind of algorithm gives O(log n)?",
+    "a": "One that halves the remaining work each step: binary search, balanced tree operations."
+  },
+  {
+    "id": "f-al-5",
+    "unitId": "big-o-analysis",
+    "q": "Does recursion depth count toward space complexity?",
+    "a": "Yes. Each frame uses stack memory. A recursion of depth n is O(n) space."
+  },
+  {
+    "id": "f-al-6",
+    "unitId": "binary-search-sorting",
+    "q": "Complexity of Python's built-in sort?",
+    "a": "Timsort: O(n log n) time, O(n) extra space, stable."
+  },
+  {
+    "id": "f-al-7",
+    "unitId": "binary-search-sorting",
+    "q": "Quicksort average and worst case, and when the worst happens?",
+    "a": "Average O(n log n); worst O(n²) on already-sorted input with a bad pivot choice."
+  },
+  {
+    "id": "f-al-8",
+    "unitId": "binary-search-sorting",
+    "q": "Prerequisite for binary search?",
+    "a": "The input must be sorted (or monotonic in the property you are searching)."
+  },
+  {
+    "id": "f-al-9",
+    "unitId": "two-pointers-sliding-window",
+    "q": "Cue words that suggest a sliding window?",
+    "a": "Subarray, substring, contiguous, longest/shortest with at most k."
+  },
+  {
+    "id": "f-al-10",
+    "unitId": "backtracking",
+    "q": "Backtracking template in three words?",
+    "a": "Choose, explore, un-choose."
+  },
+  {
+    "id": "f-al-11",
+    "unitId": "backtracking",
+    "q": "Complexity of generating all subsets and all permutations of n items?",
+    "a": "Subsets O(2ⁿ); permutations O(n!)."
+  },
+  {
+    "id": "f-al-12",
+    "unitId": "dynamic-programming",
+    "q": "Memoisation vs tabulation?",
+    "a": "Memoisation: top-down recursion with a cache. Tabulation: bottom-up table filled iteratively."
+  },
+  {
+    "id": "f-al-13",
+    "unitId": "big-o-analysis",
+    "q": "An O(n²) algorithm on 1 billion rows: roughly how many operations?",
+    "a": "10¹⁸. It will never finish. Say so and find O(n log n) or O(n)."
+  },
+  {
+    "id": "f-al-14",
+    "unitId": "interview-conduct",
+    "q": "What do you state at the end of every coding answer?",
+    "a": "Time complexity, space complexity, and what happens at scale (1M, 1B inputs)."
+  },
+  {
+    "id": "f-al-15",
+    "unitId": "hashing",
+    "q": "Typical trade-off sentence when adding a hash map?",
+    "a": "'I use O(n) extra space to bring time from O(n²) to O(n).'"
+  },
+  {
+    "id": "f-al-16",
+    "unitId": "graphs",
+    "q": "Topological sort: what is it for and what is the complexity?",
+    "a": "Ordering tasks with dependencies in a DAG. O(V + E) via DFS or Kahn's algorithm."
+  },
+  {
+    "id": "f-sd-1",
+    "unitId": "system-design-fundamentals",
+    "q": "The ten core building blocks of a web system?",
+    "a": "Client, DNS, load balancer, stateless app servers, database, cache, CDN, object storage, message queue, background workers."
+  },
+  {
+    "id": "f-sd-2",
+    "unitId": "system-design-fundamentals",
+    "q": "Six-step design interview framework?",
+    "a": "Clarify, estimate, API, high-level design, deep dive, bottlenecks/trade-offs."
+  },
+  {
+    "id": "f-sd-3",
+    "unitId": "system-design-fundamentals",
+    "q": "First three clarifying questions for 'design Facebook'?",
+    "a": "How many users? Which regions? Which single feature are we focusing on?"
+  },
+  {
+    "id": "f-sd-4",
+    "unitId": "system-design-fundamentals",
+    "q": "What does a load balancer enable?",
+    "a": "Horizontal scaling: traffic spread across many stateless servers, so you can add more."
+  },
+  {
+    "id": "f-sd-5",
+    "unitId": "system-design-fundamentals",
+    "q": "Vertical vs horizontal scaling?",
+    "a": "Vertical: bigger machine, simple, has a ceiling. Horizontal: more machines, needs stateless servers and a load balancer."
+  },
+  {
+    "id": "f-sd-6",
+    "unitId": "system-design-fundamentals",
+    "q": "Cache-aside pattern?",
+    "a": "Check cache; on miss read the DB, write the result into the cache with a TTL, return it."
+  },
+  {
+    "id": "f-sd-7",
+    "unitId": "system-design-fundamentals",
+    "q": "What is the hard part of caching?",
+    "a": "Invalidation: keeping cached data correct when the source changes. Options: TTL, write-through, explicit invalidation."
+  },
+  {
+    "id": "f-sd-8",
+    "unitId": "system-design-fundamentals",
+    "q": "What does a CDN do?",
+    "a": "Caches static content (images, JS, video) at edge servers near users to cut latency and origin load."
+  },
+  {
+    "id": "f-sd-9",
+    "unitId": "system-design-fundamentals",
+    "q": "What does a database index trade?",
+    "a": "Faster reads (O(log n) instead of O(n) scans) for slower writes and extra storage."
+  },
+  {
+    "id": "f-sd-10",
+    "unitId": "system-design-fundamentals",
+    "q": "Replication vs sharding?",
+    "a": "Replication copies the whole DB for read scaling and failover. Sharding splits data across machines by key for write scaling."
+  },
+  {
+    "id": "f-sd-11",
+    "unitId": "system-design-fundamentals",
+    "q": "SQL vs NoSQL in one line each?",
+    "a": "SQL: relational, transactions, joins, default choice. NoSQL: flexible schema, easy horizontal scale, weaker consistency, pick for a reason."
+  },
+  {
+    "id": "f-sd-12",
+    "unitId": "system-design-fundamentals",
+    "q": "Why use a message queue?",
+    "a": "To decouple slow or failure-prone work (emails, thumbnails) from the request path and absorb spikes."
+  },
+  {
+    "id": "f-sd-13",
+    "unitId": "design-worked-examples",
+    "q": "URL shortener: how do you generate unique short codes?",
+    "a": "Base62-encode an auto-increment ID (7 chars gives ~3.5 trillion), or hash the URL and check for collisions."
+  },
+  {
+    "id": "f-sd-14",
+    "unitId": "design-worked-examples",
+    "q": "URL shortener: how do you make redirects fast at 100M users?",
+    "a": "Cache hot codes in Redis, replicate the DB for reads, stateless servers behind a load balancer, shard by code if writes grow."
+  },
+  {
+    "id": "f-sd-15",
+    "unitId": "design-worked-examples",
+    "q": "301 vs 302 redirect in a URL shortener?",
+    "a": "301 is cached by browsers (fewer hits, no analytics). 302 is not cached (every click hits you, so you can count it)."
+  },
+  {
+    "id": "f-sd-16",
+    "unitId": "design-worked-examples",
+    "q": "Pull vs push feed generation?",
+    "a": "Pull: build the feed at read time (cheap writes, slow reads). Push: fan out on write to followers' feeds (fast reads, expensive for celebrities)."
+  },
+  {
+    "id": "f-sd-17",
+    "unitId": "design-worked-examples",
+    "q": "Where do uploaded photos go, and what does the DB store?",
+    "a": "Object storage (S3-style). The DB stores metadata and the file URL only."
+  },
+  {
+    "id": "f-sd-18",
+    "unitId": "system-design-fundamentals",
+    "q": "CAP theorem in one line?",
+    "a": "Under a network partition you must choose between consistency and availability."
+  },
+  {
+    "id": "f-sd-19",
+    "unitId": "system-design-fundamentals",
+    "q": "Rough estimate: 10M daily users, 10 requests each. Requests per second?",
+    "a": "100M per day ÷ ~86,400 s ≈ 1,200 requests/s average; plan for 3 to 5x at peak."
+  },
+  {
+    "id": "f-re-1",
+    "unitId": "resume-star",
+    "q": "Six questions to prepare for every resume project?",
+    "a": "What problem and for whom? Components and how A works? Traffic/data volume? What breaks at 100x and what would you change? What would you do differently? Hardest bug or decision?"
+  },
+  {
+    "id": "f-re-2",
+    "unitId": "resume-star",
+    "q": "What does Mupiwa say happens to a flowery resume you cannot substantiate?",
+    "a": "You get grilled on it, cannot explain it, and 'all of a sudden it is a problem already'."
+  },
+  {
+    "id": "f-re-3",
+    "unitId": "resume-star",
+    "q": "STAR stands for?",
+    "a": "Situation, Task, Action, Result. Action is about what you did; Result should carry a number."
+  },
+  {
+    "id": "f-re-4",
+    "unitId": "resume-star",
+    "q": "Five behavioural stories to have ready?",
+    "a": "A technical challenge, a failure, a disagreement, something self-taught, something shipped."
+  },
+  {
+    "id": "f-re-5",
+    "unitId": "resume-star",
+    "q": "How should you answer 'make it work for 100 million users'?",
+    "a": "Name the first bottleneck (usually the DB or a single server), then: stateless servers + load balancer, cache, read replicas, sharding, queue for slow work, CDN for static files."
+  },
+  {
+    "id": "f-co-1",
+    "unitId": "interview-conduct",
+    "q": "Mupiwa's first rule when given a problem?",
+    "a": "Make sure you are solving the problem you were asked. Restate it, ask clarifying questions, agree on an example."
+  },
+  {
+    "id": "f-co-2",
+    "unitId": "interview-conduct",
+    "q": "Five clarifying questions for a coding problem?",
+    "a": "Input size? Sorted? Duplicates or negatives? Empty input? What to return on invalid input?"
+  },
+  {
+    "id": "f-co-3",
+    "unitId": "interview-conduct",
+    "q": "UMPIRE stands for?",
+    "a": "Understand, Match (to known patterns), Plan, Implement, Review, Evaluate (complexity)."
+  },
+  {
+    "id": "f-co-4",
+    "unitId": "interview-conduct",
+    "q": "How do you explain a choice between structures A and B?",
+    "a": "Name both, give each one's time and space cost, pick one for the stated constraints, and say the trade-off aloud."
+  },
+  {
+    "id": "f-co-5",
+    "unitId": "interview-conduct",
+    "q": "What do you do when stuck and silent?",
+    "a": "Narrate: 'I am considering whether sorting helps.' Return to the brute force. Accept hints gracefully."
+  },
+  {
+    "id": "f-co-6",
+    "unitId": "interview-conduct",
+    "q": "Mupiwa's division example: which test cases?",
+    "a": "Integers, floats, and divide by zero. Not three happy-path divisions."
+  },
+  {
+    "id": "f-co-7",
+    "unitId": "interview-conduct",
+    "q": "Standard edge-case checklist?",
+    "a": "Empty, single element, duplicates, negatives, very large input, wrong type, already-sorted/reverse-sorted."
+  },
+  {
+    "id": "f-co-8",
+    "unitId": "interview-conduct",
+    "q": "What do you do before saying 'done'?",
+    "a": "Trace the code by hand on the agreed example, run the edge cases, then state time and space complexity."
+  },
+  {
+    "id": "f-co-9",
+    "unitId": "interview-conduct",
+    "q": "Why is 'there is no one solution in computer science' useful to you?",
+    "a": "Your reasoning is what is graded. A well-argued different solution can impress even if it is not the interviewer's."
+  },
+  {
+    "id": "f-ai-1",
+    "unitId": "ai-tools",
+    "q": "One-line description of Copilot, Claude Code and Cursor?",
+    "a": "Copilot: inline completions and chat in the IDE. Claude Code: terminal agent that edits, runs and tests across a repo. Cursor: AI-native editor with multi-file edits."
+  },
+  {
+    "id": "f-ai-2",
+    "unitId": "ai-tools",
+    "q": "Weak vs strong answer about using AI tools?",
+    "a": "Weak: 'I use Copilot all the time.' Strong: specific task, tool, what it got wrong, how you verified, the result."
+  },
+  {
+    "id": "f-ai-3",
+    "unitId": "ai-tools",
+    "q": "What do interviewers grade in an AI-assisted round?",
+    "a": "Approach, control (how you steer the tool), verification (how you check output), communication."
+  },
+  {
+    "id": "f-ai-4",
+    "unitId": "ai-tools",
+    "q": "When would you not use an AI coding tool?",
+    "a": "Security-sensitive code, anything you cannot yet verify yourself, and when the task is to prove your own fundamentals."
+  },
+  {
+    "id": "tries-intervals-bits-recall-1",
+    "unitId": "tries-intervals-bits",
+    "q": "How do you check bit k in a nonnegative integer x?",
+    "a": "Test whether `x & (1 << k)` is nonzero."
+  },
+  {
+    "id": "sdlc-recall-1",
+    "unitId": "sdlc",
+    "q": "Why deploy a nullable column before making it required?",
+    "a": "Old and new app versions can coexist while data is backfilled and writers are upgraded."
+  },
+  {
+    "id": "company-prep-recall-1",
+    "unitId": "company-prep",
+    "q": "Which source should guide preparation for an upcoming interview loop?",
+    "a": "Start with the recruiter’s current instructions and the job description, then fill gaps with public materials."
+  }
+]

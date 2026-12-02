@@ -1,0 +1,73 @@
+# Interview Prep
+
+Kudzai's personal study app for new-grad software developer (SDE I / L3) and data analyst interviews at Google, Meta, Amazon, Microsoft, Apple and the Fortune 500. Built from the advice Mupiwa gave on 23 Nov 2026: fundamentals first, state complexity at scale, high-level system design, defend every resume line, clarify before solving, test what breaks, and know the AI tools.
+
+Why this path, with sources: [docs/research.md](docs/research.md). Project history and decisions: [docs/HANDOFF.md](docs/HANDOFF.md).
+
+## What it does
+
+- **A 29-unit path over 8 weeks** (core + developer + analyst tracks). Units unlock in order; each week ends with a **boss mock interview** that gates the next week (override allowed, recorded).
+- **Duolingo mechanics**: daily XP goal, streak, levels, mixed short exercises (multiple choice, fill the blank, order the steps, predict the output, pick the Big-O, fix the bug, write code, write SQL, answer aloud), spaced review (SM-2), wrong answers re-queued.
+- **Coding problems with a 5-step flow**: clarify with the AI interviewer, plan in words and get it checked, code in Python with hidden tests (Pyodide in the browser), write your own edge cases and get graded on coverage, state time and space complexity. Hint ladder, linked video solutions, timed mode.
+- **SQL in the browser** (sql.js) with expected-result checking.
+- **AI coach** (Anthropic Claude via the Messages API, `claude-sonnet-5-5` by default): tutor that explains without solving, spoken mock interviewer scoring on Mupiwa's rubric with three fixes, resume grilling. Voice via the browser Web Speech API. Running cost shown in-app with a daily cap.
+- **Readiness**: two gauges (developer, analyst) with hard gates and a plain verdict.
+- **PWA**: install on the phone; "snack mode" serves 5-minute bites.
+- Single user, SQLite for progress, JSON export/import, optional single-password gate.
+
+## Run it
+
+Requires Node 24+ (Node 26 installed under `~/.local/node` on the Mac). Python is not needed on the host; it runs in the browser.
+
+```bash
+export PATH="$HOME/.local/bin:$PATH"   # if node/npm are not already on your PATH
+npm install
+cp .env.example .env                    # then paste your ANTHROPIC_API_KEY into .env
+npm run dev
+```
+
+Open http://localhost:5173. The API runs on :8787 (`API_PORT`) and Vite proxies `/api` to it. To use it on your phone over home Wi-Fi, open `http://<your-mac-ip>:5173` (Vite listens on all interfaces) and "Add to Home Screen".
+
+Without an API key everything works except the AI coach, mocks and AI grading (spoken answers fall back to self-assessment).
+
+### Production build
+
+```bash
+npm run build
+npm start          # serves client/dist and the API on :8787
+```
+
+### Password gate (for a deployed copy)
+
+```bash
+npm run hash-password -- 'your password'
+```
+
+Put the printed `APP_PASSWORD_HASH=...` line and a long random `SESSION_SECRET` in `.env`. With no hash set, the app is open (fine locally).
+
+## Layout
+
+```
+client/      Vite + React + TypeScript PWA
+server/      Express API (Node, TypeScript run directly), SQLite via node:sqlite, Anthropic SDK
+content/     All study content as JSON (see content/SCHEMA.md); content/v0 is the first draft from the Windows laptop
+docs/        Research write-up, handoff notes, Mupiwa transcript
+scripts/     Content verifiers (python3 -I scripts/verify_*.py, npm run content:check)
+data/        progress.sqlite (git-ignored)
+```
+
+## Content
+
+Current content includes 68 Python problems across 16 patterns, 50 SQL exercises, 340 short exercises, 81 flashcards, 50 lessons, 20 design prompts, 70 behavioural questions, and 6 company guides. The v1 targets are 120 Python problems, about 210 flashcards, and about 100 lessons.
+
+Validate after editing content:
+
+```bash
+npm run content:check
+python3 -I scripts/verify_problems.py content/problems-a.json
+python3 -I scripts/verify_problems_b.py content/problems-b.json
+```
+
+## Deploying (week 2 plan)
+
+Fly.io or Railway with a persistent volume mounted at `/data` (`DATA_DIR=/data`). Set `ANTHROPIC_API_KEY`, `APP_PASSWORD_HASH`, `SESSION_SECRET`, `DAILY_COST_CAP_USD`, `NODE_ENV=production`. A `Dockerfile` is included.

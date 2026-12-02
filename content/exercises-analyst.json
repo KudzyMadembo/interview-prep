@@ -1,0 +1,2200 @@
+[
+  {
+    "id": "stat-mcq-skew-mean-median",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "Household income is strongly right-skewed. Which is true of the mean and median?",
+    "explanation": "A long right tail pulls the mean up while the median, a positional measure, barely moves. This is why income is reported as a median. Say 'skewed right, mean > median' and you have the interviewer nodding.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "The mean is larger than the median",
+      "The median is larger than the mean",
+      "They are equal",
+      "It depends on the sample size"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-outlier-sensitivity",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "Which statistic is most affected by a single extreme outlier?",
+    "explanation": "The mean uses every value with equal weight, so one extreme value drags it. Median, IQR and mode are robust. Follow-up you should expect: 'so when would you still report the mean?' (when totals matter, e.g. revenue).",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Mean",
+      "Median",
+      "Interquartile range",
+      "Mode"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-union-independent",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "A and B are independent with P(A) = 0.5 and P(B) = 0.4. What is P(A or B)?",
+    "explanation": "P(A or B) = P(A) + P(B) - P(A and B) = 0.5 + 0.4 - 0.5*0.4 = 0.7. Adding to 0.9 double-counts the overlap; 0.2 is the intersection.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "0.9",
+      "0.7",
+      "0.2",
+      "0.5"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-bayes-disease",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "A disease affects 1% of people. A test has 99% sensitivity and a 5% false-positive rate. Someone tests positive. Roughly what is the chance they have the disease?",
+    "explanation": "P(D|+) = 0.99*0.01 / (0.99*0.01 + 0.05*0.99) = 0.0099 / 0.0594 = 0.167. The base rate dominates: most positives come from the huge healthy group. This exact question appears in Google and Meta analyst screens.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "About 99%",
+      "About 83%",
+      "About 17%",
+      "About 1%"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-clt",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "What does the Central Limit Theorem say?",
+    "explanation": "The CLT is about the sampling distribution of the mean (or sum), not the data itself. It is why we can use z and t tests on conversion rates and revenue even when the raw data is skewed. n > 30 is a rule of thumb, not part of the theorem.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Any large dataset is normally distributed",
+      "The distribution of sample means approaches normal as n grows, whatever the population's shape",
+      "The sample mean equals the population mean when n > 30",
+      "Variance shrinks to zero as n grows"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-ci-interpretation",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "Which is the correct interpretation of a 95% confidence interval for a mean?",
+    "explanation": "The frequentist interval is random; the parameter is fixed. The probability statement is about the procedure, not this particular interval. Interviewers love option 0 because almost everyone picks it.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "There is a 95% probability the true mean lies inside this interval",
+      "95% of the data lies inside this interval",
+      "If we repeated the sampling many times, about 95% of the intervals built this way would contain the true mean",
+      "The sample mean has a 95% chance of being correct"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-pvalue-definition",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "What is a p-value?",
+    "explanation": "P(data this extreme | H0), not P(H0 | data). Keeping the conditional the right way round is the whole game. Options 0 and 2 are the classic misreadings.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "The probability that the null hypothesis is true",
+      "The probability of observing data at least as extreme as ours, assuming the null hypothesis is true",
+      "The probability that the result is due to chance",
+      "One minus the probability the alternative is true"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-type1",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "A Type I error is:",
+    "explanation": "Type I = false positive (alpha), Type II = false negative (beta). In product terms: shipping a feature that does nothing (Type I) versus killing one that worked (Type II).",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Failing to reject a false null hypothesis",
+      "Rejecting a true null hypothesis",
+      "Choosing the wrong test",
+      "Using too small a sample"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-standard-error",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "You quadruple the sample size. What happens to the standard error of the mean?",
+    "explanation": "SE = sigma / sqrt(n). Four times the n gives sqrt(4) = 2, so SE halves. This square-root law is why halving the minimum detectable effect in an A/B test needs four times the users.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "It is halved",
+      "It is quartered",
+      "It doubles",
+      "It is unchanged"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-correlation",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "The correlation between two variables is -0.9. Which statement is correct?",
+    "explanation": "Correlation measures the strength and direction of a *linear* relationship, from -1 to 1. Sign is direction, magnitude is strength. It says nothing about causation and can miss non-linear relationships entirely.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "One variable causes the other to fall",
+      "There is a strong negative linear relationship",
+      "There is a weak relationship because the number is negative",
+      "The variables are independent"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-binomial-moments",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "A fair coin is flipped 10 times. What are the expected number of heads and the variance?",
+    "explanation": "Binomial(n, p): mean np = 5, variance np(1-p) = 10*0.5*0.5 = 2.5. The standard deviation is sqrt(2.5) = 1.58, which is option 2's trap.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "5 and 5",
+      "5 and 2.5",
+      "5 and 1.58",
+      "10 and 2.5"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-which-test-means",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "You want to compare average order value between two independent groups of customers with unknown and possibly unequal variances. Which test?",
+    "explanation": "Two independent groups, continuous outcome, unknown variances: Welch's t-test (the default in most libraries). Paired t needs matched pairs; chi-square is for categorical counts.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Paired t-test",
+      "Chi-square test",
+      "Welch's two-sample t-test",
+      "One-sample z-test"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-chi-square-use",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "A chi-square test of independence is appropriate for:",
+    "explanation": "Chi-square compares observed and expected counts in a contingency table, e.g. variant (A/B) versus converted (yes/no). For two proportions it is equivalent to a two-proportion z-test.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Comparing two means",
+      "Testing association between two categorical variables",
+      "Testing whether a variable is normally distributed",
+      "Estimating a regression slope"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-mcq-power",
+    "unitId": "statistics-probability",
+    "type": "mcq",
+    "prompt": "Statistical power is:",
+    "explanation": "Power = 1 - beta = P(reject H0 | H1 true). Conventionally 80%. Low power means real effects go undetected and the ones you do detect are exaggerated (the 'winner's curse').",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "The probability of rejecting H0 when H0 is true",
+      "The probability of correctly rejecting H0 when the alternative is true",
+      "One minus the p-value",
+      "The significance level"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "stat-fill-median",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "The ___ is the middle value of a sorted dataset and is robust to outliers.",
+    "explanation": "Median: 50th percentile. For an even count, average the two middle values.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "median"
+    ]
+  },
+  {
+    "id": "stat-fill-two-sd",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "In a normal distribution about ___% of values lie within two standard deviations of the mean.",
+    "explanation": "The 68-95-99.7 rule. Strictly 95% is at 1.96 standard deviations.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "95",
+      "95%"
+    ]
+  },
+  {
+    "id": "stat-fill-bayes-denominator",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "Bayes' theorem: P(A|B) = P(B|A) P(A) / ___",
+    "explanation": "The denominator is the total probability of the evidence B, usually expanded as P(B|A)P(A) + P(B|not A)P(not A).",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "P(B)",
+      "P B",
+      "PB"
+    ]
+  },
+  {
+    "id": "stat-fill-sd",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "The square root of the variance is the ___ ___.",
+    "explanation": "Variance is in squared units; the standard deviation returns to the original units, which is why we report it.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "standard deviation",
+      "std dev",
+      "sd"
+    ]
+  },
+  {
+    "id": "stat-fill-significant",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "A result with p < 0.05 is conventionally described as statistically ___.",
+    "explanation": "Significant at the 5% level. Be ready to say that 0.05 is a convention, not a law, and that significance is not the same as importance.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "significant"
+    ]
+  },
+  {
+    "id": "stat-fill-two-dice",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "Rolling two fair dice, the probability the sum is 7 is 1/___.",
+    "explanation": "Six of the 36 equally likely outcomes sum to 7: (1,6),(2,5),(3,4),(4,3),(5,2),(6,1). 6/36 = 1/6.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "6"
+    ]
+  },
+  {
+    "id": "stat-fill-binomial",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "The number of successes in n independent trials with success probability p follows a ___ distribution.",
+    "explanation": "Binomial(n, p). Conversions out of n visitors is the canonical analyst example.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "binomial"
+    ]
+  },
+  {
+    "id": "stat-fill-bessel",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "The sample ___ divides by n - 1 instead of n (Bessel's correction) to be unbiased.",
+    "explanation": "Using the sample mean instead of the true mean uses up one degree of freedom; dividing by n - 1 corrects the downward bias. Python's statistics.variance uses n - 1, pvariance uses n.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "variance",
+      "sample variance",
+      "standard deviation"
+    ]
+  },
+  {
+    "id": "stat-fill-type2",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "Failing to reject a null hypothesis that is actually false is a Type ___ error.",
+    "explanation": "Type II = false negative, probability beta. Power is 1 - beta.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "II",
+      "2",
+      "two"
+    ]
+  },
+  {
+    "id": "stat-fill-z-critical",
+    "unitId": "statistics-probability",
+    "type": "fill",
+    "prompt": "For a two-sided test at the 5% level, the critical z value is approximately ___.",
+    "explanation": "2.5% in each tail. Memorise 1.645 (one-sided 5%), 1.96 (two-sided 5%) and 2.576 (two-sided 1%).",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "1.96",
+      "1.960",
+      "2"
+    ]
+  },
+  {
+    "id": "stat-pred-median-even",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "Sorted: 1, 1, 3, 4, 5, 9. Even count, so the median is the mean of the two middle values: (3 + 4) / 2 = 3.5.",
+    "snack": true,
+    "xp": 10,
+    "code": "import statistics\nprint(statistics.median([3, 1, 4, 1, 5, 9]))",
+    "answer": [
+      "3.5"
+    ]
+  },
+  {
+    "id": "stat-pred-mean",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "Sum is 40 over 8 values. statistics.mean returns an int when the inputs are ints and the result is exact.",
+    "snack": true,
+    "xp": 10,
+    "code": "import statistics\nprint(statistics.mean([2, 4, 4, 4, 5, 5, 7, 9]))",
+    "answer": [
+      "5"
+    ]
+  },
+  {
+    "id": "stat-pred-pstdev",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "Population standard deviation: mean is 5, squared deviations are 9,1,1,1,0,0,4,16 summing to 32, divided by n=8 gives 4, square root 2.0. Textbook example.",
+    "snack": true,
+    "xp": 10,
+    "code": "import statistics\nprint(statistics.pstdev([2, 4, 4, 4, 5, 5, 7, 9]))",
+    "answer": [
+      "2.0"
+    ]
+  },
+  {
+    "id": "stat-pred-sample-variance",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "Sample variance divides by n - 1. Mean 3, squared deviations 4,1,0,1,4 sum to 10, divided by 4 = 2.5. pvariance would give 2.0.",
+    "snack": true,
+    "xp": 10,
+    "code": "import statistics\nprint(statistics.variance([1, 2, 3, 4, 5]))",
+    "answer": [
+      "2.5"
+    ]
+  },
+  {
+    "id": "stat-pred-mode",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "The mode is the most frequent value: 3 appears three times.",
+    "snack": true,
+    "xp": 10,
+    "code": "import statistics\nprint(statistics.mode([1, 2, 2, 3, 3, 3]))",
+    "answer": [
+      "3"
+    ]
+  },
+  {
+    "id": "stat-pred-comb",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "5 choose 2 = 5! / (2! 3!) = 10 ways to pick 2 items from 5 when order does not matter. math.perm(5, 2) would give 20.",
+    "snack": true,
+    "xp": 10,
+    "code": "import math\nprint(math.comb(5, 2))",
+    "answer": [
+      "10"
+    ]
+  },
+  {
+    "id": "stat-pred-at-least-one-six",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print? (Probability of at least one six in four rolls.)",
+    "explanation": "The complement trick: P(at least one) = 1 - P(none). (5/6)^4 = 0.482, so the answer is 0.518. Complements turn hard 'at least one' questions into easy ones.",
+    "snack": true,
+    "xp": 10,
+    "code": "p_none = (5/6) ** 4\nprint(round(1 - p_none, 3))",
+    "answer": [
+      "0.518"
+    ]
+  },
+  {
+    "id": "stat-pred-quantiles",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "quantiles with n=4 returns the three cut points Q1, Q2, Q3. With the default 'exclusive' method on 8 points they are 2.25, 4.5 and 6.75. Different tools (pandas, numpy, Excel) use different interpolation rules; say so in an interview.",
+    "snack": true,
+    "xp": 10,
+    "code": "import statistics\nprint(statistics.quantiles([1, 2, 3, 4, 5, 6, 7, 8], n=4))",
+    "answer": [
+      "[2.25, 4.5, 6.75]"
+    ]
+  },
+  {
+    "id": "stat-pred-expected-die",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print? (Expected value of a fair die.)",
+    "explanation": "E[X] = sum of value times probability = 21/6 = 3.5. Floating point happens to be exact here.",
+    "snack": true,
+    "xp": 10,
+    "code": "faces = [1, 2, 3, 4, 5, 6]\nprint(sum(f * (1/6) for f in faces))",
+    "answer": [
+      "3.5"
+    ]
+  },
+  {
+    "id": "stat-pred-bayes",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "Bayes with a 1% base rate: 0.0099 / (0.0099 + 0.0495) = 0.167. Numerically the same as the disease MCQ, now as code.",
+    "snack": true,
+    "xp": 10,
+    "code": "prior, sens, fpr = 0.01, 0.99, 0.05\npost = prior * sens / (prior * sens + (1 - prior) * fpr)\nprint(round(post, 3))",
+    "answer": [
+      "0.167"
+    ]
+  },
+  {
+    "id": "stat-pred-normal-cdf",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print?",
+    "explanation": "The standard normal CDF at 1.96 is 0.975: 2.5% of the mass is above it. This is where the 1.96 in a 95% interval comes from.",
+    "snack": true,
+    "xp": 10,
+    "code": "from statistics import NormalDist\nprint(round(NormalDist().cdf(1.96), 3))",
+    "answer": [
+      "0.975"
+    ]
+  },
+  {
+    "id": "stat-pred-normal-range",
+    "unitId": "statistics-probability",
+    "type": "predict",
+    "prompt": "What does this print? (IQ-style scores: mean 100, sd 15.)",
+    "explanation": "85 to 115 is one standard deviation either side of the mean, so about 68.3% of the distribution. The 68-95-99.7 rule, verified.",
+    "snack": true,
+    "xp": 10,
+    "code": "from statistics import NormalDist\nd = NormalDist(100, 15)\nprint(round(d.cdf(115) - d.cdf(85), 3))",
+    "answer": [
+      "0.683"
+    ]
+  },
+  {
+    "id": "stat-code-sample-variance",
+    "unitId": "statistics-probability",
+    "type": "code",
+    "prompt": "Implement `f(xs)` returning the **sample** variance (divide by n - 1) of a non-empty list of numbers, rounded to 4 decimal places. Do not import `statistics`.",
+    "explanation": "Mean first, then the average squared deviation with n - 1 in the denominator. If asked why n - 1: the deviations are measured from the sample mean, which is itself fitted to the data, costing one degree of freedom.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(xs):\n    ...",
+    "solution": "def f(xs):\n    n = len(xs)\n    m = sum(xs) / n\n    return round(sum((x - m) ** 2 for x in xs) / (n - 1), 4)",
+    "tests": [
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ]
+        ],
+        "expected": 2.5
+      },
+      {
+        "args": [
+          [
+            2,
+            4,
+            4,
+            4,
+            5,
+            5,
+            7,
+            9
+          ]
+        ],
+        "expected": 4.5714
+      },
+      {
+        "args": [
+          [
+            10,
+            10
+          ]
+        ],
+        "expected": 0.0
+      }
+    ]
+  },
+  {
+    "id": "stat-code-median",
+    "unitId": "statistics-probability",
+    "type": "code",
+    "prompt": "Implement `f(xs)` returning the median of a non-empty list of numbers (average the two middle values when the count is even). Return a float when averaging, otherwise the middle element as-is.",
+    "explanation": "Sort, then index. Odd length: the single middle. Even length: mean of the two middles. O(n log n); mention that a selection algorithm can do it in O(n) if the interviewer pushes.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(xs):\n    ...",
+    "solution": "def f(xs):\n    s = sorted(xs)\n    n = len(s)\n    mid = n // 2\n    if n % 2:\n        return s[mid]\n    return (s[mid - 1] + s[mid]) / 2",
+    "tests": [
+      {
+        "args": [
+          [
+            3,
+            1,
+            4,
+            1,
+            5,
+            9
+          ]
+        ],
+        "expected": 3.5
+      },
+      {
+        "args": [
+          [
+            7,
+            2,
+            9
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "args": [
+          [
+            5
+          ]
+        ],
+        "expected": 5
+      }
+    ]
+  },
+  {
+    "id": "stat-code-zscore",
+    "unitId": "statistics-probability",
+    "type": "code",
+    "prompt": "Implement `f(xs, x)` returning the z-score of `x` relative to the list `xs`, using the **population** standard deviation, rounded to 4 decimals.",
+    "explanation": "z = (x - mean) / sd says how many standard deviations x is from the mean. It is the basis of outlier flags (|z| > 3) and of standardising features.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(xs, x):\n    ...",
+    "solution": "def f(xs, x):\n    n = len(xs)\n    m = sum(xs) / n\n    sd = (sum((v - m) ** 2 for v in xs) / n) ** 0.5\n    return round((x - m) / sd, 4)",
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            4,
+            4,
+            4,
+            5,
+            5,
+            7,
+            9
+          ],
+          9
+        ],
+        "expected": 2.0
+      },
+      {
+        "args": [
+          [
+            10,
+            20,
+            30
+          ],
+          20
+        ],
+        "expected": 0.0
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          1
+        ],
+        "expected": -1.4142
+      }
+    ]
+  },
+  {
+    "id": "stat-code-bayes",
+    "unitId": "statistics-probability",
+    "type": "code",
+    "prompt": "Implement `f(prior, sensitivity, false_positive_rate)` returning the posterior probability of the condition given a positive test, rounded to 4 decimals.",
+    "explanation": "Posterior = true positives / all positives. Writing it as counts in an imagined population of 10,000 people is the explanation that lands with non-technical stakeholders.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(prior, sensitivity, false_positive_rate):\n    ...",
+    "solution": "def f(prior, sensitivity, false_positive_rate):\n    tp = prior * sensitivity\n    fp = (1 - prior) * false_positive_rate\n    return round(tp / (tp + fp), 4)",
+    "tests": [
+      {
+        "args": [
+          0.01,
+          0.99,
+          0.05
+        ],
+        "expected": 0.1667
+      },
+      {
+        "args": [
+          0.5,
+          0.9,
+          0.1
+        ],
+        "expected": 0.9
+      },
+      {
+        "args": [
+          0.001,
+          0.99,
+          0.01
+        ],
+        "expected": 0.0902
+      }
+    ]
+  },
+  {
+    "id": "ab-mcq-randomisation-unit",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "You are testing a redesigned checkout page. Why randomise by user rather than by session?",
+    "explanation": "The randomisation unit should match the unit of analysis and the unit of experience. Session-level randomisation gives one person both variants, and makes 'independent observations' false because sessions from one user are correlated.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Sessions are too numerous to track",
+      "A user would otherwise see different versions on different visits, contaminating the comparison and breaking independence",
+      "User-level tests need fewer samples",
+      "Session-level randomisation is not supported by most tools"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-peeking",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "An analyst checks the p-value every day and stops the test the first day it drops below 0.05. What is the problem?",
+    "explanation": "Each look is another chance to cross 0.05 by luck. With daily peeking over a few weeks the real false-positive rate can exceed 25%. Fix: fix the duration in advance, or use sequential methods designed for peeking.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Nothing, that is efficient",
+      "The false-positive rate is inflated well above 5% because of repeated testing",
+      "The effect size will be underestimated",
+      "Daily checks reduce statistical power"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-sample-size-mde",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "Which change requires a *larger* sample size, all else equal?",
+    "explanation": "Smaller effects are harder to see through noise; n scales with 1/MDE^2. Halving the MDE quadruples the sample. The other three options all reduce the required n.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Increasing the minimum detectable effect",
+      "Decreasing the minimum detectable effect",
+      "Lowering power from 80% to 70%",
+      "Raising alpha from 0.05 to 0.10"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-srm",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "A 50/50 test has 1,000,000 users. Control has 520,000, treatment 480,000. What should you do?",
+    "explanation": "With a million users a 52/48 split is astronomically unlikely by chance (chi-square p ~ 0). Something is systematically dropping or diverting users from one arm (redirect timing, bots, logging), so the groups are no longer comparable. SRM is the first check at Microsoft, Meta and Airbnb.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Proceed, 52/48 is close enough",
+      "Reweight the groups and proceed",
+      "Stop and investigate: this is a sample ratio mismatch and indicates a bug in assignment or logging",
+      "Extend the test until it balances"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-novelty",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "A new feed layout lifts engagement by 8% in week 1 and 2% in week 3. The most likely explanation is:",
+    "explanation": "Novelty (and its mirror, primacy) effects fade with exposure. Run long enough to cover a full weekly cycle and compare users by days-since-first-exposure before declaring the week-1 lift real.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "The test is under-powered",
+      "A novelty effect: users explore the change, then revert to habit",
+      "Sample ratio mismatch",
+      "Simpson's paradox"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-multiple-comparisons",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "You test 20 secondary metrics at alpha = 0.05 and one is significant. What do you conclude?",
+    "explanation": "Expected false positives = 20 * 0.05 = 1. Bonferroni (alpha / 20) or false discovery rate control, or simply pre-registering one primary metric, keeps you honest.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "The feature improves that metric",
+      "Roughly one false positive is expected by chance; treat it as a hypothesis, not a finding, or apply a correction",
+      "Alpha should be raised",
+      "The test was under-powered"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-network-effects",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "You A/B test a new messaging feature on a social network. Treatment users message more, and so do control users who receive those messages. The measured effect is:",
+    "explanation": "Interference (network effects) violates the assumption that one unit's treatment does not affect another's outcome. Control gets some of the benefit, shrinking the measured difference. Cluster or graph-based randomisation is the standard fix at Meta and LinkedIn.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Correct",
+      "Biased towards zero because interference leaks the treatment into control",
+      "Biased upward",
+      "Unaffected if the sample is large"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-p-0-08",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "A test shows +2% conversion with p = 0.08 at a pre-set alpha of 0.05. Which statement is correct?",
+    "explanation": "Absence of evidence is not evidence of absence. Report the interval (e.g. -0.3% to +4.3%), the achieved power, and what decision rule was agreed up front. p = 0.08 does not mean 8% probability of no effect.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "The feature has no effect",
+      "There is an 8% chance the feature does nothing",
+      "We failed to reach significance; the data are consistent with a small positive effect and with no effect, so look at the confidence interval and power before deciding",
+      "Ship it, 0.08 is close enough"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-aa-test",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "What is an A/A test for?",
+    "explanation": "Two identical arms should differ only by chance. If many A/A tests show significance, the assignment, logging or variance estimate is broken. It also gives you the natural variance of your metrics.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Measuring the effect of two identical features",
+      "Validating the experimentation platform: with alpha = 0.05 about 5% of A/A tests should show significance",
+      "Doubling the sample size",
+      "Warming up users before a real test"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "ab-mcq-guardrail",
+    "unitId": "experimentation-ab",
+    "type": "mcq",
+    "prompt": "Which of these is a guardrail metric for a test that adds a product-recommendation carousel?",
+    "explanation": "Guardrails protect things you must not break while optimising the primary metric: latency, errors, unsubscribes, revenue. The other options are driver metrics for the feature itself.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Carousel click-through rate",
+      "Items added to cart from the carousel",
+      "Page load time and crash rate",
+      "Number of carousel impressions"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "ab-fill-mde",
+    "unitId": "experimentation-ab",
+    "type": "fill",
+    "prompt": "The smallest true effect an experiment is designed to detect with the chosen power is the ___ (three words or an acronym).",
+    "explanation": "MDE drives sample size. Choose it from what would change the decision, not from what you hope to see.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "minimum detectable effect",
+      "mde"
+    ]
+  },
+  {
+    "id": "ab-fill-power-beta",
+    "unitId": "experimentation-ab",
+    "type": "fill",
+    "prompt": "Power = 1 - ___.",
+    "explanation": "Beta is the Type II error probability. 80% power means a 20% chance of missing a true effect of the MDE size.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "beta",
+      "β",
+      "type ii error rate"
+    ]
+  },
+  {
+    "id": "ab-fill-peeking",
+    "unitId": "experimentation-ab",
+    "type": "fill",
+    "prompt": "Repeatedly checking results and stopping as soon as they look significant is called ___.",
+    "explanation": "Peeking inflates false positives. Either pre-commit to a duration or use a sequential testing method that accounts for the looks.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "peeking",
+      "optional stopping"
+    ]
+  },
+  {
+    "id": "ab-fill-srm",
+    "unitId": "experimentation-ab",
+    "type": "fill",
+    "prompt": "When the observed split between arms differs significantly from the planned split, we have a sample ratio ___.",
+    "explanation": "SRM invalidates the comparison until the cause is found. Check it before looking at any outcome metric.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "mismatch"
+    ]
+  },
+  {
+    "id": "ab-order-run-test",
+    "unitId": "experimentation-ab",
+    "type": "order",
+    "prompt": "Put the steps of running a trustworthy A/B test in order.",
+    "explanation": "Interviewers want to hear the plan before the launch and the sanity checks before the result. Skipping the sample size step or stopping early are the two most common failures they probe for.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "Write the hypothesis and pick one primary metric plus guardrails",
+      "Choose the randomisation unit (usually user)",
+      "Compute sample size from baseline, MDE, alpha and power, and fix the duration",
+      "Launch, then check sample ratio and instrumentation",
+      "Run for the full planned duration without peeking",
+      "Analyse with the pre-registered test and read the confidence interval",
+      "Decide, document the result and share learnings"
+    ]
+  },
+  {
+    "id": "ab-order-sample-size",
+    "unitId": "experimentation-ab",
+    "type": "order",
+    "prompt": "Order the inputs you settle, in the order you would normally discuss them, to size a conversion-rate test.",
+    "explanation": "Baseline and MDE are business conversations; alpha and power are conventions; the duration falls out at the end. Evan Miller's calculator does the arithmetic.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "Estimate the baseline conversion rate from historical data",
+      "Agree the minimum detectable effect that would change the decision",
+      "Fix the significance level alpha (usually 0.05)",
+      "Fix the power (usually 0.80)",
+      "Compute the required users per arm and divide by daily eligible traffic to get the duration"
+    ]
+  },
+  {
+    "id": "ab-spoken-p-0-08",
+    "unitId": "experimentation-ab",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "The interviewer is checking whether you can hold the statistical line while still being useful to the business. Strong answers name the interval, the power, and a concrete next step.",
+    "snack": true,
+    "xp": 10,
+    "question": "An A/B test shows +2% conversion for the treatment with p = 0.08. The PM wants to ship. What do you tell them?",
+    "rubric": [
+      "Explains that p = 0.08 misses the pre-agreed threshold and does not prove the feature works, but also does not prove it does nothing",
+      "Shows the confidence interval and translates it into business terms (plausible range includes zero and a meaningful win)",
+      "Checks power and whether the test ran its planned duration; proposes extending or re-running if under-powered",
+      "Considers cost of shipping vs not shipping, guardrails and secondary metrics",
+      "Gives a clear recommendation and a decision rule rather than just 'it depends'"
+    ]
+  },
+  {
+    "id": "ab-spoken-clicks-up-revenue-flat",
+    "unitId": "experimentation-ab",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "A classic 'proxy moved, outcome did not' case. The interviewer wants funnel thinking and an honest view of what the test could and could not detect.",
+    "snack": true,
+    "xp": 10,
+    "question": "Treatment increases click-through on product tiles by 5% (significant) but revenue per user is flat. Would you ship?",
+    "rubric": [
+      "Asks whether revenue was the primary metric and whether the test was powered to detect a revenue change",
+      "Considers that clicks may be cannibalised from other paths or that extra clicks do not convert",
+      "Looks at the full funnel: add-to-cart, checkout, average order value",
+      "Weighs cost and risk of shipping a neutral-revenue change (complexity, latency, long-term effects)",
+      "Reaches a recommendation with conditions (e.g. ship if guardrails are clean and the feature has strategic value, otherwise iterate)"
+    ]
+  },
+  {
+    "id": "ab-spoken-stop-early",
+    "unitId": "experimentation-ab",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "Checks that you know *why* early stopping is wrong and that you can say no to a stakeholder constructively.",
+    "snack": true,
+    "xp": 10,
+    "question": "Three days into a planned two-week test the result is significant and the PM wants to stop and ship. What do you say?",
+    "rubric": [
+      "Explains the peeking problem: early significance is often luck and false-positive rates are inflated",
+      "Mentions weekly seasonality and novelty effects as reasons to run the full cycle",
+      "Offers an alternative if speed truly matters: sequential testing or a pre-agreed early-stopping rule",
+      "Communicates respectfully and in business terms, not just statistics",
+      "Recommends completing the planned duration unless a guardrail is being harmed"
+    ]
+  },
+  {
+    "id": "ab-spoken-design-marketplace",
+    "unitId": "experimentation-ab",
+    "type": "spoken",
+    "prompt": "Answer aloud in about three minutes.",
+    "explanation": "Marketplace experiments are a Meta/Amazon favourite because of interference. Naming the two-sidedness problem unprompted is what separates a strong answer.",
+    "snack": true,
+    "xp": 10,
+    "question": "Design an experiment to evaluate a new ranking algorithm for search results on a two-sided marketplace like Amazon or Etsy.",
+    "rubric": [
+      "States the hypothesis and a primary metric (e.g. purchases per searcher or GMV per searcher) plus guardrails (latency, seller concentration, returns)",
+      "Chooses the randomisation unit and discusses interference: buyers compete for the same inventory, so consider switchback or seller-side clustering",
+      "Covers sample size, duration (full weekly cycle) and novelty",
+      "Mentions segment analysis (new vs returning, mobile vs desktop) as pre-registered, not fishing",
+      "Describes how the decision will be made and what would make them not ship"
+    ]
+  },
+  {
+    "id": "pd-code-groupby-sum",
+    "unitId": "pandas",
+    "type": "code",
+    "prompt": "Implement `f(rows, key, value)`: the equivalent of `df.groupby(key)[value].sum()`. `rows` is a list of dicts. Return a dict mapping each key to the sum of `value`.",
+    "explanation": "A dictionary accumulator is the mental model behind groupby: hash the key, add to the bucket. Knowing this makes groupby semantics (one row per key, order of first appearance) obvious.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(rows, key, value):\n    ...",
+    "solution": "def f(rows, key, value):\n    out = {}\n    for r in rows:\n        out[r[key]] = out.get(r[key], 0) + r[value]\n    return out",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "c": "a",
+              "v": 1
+            },
+            {
+              "c": "b",
+              "v": 2
+            },
+            {
+              "c": "a",
+              "v": 3
+            }
+          ],
+          "c",
+          "v"
+        ],
+        "expected": {
+          "a": 4,
+          "b": 2
+        }
+      },
+      {
+        "args": [
+          [],
+          "c",
+          "v"
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            {
+              "dept": "eng",
+              "sal": 100
+            },
+            {
+              "dept": "eng",
+              "sal": 120
+            },
+            {
+              "dept": "ops",
+              "sal": 80
+            }
+          ],
+          "dept",
+          "sal"
+        ],
+        "expected": {
+          "eng": 220,
+          "ops": 80
+        }
+      }
+    ]
+  },
+  {
+    "id": "pd-code-inner-join",
+    "unitId": "pandas",
+    "type": "code",
+    "prompt": "Implement `f(left, right, key)`: an inner join of two lists of dicts on `key`, like `pd.merge(left, right, on=key)`. Each output row is the left row's fields updated with the right row's fields. Preserve the order of `left`, and for each left row the order of matching `right` rows.",
+    "explanation": "Build a hash index on the right side, then probe with each left row: a hash join. The second test shows fan-out, the reason merges can have more rows than either input.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(left, right, key):\n    ...",
+    "solution": "def f(left, right, key):\n    index = {}\n    for r in right:\n        index.setdefault(r[key], []).append(r)\n    out = []\n    for l in left:\n        for r in index.get(l[key], []):\n            row = dict(l)\n            row.update(r)\n            out.append(row)\n    return out",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "name": "A"
+            },
+            {
+              "id": 2,
+              "name": "B"
+            }
+          ],
+          [
+            {
+              "id": 2,
+              "city": "X"
+            },
+            {
+              "id": 3,
+              "city": "Y"
+            }
+          ],
+          "id"
+        ],
+        "expected": [
+          {
+            "id": 2,
+            "name": "B",
+            "city": "X"
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1,
+              "n": "A"
+            }
+          ],
+          [
+            {
+              "id": 1,
+              "o": 10
+            },
+            {
+              "id": 1,
+              "o": 20
+            }
+          ],
+          "id"
+        ],
+        "expected": [
+          {
+            "id": 1,
+            "n": "A",
+            "o": 10
+          },
+          {
+            "id": 1,
+            "n": "A",
+            "o": 20
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "id": 1
+            }
+          ],
+          [
+            {
+              "id": 2
+            }
+          ],
+          "id"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "pd-code-fillna-mean",
+    "unitId": "pandas",
+    "type": "code",
+    "prompt": "Implement `f(rows, col)`: like `df[col].fillna(df[col].mean())`. Replace `None` in `col` with the mean of the non-null values, rounded to 2 decimals. Return the list of values in `col` in the original order.",
+    "explanation": "Mean imputation preserves the mean but shrinks the variance and can bias downstream models; say so when you use it. Median is safer with skew.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(rows, col):\n    ...",
+    "solution": "def f(rows, col):\n    vals = [r[col] for r in rows if r[col] is not None]\n    m = round(sum(vals) / len(vals), 2)\n    return [m if r[col] is None else r[col] for r in rows]",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "x": 1
+            },
+            {
+              "x": null
+            },
+            {
+              "x": 4
+            }
+          ],
+          "x"
+        ],
+        "expected": [
+          1,
+          2.5,
+          4
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "x": 10
+            },
+            {
+              "x": 20
+            }
+          ],
+          "x"
+        ],
+        "expected": [
+          10,
+          20
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "x": null
+            },
+            {
+              "x": 3
+            },
+            {
+              "x": null
+            },
+            {
+              "x": 6
+            }
+          ],
+          "x"
+        ],
+        "expected": [
+          4.5,
+          3,
+          4.5,
+          6
+        ]
+      }
+    ]
+  },
+  {
+    "id": "pd-code-value-counts",
+    "unitId": "pandas",
+    "type": "code",
+    "prompt": "Implement `f(values)`: like `pd.Series(values).value_counts()`. Return a list of `[value, count]` pairs sorted by count descending, then by value ascending.",
+    "explanation": "Count with a dict, then sort by (-count, value). value_counts is the fastest first look at any categorical column in an interview dataset.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(values):\n    ...",
+    "solution": "def f(values):\n    counts = {}\n    for v in values:\n        counts[v] = counts.get(v, 0) + 1\n    return [[v, c] for v, c in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))]",
+    "tests": [
+      {
+        "args": [
+          [
+            "a",
+            "b",
+            "a",
+            "c",
+            "b",
+            "a"
+          ]
+        ],
+        "expected": [
+          [
+            "a",
+            3
+          ],
+          [
+            "b",
+            2
+          ],
+          [
+            "c",
+            1
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            3,
+            1,
+            3,
+            1
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            2
+          ],
+          [
+            3,
+            2
+          ]
+        ]
+      },
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "pd-code-pivot",
+    "unitId": "pandas",
+    "type": "code",
+    "prompt": "Implement `f(rows, index, columns, values)`: like `df.pivot(index=index, columns=columns, values=values)`. Return a dict of dicts: `{index_value: {column_value: value}}`. Assume index/column pairs are unique.",
+    "explanation": "Long to wide: one row becomes one cell. pivot requires unique (index, column) pairs; pivot_table aggregates duplicates. Being able to say which one you need is a common pandas screen question.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(rows, index, columns, values):\n    ...",
+    "solution": "def f(rows, index, columns, values):\n    out = {}\n    for r in rows:\n        out.setdefault(r[index], {})[r[columns]] = r[values]\n    return out",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "m": "Jan",
+              "region": "N",
+              "rev": 10
+            },
+            {
+              "m": "Jan",
+              "region": "S",
+              "rev": 7
+            },
+            {
+              "m": "Feb",
+              "region": "N",
+              "rev": 12
+            }
+          ],
+          "m",
+          "region",
+          "rev"
+        ],
+        "expected": {
+          "Jan": {
+            "N": 10,
+            "S": 7
+          },
+          "Feb": {
+            "N": 12
+          }
+        }
+      },
+      {
+        "args": [
+          [],
+          "m",
+          "region",
+          "rev"
+        ],
+        "expected": {}
+      },
+      {
+        "args": [
+          [
+            {
+              "m": "Jan",
+              "region": "N",
+              "rev": 0
+            }
+          ],
+          "m",
+          "region",
+          "rev"
+        ],
+        "expected": {
+          "Jan": {
+            "N": 0
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "pd-code-drop-duplicates",
+    "unitId": "pandas",
+    "type": "code",
+    "prompt": "Implement `f(rows, key)`: like `df.drop_duplicates(subset=key, keep='first')`. Return the rows whose `key` value has not been seen before, in original order.",
+    "explanation": "A seen-set makes this O(n). In pandas, sort first if 'first' should mean 'earliest by timestamp' rather than 'first in the file'.",
+    "snack": false,
+    "xp": 15,
+    "starter": "def f(rows, key):\n    ...",
+    "solution": "def f(rows, key):\n    seen = set()\n    out = []\n    for r in rows:\n        if r[key] not in seen:\n            seen.add(r[key])\n            out.append(r)\n    return out",
+    "tests": [
+      {
+        "args": [
+          [
+            {
+              "u": 1,
+              "t": "a"
+            },
+            {
+              "u": 2,
+              "t": "b"
+            },
+            {
+              "u": 1,
+              "t": "c"
+            }
+          ],
+          "u"
+        ],
+        "expected": [
+          {
+            "u": 1,
+            "t": "a"
+          },
+          {
+            "u": 2,
+            "t": "b"
+          }
+        ]
+      },
+      {
+        "args": [
+          [
+            {
+              "u": 5
+            }
+          ],
+          "u"
+        ],
+        "expected": [
+          {
+            "u": 5
+          }
+        ]
+      },
+      {
+        "args": [
+          [],
+          "u"
+        ],
+        "expected": []
+      }
+    ]
+  },
+  {
+    "id": "pd-mcq-series-vs-frame",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Which expression returns a DataFrame rather than a Series?",
+    "explanation": "Single brackets select a column as a Series; double brackets select a list of columns and keep a DataFrame. The same rule applies after groupby.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df.groupby('dept')['salary'].mean()",
+      "df.groupby('dept')[['salary']].mean()",
+      "df['salary'].mean()",
+      "df['salary']"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-merge-row-count",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "`left` has 100 rows. After `pd.merge(left, right, on='id', how='left')` the result has 130 rows. Why?",
+    "explanation": "A left join never drops left rows, but duplicate keys on the right fan out. Check `right['id'].is_unique` before merging; `validate='one_to_one'` or `'many_to_one'` makes pandas raise instead.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Left joins always add rows",
+      "Some ids appear more than once in `right`, so matching left rows were duplicated",
+      "Missing ids in right were filled in",
+      "pandas bug"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-loc-iloc",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "What is the difference between `df.loc[...]` and `df.iloc[...]`?",
+    "explanation": "Labels versus positions. `df.loc[2]` is the row with index label 2; `df.iloc[2]` is the third row. After filtering, labels and positions diverge, which is where bugs come from.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "loc is for rows, iloc is for columns",
+      "loc selects by label, iloc selects by integer position",
+      "iloc is faster and otherwise the same",
+      "loc returns a copy, iloc returns a view"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-count-missing",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "How do you count missing values per column?",
+    "explanation": "isna() gives a boolean frame; summing treats True as 1. df.count() gives the *non*-missing counts, which is the mirror image.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df.count()",
+      "df.isna().sum()",
+      "df.dropna().shape",
+      "df.isnull().count()"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-where-equivalent",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Which is the pandas equivalent of `SELECT * FROM df WHERE price > 50 AND category = 'Home'`?",
+    "explanation": "Element-wise boolean operators are `&`, `|`, `~`, and each condition needs parentheses because of operator precedence. Python's `and` raises 'truth value of a Series is ambiguous'. `df.query(\"price > 50 and category == 'Home'\")` also works.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df[df.price > 50 and df.category == 'Home']",
+      "df[(df.price > 50) & (df.category == 'Home')]",
+      "df.where(price > 50, category == 'Home')",
+      "df.filter(price > 50)"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-apply-axis",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "`df.apply(func, axis=1)` does what?",
+    "explanation": "axis=1 means 'across columns', i.e. one call per row. It is a Python-level loop, so prefer vectorised column arithmetic when possible; interviewers like hearing that performance awareness.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Applies func to each column",
+      "Applies func to each row",
+      "Applies func element-wise",
+      "Applies func to the index"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-melt-pivot",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Which reshapes a wide table (one column per month) into a long table (one row per id and month)?",
+    "explanation": "melt is wide to long; pivot / pivot_table is long to wide. Long format is what groupby, plotting libraries and SQL want.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "pivot",
+      "melt",
+      "transpose",
+      "stack on columns only"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-setting-with-copy",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "`df[df.a > 0]['b'] = 0` raises a SettingWithCopyWarning and may not change `df`. What is the fix?",
+    "explanation": "Chained indexing first creates a filtered copy, then assigns into the copy. A single `.loc[row_mask, col]` assignment targets the original frame.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df.loc[df.a > 0, 'b'] = 0",
+      "df[df.a > 0].b = 0",
+      "df.b[df.a > 0] = 0 with inplace=True",
+      "Use iloc instead of boolean indexing"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-sort-two-keys",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Sort by department ascending and salary descending:",
+    "explanation": "One call with parallel lists. Chaining two sort_values loses the first ordering unless the sort is stable and done in reverse priority order.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df.sort_values(['dept', 'salary'], ascending=[True, False])",
+      "df.sort_values('dept').sort_values('salary', ascending=False)",
+      "df.sort_values(['dept', '-salary'])",
+      "df.sort_index(['dept', 'salary'])"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-transform",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "You want each employee's salary as a fraction of their department's total, keeping one row per employee. Which is the idiom?",
+    "explanation": "`transform` returns a result aligned to the original index (same length), which is exactly a SQL window function: `salary / SUM(salary) OVER (PARTITION BY dept)`.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df.groupby('dept')['salary'].sum()",
+      "df['salary'] / df.groupby('dept')['salary'].transform('sum')",
+      "df.groupby('dept').apply(len)",
+      "df.pivot_table(values='salary', index='dept')"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-having",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Which is the pandas equivalent of SQL `GROUP BY k HAVING COUNT(*) > 2` (keeping the original rows of qualifying groups)?",
+    "explanation": "groupby.filter keeps whole groups that satisfy a predicate. Option 1 gives a boolean Series per group, not rows. To get just the keys: `s = df.groupby('k').size(); s[s > 2].index`.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df.groupby('k').filter(lambda g: len(g) > 2)",
+      "df.groupby('k').size() > 2",
+      "df[df.groupby('k').count() > 2]",
+      "df.groupby('k').having(2)"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-datetime",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "`df['date']` is a string column like '2024-03-12'. How do you get the month as an integer column?",
+    "explanation": "Convert to datetime first; the `.dt` accessor then exposes year, month, dayofweek, etc. Option 2 gives strings like '03', not integers, and option 3 fails on object dtype.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "df['date'].month",
+      "pd.to_datetime(df['date']).dt.month",
+      "df['date'].str[5:7]",
+      "df['date'].dt.month"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-rank-method",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Which `df['salary'].rank(...)` argument matches SQL `DENSE_RANK()` (descending)?",
+    "explanation": "method='dense' has no gaps after ties (1,1,2); method='min' matches RANK (1,1,3); method='first' matches ROW_NUMBER; 'average' is the default and has no SQL analogue.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "rank(method='min', ascending=False)",
+      "rank(method='dense', ascending=False)",
+      "rank(method='first')",
+      "rank(method='average')"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "pd-mcq-sql-mapping",
+    "unitId": "pandas",
+    "type": "mcq",
+    "prompt": "Which SQL clause maps most directly to `df.groupby('k').agg(total=('v', 'sum'), n=('id', 'nunique'))`?",
+    "explanation": "Named aggregation (`new_name=(column, func)`) is the readable way to produce several aggregates at once. nunique is COUNT(DISTINCT).",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "SELECT k, SUM(v) AS total, COUNT(DISTINCT id) AS n FROM df GROUP BY k",
+      "SELECT k, v, id FROM df ORDER BY k",
+      "SELECT SUM(v) OVER (PARTITION BY k) FROM df",
+      "SELECT k FROM df GROUP BY k HAVING SUM(v) > 0"
+    ],
+    "answer": 0,
+    "multi": false
+  },
+  {
+    "id": "pd-fill-count",
+    "unitId": "pandas",
+    "type": "fill",
+    "prompt": "`df.groupby('k')['v'].___()` returns the number of non-null values per group.",
+    "explanation": "count ignores NaN; size counts rows including NaN. The distinction mirrors COUNT(col) versus COUNT(*) in SQL.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "count"
+    ]
+  },
+  {
+    "id": "pd-fill-outer",
+    "unitId": "pandas",
+    "type": "fill",
+    "prompt": "`pd.merge(a, b, on='id', how='___')` keeps all rows from both sides, filling NaN where there is no match.",
+    "explanation": "outer = FULL OUTER JOIN. Add `indicator=True` to get a `_merge` column that says which side each row came from; handy for reconciliation.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "outer"
+    ]
+  },
+  {
+    "id": "pd-fill-describe",
+    "unitId": "pandas",
+    "type": "fill",
+    "prompt": "`df.___()` prints count, mean, std, min, quartiles and max for each numeric column.",
+    "explanation": "describe() is the first thing to run on an unfamiliar dataset. `include='all'` extends it to object columns.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "describe"
+    ]
+  },
+  {
+    "id": "pd-fill-dropna",
+    "unitId": "pandas",
+    "type": "fill",
+    "prompt": "`df.___(subset=['email'])` removes rows where `email` is missing.",
+    "explanation": "dropna with subset limits the check to specific columns. Without subset, any NaN in the row drops it, which usually removes far more than intended.",
+    "snack": true,
+    "xp": 5,
+    "answer": [
+      "dropna"
+    ]
+  },
+  {
+    "id": "pd-order-analysis-flow",
+    "unitId": "pandas",
+    "type": "order",
+    "prompt": "Order the steps of a typical pandas analysis of a raw CSV export.",
+    "explanation": "Inspect before you clean, clean before you aggregate, and validate at the end. Interviewers notice when you aggregate before checking dtypes: a numeric column read as strings silently breaks sums.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "Load with pd.read_csv and inspect with head(), info() and describe()",
+      "Fix dtypes (parse dates, cast numerics) and handle missing values",
+      "Filter to the rows in scope",
+      "groupby and aggregate the metric of interest",
+      "reset_index and sort the result",
+      "Validate totals against a known source, then export or plot"
+    ]
+  },
+  {
+    "id": "met-mcq-north-star-properties",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "Which property is *not* required of a good north-star metric?",
+    "explanation": "A north star measures delivered value and leads revenue; teams must be able to influence it. It does not have to go up: a flat or falling north star is information, not a defect.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "It reflects the value customers get from the product",
+      "It is a leading indicator of revenue",
+      "It can be moved by teams across the company",
+      "It goes up every quarter"
+    ],
+    "answer": 3,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-vanity",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "Which is the clearest vanity metric?",
+    "explanation": "Cumulative counts only ever go up and say nothing about current health. Prefer rates and active counts over a fixed window.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Weekly active users",
+      "Cumulative registered accounts",
+      "Day-30 retention",
+      "Revenue per active user"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-dau-mau",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "DAU/MAU of 0.5 tells you:",
+    "explanation": "DAU/MAU approximates days-active per month divided by days in month. WhatsApp-like products sit near 0.7; a 0.1 product is used about three days a month.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Half of users churned",
+      "The average monthly user is active on about 15 days of the month: a stickiness measure",
+      "Growth is 50% month over month",
+      "Half the users are daily"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-guardrail-purpose",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "The purpose of a guardrail metric is to:",
+    "explanation": "Primary metric = what you want to move; guardrails = what you must not break (latency, crashes, unsubscribes, revenue, support tickets).",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Replace the primary metric when it is flat",
+      "Make sure the change does not harm something important while you optimise the primary metric",
+      "Measure long-term revenue",
+      "Report to executives"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-retention-curve",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "A retention curve that flattens out at 25% after week 6 means:",
+    "explanation": "Curves that flatten indicate product-market fit for a segment; curves that decay to zero do not. The job is to raise the plateau and reach it sooner.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "75% of users were bots",
+      "The product retains a stable core; the flat level is the long-run retained base",
+      "Retention will fall to zero eventually",
+      "The sample is too small"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-dau-drop-first-check",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "DAU dropped 10% overnight. What should you check first?",
+    "explanation": "Rule out data problems and segment before building external narratives. A drop confined to one app version is a bug; a uniform drop across everything points to the definition, pipeline or a holiday.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Competitor launches",
+      "Whether logging, instrumentation or a release changed, and whether the drop is concentrated in one platform, app version, country or channel",
+      "Marketing spend",
+      "User interviews"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-counter-metric",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "A team is rewarded for 'notifications sent'. Which counter metric keeps them honest?",
+    "explanation": "Every metric can be gamed; its counter metric captures the harm of over-optimising. More sends raise opt-outs and uninstalls, which should be on the same dashboard.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Notifications delivered",
+      "Notification opt-out / uninstall rate",
+      "Push notification cost",
+      "Server uptime"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-simpsons",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "Overall conversion fell from 5% to 4.5%, yet conversion rose in every country. The most likely explanation is:",
+    "explanation": "When every segment improves but the total worsens, the weights changed. Decompose the change into rate effects and mix effects before anyone panics.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "A logging bug",
+      "Simpson's paradox: the mix shifted towards lower-converting countries",
+      "Random noise",
+      "Seasonality"
+    ],
+    "answer": 1,
+    "multi": false
+  },
+  {
+    "id": "met-mcq-leading-lagging",
+    "unitId": "metrics-product-sense",
+    "type": "mcq",
+    "prompt": "Which is a *leading* indicator of subscription churn?",
+    "explanation": "Churn and refunds are lagging: by the time they move, the damage is done. Engagement decline predicts churn and can still be acted on.",
+    "snack": true,
+    "xp": 5,
+    "options": [
+      "Cancellations this month",
+      "Revenue lost to churn",
+      "Decline in weekly sessions among paying users",
+      "Number of refunds issued"
+    ],
+    "answer": 2,
+    "multi": false
+  },
+  {
+    "id": "met-spoken-north-star-maps",
+    "unitId": "metrics-product-sense",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "Interviewers check that you reason from user value to metric, not the other way round, and that you can defend the choice against obvious alternatives.",
+    "snack": true,
+    "xp": 10,
+    "question": "Define a north-star metric for Google Maps (or any navigation app) and explain why you chose it.",
+    "rubric": [
+      "Starts from the user's job to be done (getting somewhere reliably) rather than from available data",
+      "Proposes a metric that captures delivered value, e.g. successful trips navigated per week or weekly users who complete a navigation",
+      "Explains why alternatives (DAU, searches, time in app) are weaker proxies or could be gamed",
+      "Names 2-3 supporting input metrics and 1-2 guardrails (accuracy of ETA, crashes)",
+      "Acknowledges trade-offs: time in app is bad for a maps product"
+    ]
+  },
+  {
+    "id": "met-spoken-dau-drop",
+    "unitId": "metrics-product-sense",
+    "type": "spoken",
+    "prompt": "Answer aloud in about three minutes.",
+    "explanation": "The structure matters more than the answer: data quality, then time, then segments, then components, then external factors. Meta and Google ask this almost verbatim.",
+    "snack": true,
+    "xp": 10,
+    "question": "DAU for a social app dropped 10% week over week. Walk me through how you would diagnose it.",
+    "rubric": [
+      "Clarifies the metric definition and checks for logging, pipeline or release changes first",
+      "Checks whether the drop is sudden or gradual and whether it coincides with a date (holiday, outage, app update, platform policy change)",
+      "Segments by platform, app version, country, new vs returning, acquisition channel to localise the drop",
+      "Decomposes DAU into new users + resurrected + retained to see which component fell",
+      "Considers external causes (competitor, seasonality) only after internal ones, and states how they would confirm the hypothesis and what they would recommend"
+    ]
+  },
+  {
+    "id": "met-spoken-guardrails-ads",
+    "unitId": "metrics-product-sense",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "This checks whether you see the trade-off between short-term revenue and long-term engagement, and whether you know that ad-load effects are slow to appear.",
+    "snack": true,
+    "xp": 10,
+    "question": "You are testing one extra ad slot in a social feed. Pick the primary metric and three guardrail metrics and justify them.",
+    "rubric": [
+      "Primary: ad revenue per DAU or total ad impressions with revenue",
+      "Guardrails on user experience: sessions per user, time spent or content engagement, day-7 retention",
+      "Guardrail on advertiser side: click-through rate or cost per outcome to detect ad blindness",
+      "Mentions long-term holdouts because ad-load harm shows up slowly",
+      "States a decision rule: ship only if revenue gain exceeds an agreed threshold and no guardrail degrades significantly"
+    ]
+  },
+  {
+    "id": "met-spoken-save-for-later",
+    "unitId": "metrics-product-sense",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "Checks goal-first thinking and awareness that a 'defer' feature can lower short-term conversion while raising long-term value.",
+    "snack": true,
+    "xp": 10,
+    "question": "Amazon launches a 'Save for later' button on product pages. How would you measure whether it is successful?",
+    "rubric": [
+      "Clarifies the goal: is it to lift eventual purchases, reduce cart abandonment or increase return visits?",
+      "Defines adoption metrics (share of shoppers using it) and outcome metrics (purchase rate of saved items, overall conversion, return visits)",
+      "Picks guardrails: add-to-cart rate and immediate conversion should not fall because users defer",
+      "Proposes an A/B test rather than pre/post comparison and discusses the time horizon (saved items convert over weeks)",
+      "Anticipates cannibalisation and says how they would detect it"
+    ]
+  },
+  {
+    "id": "met-spoken-metric-tree",
+    "unitId": "metrics-product-sense",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "A metric tree shows you can turn a vague business goal into measurable, ownable inputs. Interviewers look for multiplicative decomposition and clear ownership.",
+    "snack": true,
+    "xp": 10,
+    "question": "Break down the revenue of a ride-hailing marketplace into a metric tree and name the two drivers you would focus on this quarter.",
+    "rubric": [
+      "Revenue = completed trips x average fare x take rate, with trips = requests x completion rate",
+      "Splits requests into riders x requests per rider and completion into supply-side (driver availability) and matching",
+      "Identifies supply constraints and completion rate as common high-leverage drivers",
+      "Mentions guardrails such as surge frequency, rider cancellations and driver earnings",
+      "Chooses drivers with a reason rooted in data or hypothesis, not preference"
+    ]
+  },
+  {
+    "id": "met-spoken-notification-tradeoff",
+    "unitId": "metrics-product-sense",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "Checks whether you think in trade-offs and time horizons rather than single metrics.",
+    "snack": true,
+    "xp": 10,
+    "question": "The growth team wants to double push-notification frequency. Which metrics would go up, which down, and how would you decide?",
+    "rubric": [
+      "Up: short-term sessions, DAU, re-engagement of dormant users",
+      "Down: opt-out rate, uninstalls, notification open rate (fatigue), possibly long-term retention",
+      "Proposes an experiment with a long-term holdout to capture slow harm",
+      "Defines the decision rule in terms of net retained users or lifetime value, not just DAU",
+      "Suggests segmentation: frequency caps per user based on engagement rather than a blanket doubling"
+    ]
+  },
+  {
+    "id": "case-order-structure",
+    "unitId": "case-studies-storytelling",
+    "type": "order",
+    "prompt": "Order the stages of a structured analytics case answer.",
+    "explanation": "Goal before metric, metric before data, data before analysis, analysis before recommendation. Jumping to SQL on hearing the question is the most common way to lose a case interview.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "Clarify the business goal and the decision the analysis supports",
+      "Define the metric(s) that would answer the question",
+      "List hypotheses and the data needed to test each",
+      "Describe the analysis (segments, comparisons, tests)",
+      "State the recommendation with the expected impact",
+      "Call out risks, caveats and next steps"
+    ]
+  },
+  {
+    "id": "case-order-three-minutes",
+    "unitId": "case-studies-storytelling",
+    "type": "order",
+    "prompt": "Order the parts of a three-minute presentation of findings to a director.",
+    "explanation": "Executives read top-down. Answer first, evidence second, caveats third, ask last. Never start with methodology; keep it in the appendix for questions.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "Lead with the answer in one sentence (the headline)",
+      "Show the single most convincing chart or number",
+      "Explain what it means for the business and what you recommend",
+      "State the key caveat or assumption",
+      "End with the ask: the decision or next step you need from them"
+    ]
+  },
+  {
+    "id": "case-order-pushback",
+    "unitId": "case-studies-storytelling",
+    "type": "order",
+    "prompt": "A stakeholder says your analysis is wrong. Order the steps of a good response.",
+    "explanation": "Defensiveness loses the room; so does caving. The interviewer wants to see curiosity about why the numbers differ and a path to resolution.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "Listen fully and restate their concern to confirm you understood it",
+      "Acknowledge any part that is valid",
+      "Explain the relevant assumption or data choice and show the evidence",
+      "Offer a concrete way to verify (re-run with their definition, reconcile numbers)",
+      "Agree on a next step and a time to reconvene"
+    ]
+  },
+  {
+    "id": "case-order-pyramid",
+    "unitId": "case-studies-storytelling",
+    "type": "order",
+    "prompt": "Order the sections of an executive summary written with the Pyramid Principle.",
+    "explanation": "Answer first, then grouped supporting arguments, then detail. Readers can stop at any level and still have the message.",
+    "snack": true,
+    "xp": 10,
+    "items": [
+      "The main conclusion or recommendation",
+      "The two to four key arguments that support it",
+      "The evidence and data behind each argument",
+      "Appendix: methodology, definitions and caveats"
+    ]
+  },
+  {
+    "id": "case-spoken-regional-sales-drop",
+    "unitId": "case-studies-storytelling",
+    "type": "spoken",
+    "prompt": "Answer aloud in about three minutes.",
+    "explanation": "A two-part case: structured diagnosis plus communication. Strong candidates tie the recommendation back to the business decision.",
+    "snack": true,
+    "xp": 10,
+    "question": "Sales in one region dropped 15% last quarter while other regions were flat. How would you investigate, and how would you present what you find?",
+    "rubric": [
+      "Clarifies the metric (units vs revenue, gross vs net) and the comparison period",
+      "Checks data quality and definitional changes before anything else",
+      "Segments by product line, channel, customer type, store, and decomposes into volume x price x mix",
+      "Generates hypotheses (competitor, pricing, supply, sales team changes, weather/seasonality) and says how to test each",
+      "Describes the presentation: headline, one chart, recommendation, caveats"
+    ]
+  },
+  {
+    "id": "case-spoken-analysis-changed-decision",
+    "unitId": "case-studies-storytelling",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes using STAR.",
+    "explanation": "Behavioural, but graded on analytical judgement and influence. Quantify the outcome and keep methodology brief.",
+    "snack": true,
+    "xp": 10,
+    "question": "Tell me about a time your analysis changed a decision.",
+    "rubric": [
+      "Sets context quickly: the decision at stake and who owned it",
+      "Explains the analysis and the key insight in plain language",
+      "Describes how they communicated it and handled disagreement",
+      "States the outcome with a number",
+      "Reflects on what they would do differently"
+    ]
+  },
+  {
+    "id": "case-spoken-three-sentences",
+    "unitId": "case-studies-storytelling",
+    "type": "spoken",
+    "prompt": "Answer aloud in under a minute.",
+    "explanation": "Tests ruthless prioritisation. Most candidates spend the first sentence on how they got the data.",
+    "snack": true,
+    "xp": 10,
+    "question": "In three sentences, present this finding to a VP: cart abandonment rose from 60% to 70% in the two weeks after a checkout redesign, concentrated on mobile.",
+    "rubric": [
+      "Sentence 1 is the headline with the number and the likely cause",
+      "Sentence 2 gives the key evidence (concentrated on mobile, timing matches the release)",
+      "Sentence 3 is the recommendation and the next step (roll back or fix mobile, verify with an A/B test)",
+      "Avoids jargon and methodology",
+      "Flags uncertainty briefly if correlation is not yet proven"
+    ]
+  },
+  {
+    "id": "case-spoken-dashboard-mismatch",
+    "unitId": "case-studies-storytelling",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "Interviewers want to see that you can protect your credibility without being defensive, and that you know where numbers usually diverge.",
+    "snack": true,
+    "xp": 10,
+    "question": "A stakeholder says your numbers must be wrong because they do not match the dashboard. How do you handle it?",
+    "rubric": [
+      "Stays calm and treats the mismatch as a reconciliation problem, not a confrontation",
+      "Asks for the dashboard's definition, filters, time zone and refresh time",
+      "Lists common causes: different metric definitions, deduplication, late-arriving data, timezone, filters",
+      "Proposes to reconcile line by line and document the agreed definition",
+      "Communicates the result to both audiences so the discrepancy does not recur"
+    ]
+  },
+  {
+    "id": "case-spoken-launch-tradeoff",
+    "unitId": "case-studies-storytelling",
+    "type": "spoken",
+    "prompt": "Answer aloud in about two minutes.",
+    "explanation": "Checks whether you can weigh conflicting metrics and still commit to a recommendation.",
+    "snack": true,
+    "xp": 10,
+    "question": "Data shows a feature lifts engagement by 3% but lowers day-30 retention by 1%. Should we launch? How do you present the recommendation?",
+    "rubric": [
+      "Translates both effects into a common unit (e.g. retained active users or LTV) over a time horizon",
+      "Questions whether the retention effect is statistically solid and whether the test ran long enough",
+      "Considers segment heterogeneity: launch for segments where retention is unaffected",
+      "Makes a clear recommendation with conditions rather than hedging",
+      "Presents it as a decision memo: recommendation, trade-off, evidence, risk, next step"
+    ]
+  },
+  {
+    "id": "case-spoken-explain-pvalue",
+    "unitId": "case-studies-storytelling",
+    "type": "spoken",
+    "prompt": "Answer aloud in about one minute.",
+    "explanation": "Translating statistics accurately into plain language is a core analyst skill, and interviewers listen for the subtle misstatements.",
+    "snack": true,
+    "xp": 10,
+    "question": "Explain to a non-technical executive what a p-value of 0.03 means for our A/B test result.",
+    "rubric": [
+      "Avoids the phrase 'probability the result is due to chance' and does not say 'probability the null is true'",
+      "Uses an analogy: if the change truly did nothing, we would see a difference this large only about 3 times in 100 experiments",
+      "Connects it to the decision: it passes our agreed bar, and here is the estimated size of the effect with its range",
+      "Keeps it under a minute and checks understanding",
+      "Mentions what it does not tell us (importance of the effect, long-term impact)"
+    ]
+  }
+]

@@ -1,0 +1,827 @@
+[
+  {
+    "id": "url-shortener",
+    "title": "Design a URL shortener",
+    "level": "intro",
+    "prompt": "Design a service like bit.ly: a user submits a long URL and receives a short one; visiting the short URL redirects to the original. Then make it work for 100 million users.",
+    "requirements": [
+      "Create a short URL for a long URL, optionally with a custom alias and expiry",
+      "Redirect from short URL to long URL with low latency",
+      "Short codes must be unique and not trivially guessable",
+      "Optional: click analytics per short URL",
+      "Non-functional: redirects under 100 ms, highly available, read-heavy"
+    ],
+    "scaleNumbers": [
+      "100M URLs created per day, about 1,000 writes/s",
+      "10:1 read:write, about 10,000 reads/s average, 50,000 at peak",
+      "500 bytes per record, about 18 TB/year",
+      "7-character base62 code gives 3.5 trillion values"
+    ],
+    "components": [
+      "Load balancer",
+      "Stateless API servers",
+      "Key generation service or ID allocator",
+      "Redis cache for hot codes",
+      "Relational or key-value store for code -> URL (sharded by code)",
+      "Analytics queue and aggregation worker"
+    ],
+    "deepDives": [
+      "Unique code generation: hash plus collision check vs counter plus base62 vs pre-allocated ranges vs key generation service",
+      "Read path at scale: cache, read replicas, multi-region, sharding by code",
+      "301 vs 302 redirect and the analytics trade-off",
+      "Expiry and deletion: lazy on read vs background sweeper",
+      "Custom alias collisions and the unique constraint"
+    ],
+    "pitfalls": [
+      "Using a single auto-increment counter as the only ID source (bottleneck and single point of failure)",
+      "Forgetting the cache and sending every redirect to the database",
+      "Making redirect synchronous with analytics writes",
+      "Sequential, guessable codes when privacy was required"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly"
+  },
+  {
+    "id": "rate-limiter",
+    "title": "Design a rate limiter",
+    "level": "intro",
+    "prompt": "Design a service that limits each client to N requests per time window across all API servers, rejecting excess requests with a clear error.",
+    "requirements": [
+      "Limit requests per client (API key, user id or IP) per endpoint",
+      "Rules configurable without redeploying",
+      "Reject with HTTP 429 and Retry-After",
+      "Non-functional: adds under 1 ms, consistent across servers, highly available"
+    ],
+    "scaleNumbers": [
+      "10,000 requests/s across the API",
+      "1M distinct clients, about 100 bytes of state each, about 100 MB total",
+      "Limit example: 100 requests/min per key"
+    ],
+    "components": [
+      "API gateway or middleware",
+      "Redis for counters",
+      "Rules config store with local cache",
+      "Monitoring and alerting"
+    ],
+    "deepDives": [
+      "Algorithms: fixed window, sliding window log, sliding window counter, token bucket, leaky bucket",
+      "Atomic read-modify-write across servers (INCR + EXPIRE, Lua scripts)",
+      "Behaviour when Redis is unavailable: fail open vs fail closed",
+      "Multi-region limits and hot keys"
+    ],
+    "pitfalls": [
+      "Fixed window boundary burst (2x the intended limit)",
+      "Race between read and increment on separate servers",
+      "Blocking the API when the limiter's store is down without deciding that deliberately",
+      "No Retry-After or rate limit headers for clients"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/low-level-design/problem-breakdowns/rate-limiter"
+  },
+  {
+    "id": "key-value-cache",
+    "title": "Design a distributed key-value cache",
+    "level": "intro",
+    "prompt": "Design an in-memory distributed cache like Redis or Memcached with get, set and delete, TTL expiry and LRU eviction, used in front of a database by many application servers.",
+    "requirements": [
+      "get(key), set(key, value, ttl), delete(key)",
+      "Evict least recently used entries when memory is full",
+      "Scale horizontally across many nodes",
+      "Non-functional: sub-millisecond latency, high availability, eventual consistency acceptable"
+    ],
+    "scaleNumbers": [
+      "1 TB of cached data",
+      "100,000 requests/s",
+      "Average value 1 KB",
+      "Hit rate target above 90%"
+    ],
+    "components": [
+      "Client library with consistent hashing",
+      "Cache nodes (hash map + doubly linked list for LRU)",
+      "Replication per shard",
+      "Cluster membership and health checks"
+    ],
+    "deepDives": [
+      "LRU in O(1): hash map plus doubly linked list",
+      "Consistent hashing to add and remove nodes with minimal key movement",
+      "Hot keys: replicate or client-side cache the hottest keys",
+      "Replication and failover: async replicas, what is lost on failover",
+      "Cache stampede and thundering herd on expiry (request coalescing, jittered TTL)"
+    ],
+    "pitfalls": [
+      "Modulo hashing that reshuffles every key when a node is added",
+      "Treating the cache as a source of truth",
+      "No TTL jitter so many keys expire at once",
+      "Ignoring memory overhead of keys and metadata"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/distributed-cache"
+  },
+  {
+    "id": "pastebin",
+    "title": "Design Pastebin",
+    "level": "intro",
+    "prompt": "Design a service where users paste text, get a short link, and anyone with the link can read the text. Pastes may expire and may be private.",
+    "requirements": [
+      "Create a paste (up to, say, 10 MB) and receive a unique URL",
+      "Read a paste by URL",
+      "Optional expiry and optional custom URL",
+      "Non-functional: read-heavy, highly available, durable for the paste lifetime"
+    ],
+    "scaleNumbers": [
+      "10M pastes/day, about 120 writes/s",
+      "10:1 read:write, about 1,200 reads/s",
+      "Average paste 10 KB, about 100 GB/day of content",
+      "Metadata about 1 KB per paste"
+    ],
+    "components": [
+      "Load balancer",
+      "API servers",
+      "Object storage for paste content",
+      "Relational store for metadata (sharded)",
+      "Cache for hot pastes",
+      "CDN for public pastes",
+      "Key generation service"
+    ],
+    "deepDives": [
+      "Separating metadata (database) from content (object storage)",
+      "Unique URL generation (same options as the URL shortener)",
+      "Expiry: lazy deletion vs scheduled cleanup, and cost of storing expired data",
+      "Serving hot pastes through cache and CDN"
+    ],
+    "pitfalls": [
+      "Storing multi-megabyte text in the database row",
+      "Allowing unbounded paste size",
+      "Caching private pastes on a shared CDN",
+      "No abuse limits on paste creation"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md"
+  },
+  {
+    "id": "notification-service",
+    "title": "Design a notification service",
+    "level": "intro",
+    "prompt": "Design a service that sends push, SMS and email notifications to users on behalf of many internal teams, with per-user preferences, rate limits and retries.",
+    "requirements": [
+      "Send a notification to a user over one or more channels (push, SMS, email)",
+      "Respect user preferences and opt-outs",
+      "Deliver at least once; avoid duplicates where possible",
+      "Templates and scheduling",
+      "Non-functional: high throughput, decoupled from producers, observable delivery status"
+    ],
+    "scaleNumbers": [
+      "10M notifications/day, about 120/s average, spikes of 10,000/s during campaigns",
+      "100M users with preference records",
+      "Third-party provider limits, e.g. 1,000 SMS/s"
+    ],
+    "components": [
+      "Notification API",
+      "Message queue per channel",
+      "Worker pool per channel",
+      "Preference and user-contact store",
+      "Template service",
+      "Third-party gateways (APNs, FCM, SMS and email providers)",
+      "Delivery status log"
+    ],
+    "deepDives": [
+      "Queue-based decoupling: producers never wait on providers",
+      "Retries with backoff and a dead-letter queue; idempotency key to prevent duplicates",
+      "Per-user rate limiting and batching to avoid spamming",
+      "Priority lanes so a password reset is not stuck behind a marketing blast",
+      "Tracking delivery status and provider callbacks"
+    ],
+    "pitfalls": [
+      "Calling third-party providers synchronously from the API",
+      "No idempotency, so a retried request sends two SMS",
+      "Ignoring user opt-outs and quiet hours",
+      "One queue for everything so campaigns starve urgent messages"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer"
+  },
+  {
+    "id": "leaderboard",
+    "title": "Design a real-time game leaderboard",
+    "level": "intro",
+    "prompt": "Design a leaderboard for a mobile game: players score points, and anyone can see the top 10 and their own rank, updated in near real time.",
+    "requirements": [
+      "Update a player's score",
+      "Get the top N players",
+      "Get a player's rank and the players around them",
+      "Daily, weekly and all-time boards",
+      "Non-functional: rank query under 100 ms, millions of players, near real-time"
+    ],
+    "scaleNumbers": [
+      "50M daily active players",
+      "Each plays 10 matches/day: 500M score updates/day, about 6,000/s",
+      "Top-10 read 5x more often than writes",
+      "Leaderboard entry about 50 bytes; 50M players is about 2.5 GB"
+    ],
+    "components": [
+      "Game servers",
+      "Score ingestion API",
+      "Redis sorted set (ZADD, ZREVRANGE, ZREVRANK)",
+      "Relational store for durability",
+      "Cache for top-N",
+      "Scheduled jobs to roll daily and weekly boards"
+    ],
+    "deepDives": [
+      "Why a relational ORDER BY does not work at this rate and what a sorted set gives you in O(log n)",
+      "Sharding a leaderboard that no longer fits one node and merging top-N across shards",
+      "Approximate rank for the long tail vs exact rank for the top",
+      "Durability: write to a durable store and rebuild Redis on loss"
+    ],
+    "pitfalls": [
+      "Computing rank with COUNT(*) WHERE score > x on every request",
+      "Treating Redis as the only copy of the data",
+      "Not handling ties deterministically",
+      "Recomputing the whole board on every score update"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer"
+  },
+  {
+    "id": "news-feed",
+    "title": "Design a news feed",
+    "level": "standard",
+    "prompt": "Design a Facebook-style news feed: users publish posts and see a feed of posts from the people they follow, newest first, with pagination.",
+    "requirements": [
+      "Publish a post with text and optional media",
+      "Follow and unfollow users",
+      "Fetch a paginated feed of followed users' posts",
+      "Non-functional: feed load under 500 ms, high availability, eventual consistency acceptable"
+    ],
+    "scaleNumbers": [
+      "300M daily active users, 10 feed loads each: 3B reads/day, about 30,000/s",
+      "30M posts/day, about 350 writes/s",
+      "100:1 read:write",
+      "Average 200 follows; celebrities with 50M followers"
+    ],
+    "components": [
+      "Post service and posts store",
+      "Follow graph store",
+      "Fan-out workers and queue",
+      "Per-user feed cache (Redis lists)",
+      "Feed service with hydration cache",
+      "Object storage and CDN for media",
+      "Optional ranking service"
+    ],
+    "deepDives": [
+      "Fan-out on write vs fan-out on read vs hybrid with a celebrity threshold",
+      "Cursor-based pagination and read-your-writes for the author",
+      "Feed cache sizing, trimming and cold-cache fallback",
+      "Ranking as an extension: candidate generation then scoring",
+      "Idempotent fan-out workers and duplicate suppression"
+    ],
+    "pitfalls": [
+      "Joining posts and follows at read time for every request",
+      "Fanning out a celebrity's post to 50M feeds synchronously",
+      "Page-number pagination that shifts as new posts arrive",
+      "Storing media bytes in the database"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed"
+  },
+  {
+    "id": "chat-messaging",
+    "title": "Design a chat and messaging system",
+    "level": "standard",
+    "prompt": "Design a WhatsApp-style messaging service with one-to-one and group chat, delivery and read receipts, online presence and offline delivery.",
+    "requirements": [
+      "Send and receive messages in real time",
+      "Group chats up to 500 members",
+      "Message history and sync across devices",
+      "Delivery and read receipts; online presence",
+      "Non-functional: delivery under 1 s, no message loss, per-conversation ordering"
+    ],
+    "scaleNumbers": [
+      "50M daily active users, 40 messages each: 2B messages/day, about 25,000/s",
+      "10M concurrent connections",
+      "100,000 WebSocket connections per server, about 100 chat servers",
+      "100 bytes per message, about 70 TB/year"
+    ],
+    "components": [
+      "Load balancer",
+      "Chat servers holding WebSocket connections",
+      "Session registry (user -> server) in Redis",
+      "Message store (wide-column, partitioned by conversation)",
+      "Message queue for inter-server delivery",
+      "Presence service",
+      "Push notification service",
+      "Object storage for media"
+    ],
+    "deepDives": [
+      "WebSockets vs long polling vs HTTP polling",
+      "Message ids and ordering: per-conversation sequence numbers or Snowflake-style ids",
+      "At-least-once delivery with client-generated ids for deduplication",
+      "Group fan-out: per-member inbox vs shared group log",
+      "Presence heartbeats and avoiding flapping"
+    ],
+    "pitfalls": [
+      "Using plain HTTP polling for real-time delivery",
+      "Relying on wall-clock timestamps for ordering across servers",
+      "No registry, so a server cannot find the recipient's connection",
+      "Losing messages for offline users because nothing is persisted first"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp"
+  },
+  {
+    "id": "photo-sharing",
+    "title": "Design Instagram-style photo sharing",
+    "level": "standard",
+    "prompt": "Design a service where users upload photos, follow others, and browse a feed of followed users' photos, with likes and comments.",
+    "requirements": [
+      "Upload a photo with caption",
+      "Follow users and view their photos in a feed",
+      "Like and comment",
+      "Generate thumbnails and multiple sizes",
+      "Non-functional: photos load fast worldwide, durable storage, high availability"
+    ],
+    "scaleNumbers": [
+      "500M daily active users",
+      "100M photo uploads/day, about 1,200/s",
+      "Average photo 2 MB, 200 TB/day of raw uploads",
+      "Feed reads 50:1 over uploads"
+    ],
+    "components": [
+      "API servers",
+      "Object storage for originals and resized images",
+      "CDN",
+      "Image processing queue and workers",
+      "Metadata database (sharded by user)",
+      "Feed cache and fan-out workers",
+      "Follow graph store",
+      "Like and comment counters"
+    ],
+    "deepDives": [
+      "Upload path with presigned URLs and asynchronous resizing",
+      "View path through CDN and cache headers",
+      "Feed generation (same push/pull/hybrid trade-off as news feed)",
+      "Like counters at scale: sharded counters or approximate counts with periodic reconciliation",
+      "Sharding metadata by user vs by photo id"
+    ],
+    "pitfalls": [
+      "Streaming image bytes through application servers",
+      "Resizing synchronously during the upload request",
+      "Serving images from the origin instead of a CDN",
+      "A single hot row for a viral post's like count"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/instagram"
+  },
+  {
+    "id": "video-streaming",
+    "title": "Design YouTube-style video upload and streaming",
+    "level": "standard",
+    "prompt": "Design a service where creators upload videos that are transcoded into multiple qualities and streamed to viewers worldwide with adaptive bitrate.",
+    "requirements": [
+      "Upload large videos (up to several GB)",
+      "Transcode into multiple resolutions and codecs",
+      "Stream with adaptive bitrate",
+      "View counts and basic recommendations out of scope unless asked",
+      "Non-functional: start playback within 2 s, high availability, cost-aware storage"
+    ],
+    "scaleNumbers": [
+      "5M uploads/day, average 300 MB: 1.5 PB/day raw",
+      "1B views/day, about 12,000 stream starts/s",
+      "Transcoded copies 3 to 5x the original storage",
+      "Bandwidth dominated by CDN egress"
+    ],
+    "components": [
+      "Upload service with resumable, chunked uploads",
+      "Object storage (raw and transcoded)",
+      "Transcoding pipeline (queue, DAG of workers)",
+      "Metadata database",
+      "CDN",
+      "Streaming manifest (HLS or DASH) generation",
+      "Video player with ABR logic"
+    ],
+    "deepDives": [
+      "Chunked, resumable uploads directly to object storage",
+      "Transcoding as a DAG: split into segments, transcode in parallel, stitch manifests",
+      "Adaptive bitrate streaming: segments of 2 to 10 s at multiple qualities, player switches by bandwidth",
+      "CDN strategy: pre-warm popular videos, cold videos fetched from origin",
+      "Storage tiering and deleting rarely watched renditions"
+    ],
+    "pitfalls": [
+      "Transcoding synchronously on upload",
+      "Serving video bytes from application servers",
+      "A single quality so mobile users on weak networks buffer",
+      "Ignoring the cost of storing every rendition forever"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/youtube"
+  },
+  {
+    "id": "ride-matching",
+    "title": "Design Uber-style ride matching",
+    "level": "standard",
+    "prompt": "Design the core of a ride-hailing app: riders request a ride, nearby drivers are found and matched, and both see live locations during the trip.",
+    "requirements": [
+      "Drivers report location every few seconds",
+      "Rider requests a ride and is matched with a nearby available driver",
+      "Live location tracking during the trip",
+      "Trip state and fare",
+      "Non-functional: match within seconds, high availability, location updates handle very high write rates"
+    ],
+    "scaleNumbers": [
+      "1M active drivers sending location every 5 s: 200,000 writes/s",
+      "10M rides/day, about 120 requests/s average, spikes 10x",
+      "Nearby search radius 1 to 5 km",
+      "Location record 50 bytes"
+    ],
+    "components": [
+      "Location ingestion service",
+      "In-memory geospatial index (Redis GEO, geohash or quadtree)",
+      "Matching service",
+      "Trip service and database",
+      "Notification and WebSocket service",
+      "Pricing service",
+      "Map and ETA service (external)"
+    ],
+    "deepDives": [
+      "Geospatial indexing: geohash cells vs quadtree vs H3, and finding neighbours",
+      "Absorbing 200k location writes/s in memory and persisting only summaries",
+      "Matching algorithm: nearest available by ETA, with locking to avoid double-assigning a driver",
+      "Trip state machine and consistency between rider and driver views",
+      "Surge pricing by cell and time"
+    ],
+    "pitfalls": [
+      "Writing every location update to a relational database",
+      "Range queries on latitude and longitude without a spatial index",
+      "Assigning the same driver to two riders in a race",
+      "No handling for drivers going offline mid-match"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/uber"
+  },
+  {
+    "id": "twitter-timeline",
+    "title": "Design a Twitter-like timeline",
+    "level": "standard",
+    "prompt": "Design tweet creation and the home timeline for a Twitter-like service, including users with tens of millions of followers and a search feature if time allows.",
+    "requirements": [
+      "Post a short message",
+      "View the home timeline of followed users' posts",
+      "View a user's own profile timeline",
+      "Optional: search tweets by keyword",
+      "Non-functional: timeline under 200 ms, eventual consistency acceptable, very read-heavy"
+    ],
+    "scaleNumbers": [
+      "200M daily active users",
+      "500M tweets/day, about 6,000/s",
+      "Timeline reads 300B/day, about 3.5M/s at peak globally",
+      "Celebrities with 100M followers"
+    ],
+    "components": [
+      "Tweet service and store",
+      "Follow graph",
+      "Fan-out service and queue",
+      "Timeline cache (Redis per user)",
+      "Timeline service",
+      "Search indexer and inverted index",
+      "Media storage and CDN"
+    ],
+    "deepDives": [
+      "Hybrid fan-out with a celebrity threshold and read-time merge",
+      "Timeline cache: fixed-length lists of tweet ids, hydration, trimming",
+      "Search: inverted index, sharding by term vs by document, ranking recency",
+      "Handling deletes and edits that are already fanned out",
+      "Inactive users: do not fan out to feeds nobody reads"
+    ],
+    "pitfalls": [
+      "Pure fan-out on write with no celebrity handling",
+      "Computing timelines with a join at request time",
+      "Treating the timeline cache as durable",
+      "Search by LIKE on the tweets table"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/twitter/README.md"
+  },
+  {
+    "id": "web-crawler",
+    "title": "Design a web crawler",
+    "level": "standard",
+    "prompt": "Design a crawler that downloads billions of web pages for a search index, politely, without loops, and resumably.",
+    "requirements": [
+      "Start from seed URLs, fetch pages, extract links, continue",
+      "Respect robots.txt and per-host rate limits",
+      "Avoid fetching the same URL twice; detect duplicate content",
+      "Prioritise important and frequently changing pages",
+      "Non-functional: billions of pages per month, fault tolerant, resumable"
+    ],
+    "scaleNumbers": [
+      "1B pages/month, about 400 pages/s",
+      "Average page 500 KB: 500 PB/month before compression (store text only, about 50 TB)",
+      "Seen-URL set of billions of entries: Bloom filter at about 1 byte/URL",
+      "Politeness: at most 1 request/s per host"
+    ],
+    "components": [
+      "URL frontier (priority and politeness queues)",
+      "DNS resolver with cache",
+      "Fetcher workers",
+      "Parser and link extractor",
+      "Content store (object storage)",
+      "URL seen set (Bloom filter or key-value store)",
+      "Duplicate detector (simhash)",
+      "Scheduler"
+    ],
+    "deepDives": [
+      "The URL frontier: front queues for priority, back queues per host for politeness",
+      "URL deduplication at scale with Bloom filters and false positives",
+      "Content deduplication with hashing or simhash",
+      "Crawler traps, infinite calendars and dynamic pages",
+      "Distributing the crawl: partition by host, checkpointing the frontier"
+    ],
+    "pitfalls": [
+      "Hammering one host with parallel fetchers",
+      "Ignoring robots.txt",
+      "Storing the seen set in a single in-memory set that cannot restart",
+      "Following every link into spider traps"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/web-crawler"
+  },
+  {
+    "id": "search-autocomplete",
+    "title": "Design search autocomplete",
+    "level": "standard",
+    "prompt": "Design the typeahead feature of a search box: as the user types, return the top 5 most popular completions within 100 ms.",
+    "requirements": [
+      "Return top-k suggestions for a prefix",
+      "Suggestions ranked by popularity, updated regularly",
+      "Handle millions of distinct queries",
+      "Non-functional: under 100 ms end to end, high availability, eventual freshness acceptable"
+    ],
+    "scaleNumbers": [
+      "10M daily users typing 20 characters each: 200M prefix requests/day, about 2,500/s, spiky",
+      "100M distinct queries in the index",
+      "Top 5 per prefix precomputed",
+      "Index refreshed hourly or daily"
+    ],
+    "components": [
+      "Query log collection and aggregation (batch or streaming)",
+      "Trie builder",
+      "Trie servers with precomputed top-k per node",
+      "Cache and CDN for hot prefixes",
+      "Client debounce",
+      "Sharding by prefix range"
+    ],
+    "deepDives": [
+      "Trie with top-k stored at each node vs recomputing from subtrees",
+      "Building offline from aggregated logs and swapping the index atomically",
+      "Sharding the trie by first character or by hashed prefix and handling skew (s and t are busy)",
+      "Freshness: streaming updates for trending queries vs daily rebuild",
+      "Filtering offensive or personal suggestions"
+    ],
+    "pitfalls": [
+      "Scanning a database with LIKE 'prefix%' per keystroke",
+      "Computing top-k from the subtree on every request",
+      "Sending a request on every keystroke with no debounce",
+      "A single trie that does not fit in one machine's memory"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer"
+  },
+  {
+    "id": "ticket-booking",
+    "title": "Design a ticket booking system",
+    "level": "standard",
+    "prompt": "Design Ticketmaster-style booking: users browse events, pick seats and pay, without two people buying the same seat, including the flash-sale case where a million people arrive at once.",
+    "requirements": [
+      "Browse events and seat availability",
+      "Reserve seats for a short window, then pay",
+      "Never double-book a seat",
+      "Handle demand spikes when popular events go on sale",
+      "Non-functional: strong consistency for seat state, high availability for browsing"
+    ],
+    "scaleNumbers": [
+      "10M daily users",
+      "Normal: 100 bookings/s; on-sale spike: 1M users in 1 minute for 50,000 seats",
+      "Seat hold window 10 minutes",
+      "Event catalogue is small and cacheable"
+    ],
+    "components": [
+      "Event and venue catalogue (cached)",
+      "Seat inventory database (relational, ACID)",
+      "Reservation service with TTL holds",
+      "Payment service and third-party processor",
+      "Virtual waiting room / queue for spikes",
+      "Search index for events",
+      "Notification service"
+    ],
+    "deepDives": [
+      "Preventing double booking: database row locks or optimistic concurrency with a status column and a conditional update",
+      "Seat holds with TTL: expiry in Redis or a scheduled sweeper, and reconciliation with the database",
+      "Virtual waiting room: admit users in batches to protect the inventory database",
+      "Payment idempotency and what happens if payment succeeds but the booking write fails",
+      "Caching availability while keeping the purchase path strongly consistent"
+    ],
+    "pitfalls": [
+      "Eventual consistency on seat inventory",
+      "Letting 1M users hit the inventory database directly",
+      "Holds that never expire if the user walks away",
+      "Charging twice on retry"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ticketmaster"
+  },
+  {
+    "id": "payment-system",
+    "title": "Design a payment system",
+    "level": "standard",
+    "prompt": "Design the payment flow for an e-commerce site: accept a payment for an order, charge the customer through a payment service provider, record it correctly, and never charge twice or lose a record.",
+    "requirements": [
+      "Create a payment for an order and charge the customer via a provider (card network or PSP)",
+      "Record every payment in a ledger",
+      "Handle provider callbacks (webhooks) and asynchronous outcomes",
+      "Reconcile with the provider daily",
+      "Non-functional: exactly-once charging, strong consistency on money, auditability, PCI scope minimised"
+    ],
+    "scaleNumbers": [
+      "1M payments/day, about 12/s average, 100/s peak",
+      "Each payment about 1 KB of ledger entries",
+      "Provider latency 1 to 3 s",
+      "Reconciliation files with millions of rows"
+    ],
+    "components": [
+      "Payment service (API)",
+      "Payment service provider (PSP) integration",
+      "Ledger database (double-entry, append-only)",
+      "Idempotency key store",
+      "Webhook receiver and retry queue",
+      "Reconciliation batch job",
+      "Wallet or balance service (optional)"
+    ],
+    "deepDives": [
+      "Idempotency keys end to end: client -> payment service -> PSP",
+      "Double-entry ledger: every movement is two balanced entries, nothing is ever updated or deleted",
+      "State machine for a payment (created, authorised, captured, failed, refunded) and exactly-once transitions",
+      "Retries, timeouts and the unknown state: what to do when the PSP call times out",
+      "Reconciliation to catch mismatches between your ledger and the provider"
+    ],
+    "pitfalls": [
+      "Storing card numbers yourself instead of tokens from the provider",
+      "Floating point for money",
+      "Retrying a charge without an idempotency key",
+      "Updating a balance in place with no audit trail"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer"
+  },
+  {
+    "id": "distributed-file-storage",
+    "title": "Design distributed file storage (Dropbox)",
+    "level": "hard",
+    "prompt": "Design a Dropbox-like service: users upload files from one device and see them synced to their other devices and shared with collaborators, with version history and conflict handling.",
+    "requirements": [
+      "Upload and download files up to 10 GB",
+      "Sync a folder across devices with minimal bandwidth",
+      "Share files and folders",
+      "Version history and conflict handling",
+      "Non-functional: never lose data, strongly consistent metadata, efficient on bandwidth"
+    ],
+    "scaleNumbers": [
+      "100M users at 1 GB each: 100 PB of blobs",
+      "20 TB uploaded/day, about 250 uploads/s",
+      "4 MB chunks: a 1 GB file is 250 chunks",
+      "Metadata a few hundred bytes per file"
+    ],
+    "components": [
+      "Metadata service and sharded relational database",
+      "Block service issuing presigned URLs",
+      "Object storage with cross-region replication",
+      "Notification service (long polling or WebSocket)",
+      "Sync service with change cursors",
+      "Chunk index keyed by content hash",
+      "Sharing and permissions service"
+    ],
+    "deepDives": [
+      "Chunking: resumable uploads, deduplication by content hash, delta sync",
+      "Metadata consistency: commit after chunks are stored so no version references missing data",
+      "Sync protocol with per-user change cursors and notifications",
+      "Conflict handling: reject stale base versions and create a conflicted copy",
+      "Cost: direct-to-storage uploads, compression, cold tiers, capping history"
+    ],
+    "pitfalls": [
+      "Streaming file bytes through application servers",
+      "Last-writer-wins silently destroying edits",
+      "Polling file contents to detect changes",
+      "Storing files in the database"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox"
+  },
+  {
+    "id": "collaborative-editing",
+    "title": "Design Google Docs collaborative editing",
+    "level": "hard",
+    "prompt": "Design a document editor where many users edit the same document at once, see each other's changes within a second, and never end up with divergent copies.",
+    "requirements": [
+      "Multiple users edit one document concurrently",
+      "Changes visible to all within about 1 s",
+      "Cursors and presence",
+      "Offline edits that merge on reconnect",
+      "Version history",
+      "Non-functional: convergence guaranteed, low latency, documents of up to a few MB"
+    ],
+    "scaleNumbers": [
+      "10M daily active users",
+      "1M concurrently open documents, up to 100 editors on one document",
+      "Each editor emits about 1 operation/s while typing",
+      "Operation about 100 bytes; snapshot every N operations"
+    ],
+    "components": [
+      "WebSocket collaboration servers",
+      "Document service with a per-document sequencer",
+      "Operation log (append-only) and snapshot store",
+      "Operational Transformation or CRDT engine",
+      "Presence service",
+      "Document metadata and permissions database",
+      "Load balancer with document-affinity routing"
+    ],
+    "deepDives": [
+      "Operational Transformation vs CRDTs: what each guarantees and what it costs",
+      "A single sequencer per document for total ordering, and routing all editors of a document to one server",
+      "Operation log plus periodic snapshots for fast load and history",
+      "Offline editing: buffering operations and transforming against missed ones on reconnect",
+      "Scaling across millions of documents: documents are independent, so shard by document id"
+    ],
+    "pitfalls": [
+      "Last-writer-wins on the whole document",
+      "Sending full document contents on every change",
+      "Multiple servers accepting operations for the same document without a total order",
+      "No snapshots, so loading a document replays a million operations"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/google-docs"
+  },
+  {
+    "id": "ad-click-aggregation",
+    "title": "Design an ad click aggregator",
+    "level": "hard",
+    "prompt": "Design a system that ingests billions of ad click events per day and answers 'how many clicks did ad X get in the last M minutes' and 'top 100 ads in the last hour', accurately, for billing.",
+    "requirements": [
+      "Ingest click events (ad id, user id, timestamp, metadata)",
+      "Aggregate clicks per ad per minute",
+      "Query counts for an ad over a time range and top-N ads per window",
+      "Non-functional: exactly-once counting for billing, results within minutes, handle late and duplicate events"
+    ],
+    "scaleNumbers": [
+      "10B clicks/day, about 115,000/s average, 1M/s peak",
+      "1M distinct ads",
+      "Event 100 bytes: about 1 TB/day raw",
+      "Aggregated per-minute rows: 1M ads x 1,440 minutes = 1.4B rows/day before compaction"
+    ],
+    "components": [
+      "Click ingestion gateway",
+      "Distributed log (Kafka)",
+      "Stream processor (Flink or Spark Streaming) with windowed aggregation",
+      "Aggregation store (OLAP database or time-series store)",
+      "Raw event archive in object storage",
+      "Batch reconciliation job",
+      "Query API and dashboards"
+    ],
+    "deepDives": [
+      "Stream vs batch: a lambda architecture where streaming gives speed and nightly batch gives correctness",
+      "Exactly-once semantics: idempotent sinks, deduplication by event id, checkpointing",
+      "Windowing and watermarks for late events",
+      "Hot ads skewing partitions: salt the key, pre-aggregate locally",
+      "Top-N over a sliding window: per-minute heaps merged at query time"
+    ],
+    "pitfalls": [
+      "Counting in a relational table with UPDATE per click",
+      "Dropping late events silently",
+      "At-least-once processing that double-counts billable clicks",
+      "No raw archive, so a bug in aggregation cannot be recomputed"
+    ],
+    "readUrl": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/ad-click-aggregator"
+  },
+  {
+    "id": "metrics-monitoring",
+    "title": "Design a metrics and monitoring system",
+    "level": "hard",
+    "prompt": "Design a system like Prometheus or Datadog that collects metrics from hundreds of thousands of servers, stores them, powers dashboards with time-range queries, and triggers alerts.",
+    "requirements": [
+      "Collect counters, gauges and histograms from servers and applications",
+      "Store time series with labels for a year with decreasing resolution",
+      "Query by metric and labels over time ranges; aggregate",
+      "Alert when a rule is breached; notify",
+      "Non-functional: ingestion of millions of points/s, queries over recent data in under 1 s, highly available"
+    ],
+    "scaleNumbers": [
+      "100,000 servers x 1,000 metrics each every 10 s: 10M data points/s",
+      "Data point about 16 bytes raw, 1 to 2 bytes compressed",
+      "Raw resolution kept 7 days, 1-minute rollups 30 days, 1-hour rollups 1 year",
+      "Hundreds of thousands of alert rules"
+    ],
+    "components": [
+      "Collectors (push or pull agents)",
+      "Ingestion gateway and Kafka buffer",
+      "Time-series database (write-ahead log, in-memory head, compressed blocks)",
+      "Label index (inverted index on label pairs)",
+      "Downsampling and compaction jobs",
+      "Query service",
+      "Alert manager and notification service",
+      "Cold storage in object storage"
+    ],
+    "deepDives": [
+      "Time-series storage: delta-of-delta and XOR compression, sharding by series",
+      "Push vs pull collection and service discovery",
+      "Label cardinality explosion and why unbounded labels (user id) break the index",
+      "Downsampling and retention tiers to keep a year affordable",
+      "Alerting: evaluation loops, deduplication, grouping and avoiding alert storms"
+    ],
+    "pitfalls": [
+      "Storing metrics in a relational table one row per point",
+      "High-cardinality labels",
+      "Keeping raw resolution forever",
+      "Alert rules that fire once per server instead of grouping"
+    ],
+    "readUrl": "https://github.com/donnemartin/system-design-primer"
+  }
+]

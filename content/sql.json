@@ -1,0 +1,2373 @@
+[
+  {
+    "id": "sql-select-electronics-by-price",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 1,
+    "title": "Electronics by price",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "Return the **name** and **price** of every product in the `Electronics` category, most expensive first. Columns: `name`, `price`.",
+    "question": "Return the **name** and **price** of every product in the `Electronics` category, most expensive first. Columns: `name`, `price`.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);",
+    "columns": [
+      "name",
+      "price"
+    ],
+    "expected": [
+      [
+        "Headphones",
+        80.0
+      ],
+      [
+        "Laptop Stand",
+        45.0
+      ],
+      [
+        "Smart Plug",
+        25.0
+      ],
+      [
+        "USB-C Cable",
+        12.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT name, price FROM products WHERE category = 'Electronics' ORDER BY price DESC;",
+    "hint": "WHERE filters rows, ORDER BY ... DESC sorts them.",
+    "explanation": "The simplest shape of a query: pick columns, filter with WHERE, sort with ORDER BY. DESC puts the largest price first. Interviewers expect this to be instant.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-north-america-2024",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 2,
+    "title": "North American 2024 signups",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "List users from the `US` or `CA` who signed up in 2024. Columns: `name`, `country`, `signup_date`, ordered by `signup_date` ascending.",
+    "question": "List users from the `US` or `CA` who signed up in 2024. Columns: `name`, `country`, `signup_date`, ordered by `signup_date` ascending.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');",
+    "columns": [
+      "name",
+      "country",
+      "signup_date"
+    ],
+    "expected": [
+      [
+        "Alice Chen",
+        "US",
+        "2024-01-15"
+      ],
+      [
+        "Bob Okafor",
+        "CA",
+        "2024-02-03"
+      ],
+      [
+        "Dan Weiss",
+        "US",
+        "2024-03-10"
+      ],
+      [
+        "Grace Kim",
+        "US",
+        "2024-04-02"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT name, country, signup_date FROM users WHERE country IN ('US','CA') AND signup_date >= '2024-01-01' AND signup_date < '2025-01-01' ORDER BY signup_date;",
+    "hint": "IN (...) for the country list; ISO date strings compare correctly as text.",
+    "explanation": "`IN` is cleaner than chained ORs. Because dates are stored as ISO `YYYY-MM-DD` text, a half-open range `>= '2024-01-01' AND < '2025-01-01'` is both correct and index-friendly. Avoid `strftime('%Y', ...) = '2024'` in production: it blocks index use.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-name-starts-with",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 3,
+    "title": "Pattern matching with LIKE",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "Return the names of products whose name starts with the letter `S` or ends with `Set`. Column: `name`.",
+    "question": "Return the names of products whose name starts with the letter `S` or ends with `Set`. Column: `name`.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);",
+    "columns": [
+      "name"
+    ],
+    "expected": [
+      [
+        "Pen Set"
+      ],
+      [
+        "Smart Plug"
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "SELECT name FROM products WHERE name LIKE 'S%' OR name LIKE '%Set';",
+    "hint": "LIKE with % as the wildcard.",
+    "explanation": "`%` matches any run of characters, `_` matches one. In SQLite `LIKE` is case-insensitive for ASCII by default; in PostgreSQL it is case-sensitive and you would use `ILIKE`.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-distinct-countries",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 4,
+    "title": "Distinct countries",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "Return each distinct `country` that users come from, alphabetically.",
+    "question": "Return each distinct `country` that users come from, alphabetically.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');",
+    "columns": [
+      "country"
+    ],
+    "expected": [
+      [
+        "BR"
+      ],
+      [
+        "CA"
+      ],
+      [
+        "GB"
+      ],
+      [
+        "JP"
+      ],
+      [
+        "NG"
+      ],
+      [
+        "US"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT DISTINCT country FROM users ORDER BY country;",
+    "hint": "DISTINCT removes duplicate rows.",
+    "explanation": "DISTINCT applies to the whole selected row. It is equivalent to `GROUP BY country` here, and interviewers sometimes ask which one you would use: DISTINCT when you only need unique values, GROUP BY when you also need aggregates.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-top3-expensive",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 5,
+    "title": "Top 3 by price",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "Return the three most expensive products. Columns: `name`, `price`, most expensive first.",
+    "question": "Return the three most expensive products. Columns: `name`, `price`, most expensive first.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);",
+    "columns": [
+      "name",
+      "price"
+    ],
+    "expected": [
+      [
+        "Headphones",
+        80.0
+      ],
+      [
+        "Laptop Stand",
+        45.0
+      ],
+      [
+        "Desk Lamp",
+        30.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT name, price FROM products ORDER BY price DESC LIMIT 3;",
+    "hint": "ORDER BY then LIMIT.",
+    "explanation": "LIMIT is applied after ORDER BY, so you always sort first. Note that LIMIT does not handle ties: if two products shared the third-highest price, one would be dropped arbitrarily. Window functions (RANK) solve that properly.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-salary-or-recent",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 6,
+    "title": "Salary or recent hire",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "Return employees who either earn more than 100000 **or** were hired on or after 2023-01-01. Columns: `name`, `salary`, ordered by `salary` descending then `name` ascending.",
+    "question": "Return employees who either earn more than 100000 **or** were hired on or after 2023-01-01. Columns: `name`, `salary`, ordered by `salary` descending then `name` ascending.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "name",
+      "salary"
+    ],
+    "expected": [
+      [
+        "Ava Patel",
+        150000
+      ],
+      [
+        "Kai Nakamura",
+        130000
+      ],
+      [
+        "Chloe Diaz",
+        125000
+      ],
+      [
+        "Ben Liu",
+        120000
+      ],
+      [
+        "Jack Owens",
+        110000
+      ],
+      [
+        "Dev Shah",
+        95000
+      ],
+      [
+        "Hank Moore",
+        60000
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT name, salary FROM employees WHERE salary > 100000 OR hire_date >= '2023-01-01' ORDER BY salary DESC, name;",
+    "hint": "Combine conditions with OR; sort by two keys.",
+    "explanation": "Two sort keys break ties deterministically, which matters because the interviewer's expected output is fixed. Any time you sort on a column that can tie, add a tiebreaker.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-null-manager",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 7,
+    "title": "Who has no manager",
+    "difficulty": "easy",
+    "topic": "select",
+    "prompt": "Return the `name` of every employee who has no manager.",
+    "question": "Return the `name` of every employee who has no manager.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "name"
+    ],
+    "expected": [
+      [
+        "Ava Patel"
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "SELECT name FROM employees WHERE manager_id IS NULL;",
+    "hint": "NULL is never equal to anything; use IS NULL.",
+    "explanation": "`manager_id = NULL` is always unknown, so it returns no rows. This is the number one SQL trap in interviews: NULL comparisons need IS NULL / IS NOT NULL, and NULLs are also dropped by COUNT(column) and by most WHERE predicates.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-select-march-bulk-orders",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 8,
+    "title": "March bulk orders",
+    "difficulty": "medium",
+    "topic": "select",
+    "prompt": "Return orders placed in March 2024 with a quantity of at least 2. Columns: `id`, `user_id`, `quantity`, ordered by `order_date` then `id`.",
+    "question": "Return orders placed in March 2024 with a quantity of at least 2. Columns: `id`, `user_id`, `quantity`, ordered by `order_date` then `id`.",
+    "schema": "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "id",
+      "user_id",
+      "quantity"
+    ],
+    "expected": [
+      [
+        6,
+        4,
+        3
+      ],
+      [
+        7,
+        5,
+        2
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT id, user_id, quantity FROM orders WHERE order_date >= '2024-03-01' AND order_date < '2024-04-01' AND quantity >= 2 ORDER BY order_date, id;",
+    "hint": "A half-open date range plus a quantity filter.",
+    "explanation": "Prefer `>= start AND < next_month_start` over `BETWEEN '2024-03-01' AND '2024-03-31'`: BETWEEN is inclusive and silently misses timestamps on the last day once you have times. Sorting by date then id gives a stable order.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-order-lines",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 9,
+    "title": "Order lines with names",
+    "difficulty": "easy",
+    "topic": "join",
+    "prompt": "For every order, show the order id, the customer's name and the product name. Columns: `order_id`, `customer`, `product`, ordered by `order_id`.",
+    "question": "For every order, show the order id, the customer's name and the product name. Columns: `order_id`, `customer`, `product`, ordered by `order_id`.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "order_id",
+      "customer",
+      "product"
+    ],
+    "expected": [
+      [
+        1,
+        "Alice Chen",
+        "Headphones"
+      ],
+      [
+        2,
+        "Alice Chen",
+        "USB-C Cable"
+      ],
+      [
+        3,
+        "Bob Okafor",
+        "Notebook"
+      ],
+      [
+        4,
+        "Carla Mendes",
+        "Laptop Stand"
+      ],
+      [
+        5,
+        "Dan Weiss",
+        "Water Bottle"
+      ],
+      [
+        6,
+        "Dan Weiss",
+        "USB-C Cable"
+      ],
+      [
+        7,
+        "Emeka Obi",
+        "Smart Plug"
+      ],
+      [
+        8,
+        "Alice Chen",
+        "Water Bottle"
+      ],
+      [
+        9,
+        "Grace Kim",
+        "Headphones"
+      ],
+      [
+        10,
+        "Bob Okafor",
+        "Pen Set"
+      ],
+      [
+        11,
+        "Dan Weiss",
+        "Headphones"
+      ],
+      [
+        12,
+        "Hiro Tanaka",
+        "Notebook"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT o.id AS order_id, u.name AS customer, p.name AS product FROM orders o JOIN users u ON u.id = o.user_id JOIN products p ON p.id = o.product_id ORDER BY o.id;",
+    "hint": "Two inner joins on the foreign keys.",
+    "explanation": "A three-table inner join. Alias every table and qualify every column; interviewers notice ambiguous `name` columns immediately. Inner joins drop orders whose user or product is missing, which is fine here.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-order-totals",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 10,
+    "title": "Order totals",
+    "difficulty": "easy",
+    "topic": "join",
+    "prompt": "Compute each order's total value as quantity times unit price. Columns: `order_id`, `total`, ordered by `total` descending then `order_id`.",
+    "question": "Compute each order's total value as quantity times unit price. Columns: `order_id`, `total`, ordered by `total` descending then `order_id`.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "order_id",
+      "total"
+    ],
+    "expected": [
+      [
+        1,
+        80.0
+      ],
+      [
+        9,
+        80.0
+      ],
+      [
+        11,
+        80.0
+      ],
+      [
+        7,
+        50.0
+      ],
+      [
+        4,
+        45.0
+      ],
+      [
+        6,
+        36.0
+      ],
+      [
+        12,
+        32.5
+      ],
+      [
+        10,
+        27.0
+      ],
+      [
+        3,
+        26.0
+      ],
+      [
+        2,
+        24.0
+      ],
+      [
+        5,
+        15.0
+      ],
+      [
+        8,
+        15.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT o.id AS order_id, o.quantity * p.price AS total FROM orders o JOIN products p ON p.id = o.product_id ORDER BY total DESC, o.id;",
+    "hint": "Join to products to get the price, then multiply.",
+    "explanation": "The price lives on the product, so the join is required before arithmetic. Ties on total (two orders worth 80.0) need the id tiebreaker. In a real warehouse you would store the price at order time, because product prices change.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-users-never-ordered",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 11,
+    "title": "Users who never ordered",
+    "difficulty": "medium",
+    "topic": "join",
+    "prompt": "Return the `name` of each user who has never placed an order.",
+    "question": "Return the `name` of each user who has never placed an order.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name"
+    ],
+    "expected": [
+      [
+        "Fatima Noor"
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "SELECT u.name FROM users u LEFT JOIN orders o ON o.user_id = u.id WHERE o.id IS NULL;",
+    "hint": "LEFT JOIN then keep the rows where the right side is NULL.",
+    "explanation": "The anti-join pattern: LEFT JOIN keeps every user; users with no match get NULLs in the order columns, and the WHERE isolates them. `NOT EXISTS` and `NOT IN` are the alternatives; NOT IN is dangerous when the subquery can return NULL.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-employee-department",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 12,
+    "title": "Employees with departments",
+    "difficulty": "easy",
+    "topic": "join",
+    "prompt": "List each employee with the name of their department. Columns: `employee`, `department`, ordered by `department` then `employee`.",
+    "question": "List each employee with the name of their department. Columns: `employee`, `department`, ordered by `department` then `employee`.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "employee",
+      "department"
+    ],
+    "expected": [
+      [
+        "Ava Patel",
+        "Engineering"
+      ],
+      [
+        "Ben Liu",
+        "Engineering"
+      ],
+      [
+        "Chloe Diaz",
+        "Engineering"
+      ],
+      [
+        "Dev Shah",
+        "Engineering"
+      ],
+      [
+        "Kai Nakamura",
+        "Engineering"
+      ],
+      [
+        "Jack Owens",
+        "Finance"
+      ],
+      [
+        "Ella Brown",
+        "Marketing"
+      ],
+      [
+        "Finn Murphy",
+        "Marketing"
+      ],
+      [
+        "Gia Rossi",
+        "Sales"
+      ],
+      [
+        "Hank Moore",
+        "Sales"
+      ],
+      [
+        "Ivy Zhang",
+        "Sales"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT e.name AS employee, d.name AS department FROM employees e JOIN departments d ON d.id = e.department_id ORDER BY d.name, e.name;",
+    "hint": "Inner join employees to departments.",
+    "explanation": "Straightforward lookup join. Because both tables have a `name` column you must alias the outputs, otherwise the result has two columns called `name`.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-join-empty-departments",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 13,
+    "title": "Departments with nobody",
+    "difficulty": "medium",
+    "topic": "join",
+    "prompt": "Return the `name` of each department that has no employees.",
+    "question": "Return the `name` of each department that has no employees.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "name"
+    ],
+    "expected": [
+      [
+        "Research"
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "SELECT d.name FROM departments d LEFT JOIN employees e ON e.department_id = d.id WHERE e.id IS NULL;",
+    "hint": "Same anti-join pattern as users-without-orders.",
+    "explanation": "Departments drive the query, so they go on the left. Checking `e.id IS NULL` (a primary key) is safer than checking a nullable column such as `e.manager_id`, which could be NULL on a real match.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-self-manager",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 14,
+    "title": "Who reports to whom",
+    "difficulty": "medium",
+    "topic": "join",
+    "prompt": "Show each employee next to their manager's name. Employees without a manager should still appear with a NULL manager. Columns: `employee`, `manager`, ordered by `employee`.",
+    "question": "Show each employee next to their manager's name. Employees without a manager should still appear with a NULL manager. Columns: `employee`, `manager`, ordered by `employee`.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "employee",
+      "manager"
+    ],
+    "expected": [
+      [
+        "Ava Patel",
+        null
+      ],
+      [
+        "Ben Liu",
+        "Ava Patel"
+      ],
+      [
+        "Chloe Diaz",
+        "Ava Patel"
+      ],
+      [
+        "Dev Shah",
+        "Ben Liu"
+      ],
+      [
+        "Ella Brown",
+        "Ava Patel"
+      ],
+      [
+        "Finn Murphy",
+        "Ella Brown"
+      ],
+      [
+        "Gia Rossi",
+        "Ava Patel"
+      ],
+      [
+        "Hank Moore",
+        "Gia Rossi"
+      ],
+      [
+        "Ivy Zhang",
+        "Gia Rossi"
+      ],
+      [
+        "Jack Owens",
+        "Ava Patel"
+      ],
+      [
+        "Kai Nakamura",
+        "Chloe Diaz"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT e.name AS employee, m.name AS manager FROM employees e LEFT JOIN employees m ON m.id = e.manager_id ORDER BY e.name;",
+    "hint": "Join the table to itself with two aliases; LEFT JOIN keeps the CEO.",
+    "explanation": "A self join treats one table as two: `e` for employees, `m` for managers. The LEFT JOIN is what keeps Ava Patel, who has `manager_id` NULL. With an INNER JOIN she would vanish, which is the classic mistake here.",
+    "snack": false,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-products-never-ordered",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 15,
+    "title": "Products never ordered",
+    "difficulty": "medium",
+    "topic": "join",
+    "prompt": "Return the `name` of every product that has never been ordered.",
+    "question": "Return the `name` of every product that has never been ordered.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name"
+    ],
+    "expected": [
+      [
+        "Desk Lamp"
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "SELECT p.name FROM products p LEFT JOIN orders o ON o.product_id = p.id WHERE o.id IS NULL;",
+    "hint": "LEFT JOIN from products, filter NULL order ids.",
+    "explanation": "Only Desk Lamp has no orders. Interviewers like asking this right after the users version to see if you recognise the pattern rather than re-deriving it.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-join-session-event-counts",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 16,
+    "title": "Events per session, zeros included",
+    "difficulty": "medium",
+    "topic": "join",
+    "prompt": "Count the events in each session, including sessions with zero events. Columns: `session_id`, `event_count`, ordered by `session_id`.",
+    "question": "Count the events in each session, including sessions with zero events. Columns: `session_id`, `event_count`, ordered by `session_id`.",
+    "schema": "CREATE TABLE sessions (id INTEGER PRIMARY KEY, user_id INTEGER, device TEXT, started_at TEXT);\nINSERT INTO sessions VALUES\n (1,1,'mobile','2024-05-01 09:00:00'),\n (2,1,'desktop','2024-05-01 20:30:00'),\n (3,2,'mobile','2024-05-02 08:15:00'),\n (4,3,'desktop','2024-05-02 13:45:00'),\n (5,1,'mobile','2024-05-03 07:50:00'),\n (6,4,'tablet','2024-05-03 18:05:00'),\n (7,2,'mobile','2024-05-05 09:20:00'),\n (8,5,'desktop','2024-05-06 11:00:00'),\n (9,3,'desktop','2024-05-07 14:10:00'),\n (10,2,'desktop','2024-05-08 21:40:00');\n\nCREATE TABLE events (id INTEGER PRIMARY KEY, session_id INTEGER, event_type TEXT, event_time TEXT);\nINSERT INTO events VALUES\n (1,1,'page_view','2024-05-01 09:00:05'),\n (2,1,'add_to_cart','2024-05-01 09:03:10'),\n (3,1,'purchase','2024-05-01 09:05:00'),\n (4,2,'page_view','2024-05-01 20:30:10'),\n (5,3,'page_view','2024-05-02 08:15:20'),\n (6,3,'add_to_cart','2024-05-02 08:19:00'),\n (7,4,'page_view','2024-05-02 13:45:30'),\n (8,5,'page_view','2024-05-03 07:50:10'),\n (9,5,'purchase','2024-05-03 07:58:00'),\n (10,7,'page_view','2024-05-05 09:20:40'),\n (11,8,'page_view','2024-05-06 11:00:30'),\n (12,8,'add_to_cart','2024-05-06 11:04:00'),\n (13,8,'purchase','2024-05-06 11:09:00');",
+    "columns": [
+      "session_id",
+      "event_count"
+    ],
+    "expected": [
+      [
+        1,
+        3
+      ],
+      [
+        2,
+        1
+      ],
+      [
+        3,
+        2
+      ],
+      [
+        4,
+        1
+      ],
+      [
+        5,
+        2
+      ],
+      [
+        6,
+        0
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        8,
+        3
+      ],
+      [
+        9,
+        0
+      ],
+      [
+        10,
+        0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT s.id AS session_id, COUNT(e.id) AS event_count FROM sessions s LEFT JOIN events e ON e.session_id = s.id GROUP BY s.id ORDER BY s.id;",
+    "hint": "LEFT JOIN and COUNT(e.id), not COUNT(*).",
+    "explanation": "`COUNT(*)` would return 1 for an empty session because the LEFT JOIN produces one row of NULLs. `COUNT(e.id)` ignores NULLs and correctly gives 0 for sessions 6, 9 and 10. This distinction is a favourite follow-up question.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-join-ab-converted-flag",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 17,
+    "title": "Who converted in checkout_v2",
+    "difficulty": "medium",
+    "topic": "join",
+    "prompt": "For the experiment `checkout_v2`, list every assigned user with a flag showing whether they converted at least once. Columns: `user_id`, `variant`, `converted` (1 or 0), ordered by `user_id`.",
+    "question": "For the experiment `checkout_v2`, list every assigned user with a flag showing whether they converted at least once. Columns: `user_id`, `variant`, `converted` (1 or 0), ordered by `user_id`.",
+    "schema": "CREATE TABLE assignments (user_id INTEGER, experiment TEXT, variant TEXT, assigned_at TEXT);\nINSERT INTO assignments VALUES\n (1,'checkout_v2','control','2024-06-01'),\n (2,'checkout_v2','treatment','2024-06-01'),\n (3,'checkout_v2','control','2024-06-02'),\n (4,'checkout_v2','treatment','2024-06-02'),\n (5,'checkout_v2','control','2024-06-03'),\n (6,'checkout_v2','treatment','2024-06-03'),\n (7,'checkout_v2','treatment','2024-06-04'),\n (8,'checkout_v2','control','2024-06-04'),\n (1,'new_banner','treatment','2024-06-05'),\n (2,'new_banner','control','2024-06-05');\n\nCREATE TABLE conversions (user_id INTEGER, converted_at TEXT, revenue REAL);\nINSERT INTO conversions VALUES\n (2,'2024-06-02',40.0),\n (4,'2024-06-03',25.5),\n (7,'2024-06-05',60.0),\n (8,'2024-06-06',15.0),\n (2,'2024-06-09',20.0);",
+    "columns": [
+      "user_id",
+      "variant",
+      "converted"
+    ],
+    "expected": [
+      [
+        1,
+        "control",
+        0
+      ],
+      [
+        2,
+        "treatment",
+        1
+      ],
+      [
+        3,
+        "control",
+        0
+      ],
+      [
+        4,
+        "treatment",
+        1
+      ],
+      [
+        5,
+        "control",
+        0
+      ],
+      [
+        6,
+        "treatment",
+        0
+      ],
+      [
+        7,
+        "treatment",
+        1
+      ],
+      [
+        8,
+        "control",
+        1
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT a.user_id, a.variant, CASE WHEN EXISTS (SELECT 1 FROM conversions c WHERE c.user_id = a.user_id) THEN 1 ELSE 0 END AS converted FROM assignments a WHERE a.experiment = 'checkout_v2' ORDER BY a.user_id;",
+    "hint": "A plain LEFT JOIN duplicates user 2, who converted twice; use EXISTS or aggregate.",
+    "explanation": "User 2 has two conversion rows, so a LEFT JOIN would double them. `EXISTS` answers the yes/no question without multiplying rows. The alternative is `LEFT JOIN ... GROUP BY user_id, variant` with `MAX(CASE WHEN c.user_id IS NOT NULL THEN 1 ELSE 0 END)`. Spotting fan-out is what the interviewer is checking.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-join-earn-more-than-manager",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 18,
+    "title": "Paid more than the boss",
+    "difficulty": "hard",
+    "topic": "join",
+    "prompt": "Find employees who earn more than their manager. Columns: `employee`, `manager`, ordered by `employee`.",
+    "question": "Find employees who earn more than their manager. Columns: `employee`, `manager`, ordered by `employee`.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "employee",
+      "manager"
+    ],
+    "expected": [
+      [
+        "Ivy Zhang",
+        "Gia Rossi"
+      ],
+      [
+        "Kai Nakamura",
+        "Chloe Diaz"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT e.name AS employee, m.name AS manager FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.salary > m.salary ORDER BY e.name;",
+    "hint": "Self join, then compare the two salary columns.",
+    "explanation": "After the self join each row carries both salaries, so the comparison is a simple WHERE. Ivy Zhang (95000) out-earns Gia Rossi (90000) and Kai Nakamura (130000) out-earns Chloe Diaz (125000). INNER JOIN is correct here: an employee without a manager cannot out-earn one.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-agg-orders-per-user",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 19,
+    "title": "Orders per user",
+    "difficulty": "easy",
+    "topic": "aggregate",
+    "prompt": "Count orders per user. Columns: `user_id`, `order_count`, ordered by `order_count` descending then `user_id`.",
+    "question": "Count orders per user. Columns: `user_id`, `order_count`, ordered by `order_count` descending then `user_id`.",
+    "schema": "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "user_id",
+      "order_count"
+    ],
+    "expected": [
+      [
+        1,
+        3
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        2,
+        2
+      ],
+      [
+        3,
+        1
+      ],
+      [
+        5,
+        1
+      ],
+      [
+        7,
+        1
+      ],
+      [
+        8,
+        1
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT user_id, COUNT(*) AS order_count FROM orders GROUP BY user_id ORDER BY order_count DESC, user_id;",
+    "hint": "GROUP BY user_id with COUNT(*).",
+    "explanation": "Every non-aggregated column in the SELECT must appear in the GROUP BY (SQLite is lenient, PostgreSQL is not). Sorting by the alias is allowed because ORDER BY runs after SELECT.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-agg-revenue-by-category",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 20,
+    "title": "Revenue by category",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "Total revenue (quantity times price) per product category. Columns: `category`, `revenue`, highest revenue first.",
+    "question": "Total revenue (quantity times price) per product category. Columns: `category`, `revenue`, highest revenue first.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "category",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "Electronics",
+        395.0
+      ],
+      [
+        "Stationery",
+        85.5
+      ],
+      [
+        "Home",
+        30.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT p.category, SUM(o.quantity * p.price) AS revenue FROM orders o JOIN products p ON p.id = o.product_id GROUP BY p.category ORDER BY revenue DESC;",
+    "hint": "Join first, then SUM an expression grouped by category.",
+    "explanation": "Aggregating an expression (`quantity * price`) is routine. The join must happen before the GROUP BY; the grouping key comes from the dimension table. Home has revenue 30.0 from two Water Bottle orders; the Desk Lamp contributes nothing.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-agg-avg-salary-by-dept",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 21,
+    "title": "Average salary by department",
+    "difficulty": "easy",
+    "topic": "aggregate",
+    "prompt": "Average salary per department, rounded to 2 decimal places, for departments that have employees. Columns: `department`, `avg_salary`, ordered by `avg_salary` descending.",
+    "question": "Average salary per department, rounded to 2 decimal places, for departments that have employees. Columns: `department`, `avg_salary`, ordered by `avg_salary` descending.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "department",
+      "avg_salary"
+    ],
+    "expected": [
+      [
+        "Engineering",
+        124000.0
+      ],
+      [
+        "Finance",
+        110000.0
+      ],
+      [
+        "Sales",
+        81666.67
+      ],
+      [
+        "Marketing",
+        77500.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT d.name AS department, ROUND(AVG(e.salary), 2) AS avg_salary FROM employees e JOIN departments d ON d.id = e.department_id GROUP BY d.id, d.name ORDER BY avg_salary DESC;",
+    "hint": "AVG inside ROUND, grouped by department.",
+    "explanation": "Group by the department id (unique) rather than only its name, which could in principle collide. Finance has a single employee, so its average is just that salary.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-agg-big-departments",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 22,
+    "title": "Departments with more than two people",
+    "difficulty": "easy",
+    "topic": "aggregate",
+    "prompt": "Departments with more than two employees. Columns: `department`, `headcount`, ordered by `headcount` descending.",
+    "question": "Departments with more than two employees. Columns: `department`, `headcount`, ordered by `headcount` descending.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "department",
+      "headcount"
+    ],
+    "expected": [
+      [
+        "Engineering",
+        5
+      ],
+      [
+        "Sales",
+        3
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT d.name AS department, COUNT(*) AS headcount FROM employees e JOIN departments d ON d.id = e.department_id GROUP BY d.id, d.name HAVING COUNT(*) > 2 ORDER BY headcount DESC;",
+    "hint": "HAVING filters groups; WHERE filters rows.",
+    "explanation": "WHERE runs before grouping and cannot see aggregates; HAVING runs after. Be ready to recite the logical order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-agg-big-spenders",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 23,
+    "title": "Big spenders",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "Users whose total spend (quantity times price, summed over all their orders) exceeds 100. Columns: `name`, `total_spend`, highest spend first.",
+    "question": "Users whose total spend (quantity times price, summed over all their orders) exceeds 100. Columns: `name`, `total_spend`, highest spend first.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name",
+      "total_spend"
+    ],
+    "expected": [
+      [
+        "Dan Weiss",
+        131.0
+      ],
+      [
+        "Alice Chen",
+        119.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT u.name, SUM(o.quantity * p.price) AS total_spend FROM orders o JOIN users u ON u.id = o.user_id JOIN products p ON p.id = o.product_id GROUP BY u.id, u.name HAVING SUM(o.quantity * p.price) > 100 ORDER BY total_spend DESC;",
+    "hint": "Three tables, SUM of an expression, HAVING on the sum.",
+    "explanation": "You cannot reference the alias `total_spend` in HAVING in most databases, so repeat the expression (SQLite happens to accept the alias, but write portable SQL in interviews). Alice: 80 + 24 + 15 = 119. Dan: 15 + 36 + 80 = 131.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-agg-conversion-rate-by-variant",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 24,
+    "title": "Conversion rate by variant",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "For experiment `checkout_v2`, compute per variant: the number of assigned users, the number of distinct users who converted, and the conversion rate rounded to 2 decimals. Columns: `variant`, `users`, `converters`, `conversion_rate`, ordered by `variant`.",
+    "question": "For experiment `checkout_v2`, compute per variant: the number of assigned users, the number of distinct users who converted, and the conversion rate rounded to 2 decimals. Columns: `variant`, `users`, `converters`, `conversion_rate`, ordered by `variant`.",
+    "schema": "CREATE TABLE assignments (user_id INTEGER, experiment TEXT, variant TEXT, assigned_at TEXT);\nINSERT INTO assignments VALUES\n (1,'checkout_v2','control','2024-06-01'),\n (2,'checkout_v2','treatment','2024-06-01'),\n (3,'checkout_v2','control','2024-06-02'),\n (4,'checkout_v2','treatment','2024-06-02'),\n (5,'checkout_v2','control','2024-06-03'),\n (6,'checkout_v2','treatment','2024-06-03'),\n (7,'checkout_v2','treatment','2024-06-04'),\n (8,'checkout_v2','control','2024-06-04'),\n (1,'new_banner','treatment','2024-06-05'),\n (2,'new_banner','control','2024-06-05');\n\nCREATE TABLE conversions (user_id INTEGER, converted_at TEXT, revenue REAL);\nINSERT INTO conversions VALUES\n (2,'2024-06-02',40.0),\n (4,'2024-06-03',25.5),\n (7,'2024-06-05',60.0),\n (8,'2024-06-06',15.0),\n (2,'2024-06-09',20.0);",
+    "columns": [
+      "variant",
+      "users",
+      "converters",
+      "conversion_rate"
+    ],
+    "expected": [
+      [
+        "control",
+        4,
+        1,
+        0.25
+      ],
+      [
+        "treatment",
+        4,
+        3,
+        0.75
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT a.variant, COUNT(DISTINCT a.user_id) AS users, COUNT(DISTINCT c.user_id) AS converters, ROUND(COUNT(DISTINCT c.user_id) * 1.0 / COUNT(DISTINCT a.user_id), 2) AS conversion_rate FROM assignments a LEFT JOIN conversions c ON c.user_id = a.user_id WHERE a.experiment = 'checkout_v2' GROUP BY a.variant ORDER BY a.variant;",
+    "hint": "LEFT JOIN, COUNT(DISTINCT ...) on both sides, multiply by 1.0 before dividing.",
+    "explanation": "Three things interviewers check: (1) LEFT JOIN so variants with zero conversions are not lost, (2) COUNT(DISTINCT c.user_id) so user 2's two conversions count once, (3) `* 1.0` to avoid integer division, which would give 0 for every variant. Control converts 1/4, treatment 3/4.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-agg-monthly-orders",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 25,
+    "title": "Orders per month",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "Count orders per calendar month. Columns: `month` in `YYYY-MM` format, `orders`, ordered by `month`.",
+    "question": "Count orders per calendar month. Columns: `month` in `YYYY-MM` format, `orders`, ordered by `month`.",
+    "schema": "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "month",
+      "orders"
+    ],
+    "expected": [
+      [
+        "2024-01",
+        1
+      ],
+      [
+        "2024-02",
+        2
+      ],
+      [
+        "2024-03",
+        4
+      ],
+      [
+        "2024-04",
+        3
+      ],
+      [
+        "2024-05",
+        2
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT strftime('%Y-%m', order_date) AS month, COUNT(*) AS orders FROM orders GROUP BY month ORDER BY month;",
+    "hint": "strftime('%Y-%m', date) truncates to the month.",
+    "explanation": "Truncating dates is dialect-specific: SQLite uses `strftime`, PostgreSQL uses `date_trunc('month', ...)`, BigQuery uses `DATE_TRUNC(d, MONTH)`. Say which dialect you are using and the interviewer will accept any of them.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-agg-multi-device-users",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 26,
+    "title": "Multi-device users",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "Find users who have had sessions on more than one kind of device. Columns: `user_id`, `devices` (the count of distinct devices), ordered by `user_id`.",
+    "question": "Find users who have had sessions on more than one kind of device. Columns: `user_id`, `devices` (the count of distinct devices), ordered by `user_id`.",
+    "schema": "CREATE TABLE sessions (id INTEGER PRIMARY KEY, user_id INTEGER, device TEXT, started_at TEXT);\nINSERT INTO sessions VALUES\n (1,1,'mobile','2024-05-01 09:00:00'),\n (2,1,'desktop','2024-05-01 20:30:00'),\n (3,2,'mobile','2024-05-02 08:15:00'),\n (4,3,'desktop','2024-05-02 13:45:00'),\n (5,1,'mobile','2024-05-03 07:50:00'),\n (6,4,'tablet','2024-05-03 18:05:00'),\n (7,2,'mobile','2024-05-05 09:20:00'),\n (8,5,'desktop','2024-05-06 11:00:00'),\n (9,3,'desktop','2024-05-07 14:10:00'),\n (10,2,'desktop','2024-05-08 21:40:00');",
+    "columns": [
+      "user_id",
+      "devices"
+    ],
+    "expected": [
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        2
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT user_id, COUNT(DISTINCT device) AS devices FROM sessions GROUP BY user_id HAVING COUNT(DISTINCT device) > 1 ORDER BY user_id;",
+    "hint": "COUNT(DISTINCT device) with a HAVING clause.",
+    "explanation": "COUNT(DISTINCT col) is the tool for 'how many different'. Users 1 and 2 used both mobile and desktop; user 3 used desktop twice and does not qualify.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-agg-sessions-by-device",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 27,
+    "title": "Device mix",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "For each device type, count sessions and distinct users, and compute the device's share of all sessions as a percentage rounded to 1 decimal. Columns: `device`, `sessions`, `users`, `pct_of_sessions`, ordered by `sessions` descending then `device`.",
+    "question": "For each device type, count sessions and distinct users, and compute the device's share of all sessions as a percentage rounded to 1 decimal. Columns: `device`, `sessions`, `users`, `pct_of_sessions`, ordered by `sessions` descending then `device`.",
+    "schema": "CREATE TABLE sessions (id INTEGER PRIMARY KEY, user_id INTEGER, device TEXT, started_at TEXT);\nINSERT INTO sessions VALUES\n (1,1,'mobile','2024-05-01 09:00:00'),\n (2,1,'desktop','2024-05-01 20:30:00'),\n (3,2,'mobile','2024-05-02 08:15:00'),\n (4,3,'desktop','2024-05-02 13:45:00'),\n (5,1,'mobile','2024-05-03 07:50:00'),\n (6,4,'tablet','2024-05-03 18:05:00'),\n (7,2,'mobile','2024-05-05 09:20:00'),\n (8,5,'desktop','2024-05-06 11:00:00'),\n (9,3,'desktop','2024-05-07 14:10:00'),\n (10,2,'desktop','2024-05-08 21:40:00');",
+    "columns": [
+      "device",
+      "sessions",
+      "users",
+      "pct_of_sessions"
+    ],
+    "expected": [
+      [
+        "desktop",
+        5,
+        4,
+        50.0
+      ],
+      [
+        "mobile",
+        4,
+        2,
+        40.0
+      ],
+      [
+        "tablet",
+        1,
+        1,
+        10.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT device, COUNT(*) AS sessions, COUNT(DISTINCT user_id) AS users, ROUND(100.0 * COUNT(*) / (SELECT COUNT(*) FROM sessions), 1) AS pct_of_sessions FROM sessions GROUP BY device ORDER BY sessions DESC, device;",
+    "hint": "A scalar subquery for the grand total gives the denominator.",
+    "explanation": "Share-of-total needs a denominator that ignores the grouping. Either a scalar subquery `(SELECT COUNT(*) FROM sessions)` or a window `SUM(COUNT(*)) OVER ()` works. 100.0 forces floating point division.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-agg-repeat-bulk-buyers",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 28,
+    "title": "Repeat bulk buyers",
+    "difficulty": "medium",
+    "topic": "aggregate",
+    "prompt": "Find users with at least two orders whose average order quantity is 2 or more. Columns: `user_id`, `orders`, `avg_quantity` (rounded to 2 decimals), ordered by `user_id`.",
+    "question": "Find users with at least two orders whose average order quantity is 2 or more. Columns: `user_id`, `orders`, `avg_quantity` (rounded to 2 decimals), ordered by `user_id`.",
+    "schema": "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "user_id",
+      "orders",
+      "avg_quantity"
+    ],
+    "expected": [
+      [
+        2,
+        2,
+        3.5
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT user_id, COUNT(*) AS orders, ROUND(AVG(quantity), 2) AS avg_quantity FROM orders GROUP BY user_id HAVING COUNT(*) >= 2 AND AVG(quantity) >= 2 ORDER BY user_id;",
+    "hint": "Two conditions in HAVING joined with AND.",
+    "explanation": "HAVING can combine several aggregate predicates. Bob has orders of 4 and 3 (avg 3.5); Dan has 1, 3, 1 (avg 1.67) and is excluded; Alice has 1, 2, 1 (avg 1.33) and is excluded.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-sub-above-average-salary",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 29,
+    "title": "Above-average earners",
+    "difficulty": "easy",
+    "topic": "subquery",
+    "prompt": "Return employees who earn more than the company-wide average salary. Columns: `name`, `salary`, highest first.",
+    "question": "Return employees who earn more than the company-wide average salary. Columns: `name`, `salary`, highest first.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "name",
+      "salary"
+    ],
+    "expected": [
+      [
+        "Ava Patel",
+        150000
+      ],
+      [
+        "Kai Nakamura",
+        130000
+      ],
+      [
+        "Chloe Diaz",
+        125000
+      ],
+      [
+        "Ben Liu",
+        120000
+      ],
+      [
+        "Jack Owens",
+        110000
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT name, salary FROM employees WHERE salary > (SELECT AVG(salary) FROM employees) ORDER BY salary DESC;",
+    "hint": "A scalar subquery in the WHERE clause.",
+    "explanation": "A scalar subquery returns one value and can be used anywhere a literal can. The average here is 102727.27, so five employees qualify. You cannot write `WHERE salary > AVG(salary)` directly because aggregates are not allowed in WHERE.",
+    "snack": true,
+    "xp": 10
+  },
+  {
+    "id": "sql-sub-above-category-average",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 30,
+    "title": "Pricier than the category average",
+    "difficulty": "hard",
+    "topic": "subquery",
+    "prompt": "Return products priced above the average price of their own category. Columns: `name`, `category`, `price`, ordered by `category` then `price` descending.",
+    "question": "Return products priced above the average price of their own category. Columns: `name`, `category`, `price`, ordered by `category` then `price` descending.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);",
+    "columns": [
+      "name",
+      "category",
+      "price"
+    ],
+    "expected": [
+      [
+        "Headphones",
+        "Electronics",
+        80.0
+      ],
+      [
+        "Laptop Stand",
+        "Electronics",
+        45.0
+      ],
+      [
+        "Desk Lamp",
+        "Home",
+        30.0
+      ],
+      [
+        "Pen Set",
+        "Stationery",
+        9.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT p.name, p.category, p.price FROM products p WHERE p.price > (SELECT AVG(p2.price) FROM products p2 WHERE p2.category = p.category) ORDER BY p.category, p.price DESC;",
+    "hint": "A correlated subquery: the inner query references the outer row's category.",
+    "explanation": "The inner query runs once per outer row (conceptually) and sees `p.category` from outside: that is what makes it correlated. The window-function alternative, `price > AVG(price) OVER (PARTITION BY category)`, needs a CTE because window functions cannot go in WHERE. Interviewers accept either; being able to describe both is a plus.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-sub-electronics-buyers",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 31,
+    "title": "Electronics buyers",
+    "difficulty": "medium",
+    "topic": "subquery",
+    "prompt": "Return the names of users who have bought at least one `Electronics` product. Column: `name`, ordered alphabetically.",
+    "question": "Return the names of users who have bought at least one `Electronics` product. Column: `name`, ordered alphabetically.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name"
+    ],
+    "expected": [
+      [
+        "Alice Chen"
+      ],
+      [
+        "Carla Mendes"
+      ],
+      [
+        "Dan Weiss"
+      ],
+      [
+        "Emeka Obi"
+      ],
+      [
+        "Grace Kim"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT name FROM users WHERE id IN (SELECT o.user_id FROM orders o JOIN products p ON p.id = o.product_id WHERE p.category = 'Electronics') ORDER BY name;",
+    "hint": "IN with a subquery that produces user ids.",
+    "explanation": "`IN (subquery)` naturally de-duplicates, so a user with three Electronics orders appears once. The join-based version would need DISTINCT. `EXISTS` is the third option and often the fastest on large tables.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-sub-top-earner-per-dept",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 32,
+    "title": "Top earner per department",
+    "difficulty": "medium",
+    "topic": "subquery",
+    "prompt": "Find the highest-paid employee in each department. Columns: `department`, `name`, `salary`, ordered by `department`.",
+    "question": "Find the highest-paid employee in each department. Columns: `department`, `name`, `salary`, ordered by `department`.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "department",
+      "name",
+      "salary"
+    ],
+    "expected": [
+      [
+        "Engineering",
+        "Ava Patel",
+        150000
+      ],
+      [
+        "Finance",
+        "Jack Owens",
+        110000
+      ],
+      [
+        "Marketing",
+        "Ella Brown",
+        85000
+      ],
+      [
+        "Sales",
+        "Ivy Zhang",
+        95000
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT d.name AS department, e.name, e.salary FROM employees e JOIN departments d ON d.id = e.department_id WHERE e.salary = (SELECT MAX(e2.salary) FROM employees e2 WHERE e2.department_id = e.department_id) ORDER BY d.name;",
+    "hint": "Correlated subquery computing MAX per department.",
+    "explanation": "Compare each employee's salary to the max of their own department. Ties would return several rows per department, which is often what you want; ROW_NUMBER would pick exactly one. Know both and ask the interviewer how ties should be handled.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-sub-second-highest-salary",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 33,
+    "title": "Second-highest salary",
+    "difficulty": "medium",
+    "topic": "subquery",
+    "prompt": "Return the second-highest distinct salary in the company as a single column `second_highest`.",
+    "question": "Return the second-highest distinct salary in the company as a single column `second_highest`.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "second_highest"
+    ],
+    "expected": [
+      [
+        130000
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "SELECT MAX(salary) AS second_highest FROM employees WHERE salary < (SELECT MAX(salary) FROM employees);",
+    "hint": "The max of everything below the max.",
+    "explanation": "A classic. `SELECT DISTINCT salary ... ORDER BY salary DESC LIMIT 1 OFFSET 1` also works but returns no row (instead of NULL) when there is only one salary, which some graders treat differently. The MAX-below-MAX version returns NULL in that case, which is usually what LeetCode-style questions want.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-sub-above-average-customer",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 34,
+    "title": "Above-average customers",
+    "difficulty": "hard",
+    "topic": "subquery",
+    "prompt": "Find customers whose total spend is above the average total spend per customer (counting only customers who ordered). Columns: `name`, `total_spend`, highest first.",
+    "question": "Find customers whose total spend is above the average total spend per customer (counting only customers who ordered). Columns: `name`, `total_spend`, highest first.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name",
+      "total_spend"
+    ],
+    "expected": [
+      [
+        "Dan Weiss",
+        131.0
+      ],
+      [
+        "Alice Chen",
+        119.0
+      ],
+      [
+        "Grace Kim",
+        80.0
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT u.name, t.total_spend FROM (SELECT o.user_id, SUM(o.quantity * p.price) AS total_spend FROM orders o JOIN products p ON p.id = o.product_id GROUP BY o.user_id) t JOIN users u ON u.id = t.user_id WHERE t.total_spend > (SELECT AVG(s.total_spend) FROM (SELECT SUM(o.quantity * p.price) AS total_spend FROM orders o JOIN products p ON p.id = o.product_id GROUP BY o.user_id) s) ORDER BY t.total_spend DESC;",
+    "hint": "A derived table (subquery in FROM) for per-customer spend, then compare to its average.",
+    "explanation": "Two levels of aggregation: first SUM per customer, then AVG across customers. You cannot nest `AVG(SUM(...))` in one SELECT, so the inner aggregation becomes a derived table. This is exactly the case where a CTE reads far better; interviewers will usually let you rewrite it with WITH.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-win-order-sequence",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 35,
+    "title": "Order sequence per user",
+    "difficulty": "medium",
+    "topic": "window",
+    "prompt": "Number each user's orders in date order, starting at 1. Columns: `id`, `user_id`, `order_seq`, ordered by `user_id` then `order_seq`.",
+    "question": "Number each user's orders in date order, starting at 1. Columns: `id`, `user_id`, `order_seq`, ordered by `user_id` then `order_seq`.",
+    "schema": "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "id",
+      "user_id",
+      "order_seq"
+    ],
+    "expected": [
+      [
+        1,
+        1,
+        1
+      ],
+      [
+        2,
+        1,
+        2
+      ],
+      [
+        8,
+        1,
+        3
+      ],
+      [
+        3,
+        2,
+        1
+      ],
+      [
+        10,
+        2,
+        2
+      ],
+      [
+        4,
+        3,
+        1
+      ],
+      [
+        5,
+        4,
+        1
+      ],
+      [
+        6,
+        4,
+        2
+      ],
+      [
+        11,
+        4,
+        3
+      ],
+      [
+        7,
+        5,
+        1
+      ],
+      [
+        9,
+        7,
+        1
+      ],
+      [
+        12,
+        8,
+        1
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT id, user_id, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY order_date, id) AS order_seq FROM orders ORDER BY user_id, order_seq;",
+    "hint": "ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY order_date).",
+    "explanation": "PARTITION BY restarts the numbering per user; ORDER BY inside OVER decides the sequence. Dan has two orders on the same day, so the `id` tiebreaker makes the result deterministic. Always add a tiebreaker when you number rows.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-win-salary-rank-in-dept",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 36,
+    "title": "Salary rank within department",
+    "difficulty": "medium",
+    "topic": "window",
+    "prompt": "Rank employees by salary within their department (1 = highest). Columns: `department`, `name`, `salary`, `salary_rank`, ordered by `department`, `salary_rank`, `name`.",
+    "question": "Rank employees by salary within their department (1 = highest). Columns: `department`, `name`, `salary`, `salary_rank`, ordered by `department`, `salary_rank`, `name`.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "department",
+      "name",
+      "salary",
+      "salary_rank"
+    ],
+    "expected": [
+      [
+        "Engineering",
+        "Ava Patel",
+        150000,
+        1
+      ],
+      [
+        "Engineering",
+        "Kai Nakamura",
+        130000,
+        2
+      ],
+      [
+        "Engineering",
+        "Chloe Diaz",
+        125000,
+        3
+      ],
+      [
+        "Engineering",
+        "Ben Liu",
+        120000,
+        4
+      ],
+      [
+        "Engineering",
+        "Dev Shah",
+        95000,
+        5
+      ],
+      [
+        "Finance",
+        "Jack Owens",
+        110000,
+        1
+      ],
+      [
+        "Marketing",
+        "Ella Brown",
+        85000,
+        1
+      ],
+      [
+        "Marketing",
+        "Finn Murphy",
+        70000,
+        2
+      ],
+      [
+        "Sales",
+        "Ivy Zhang",
+        95000,
+        1
+      ],
+      [
+        "Sales",
+        "Gia Rossi",
+        90000,
+        2
+      ],
+      [
+        "Sales",
+        "Hank Moore",
+        60000,
+        3
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT d.name AS department, e.name, e.salary, RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS salary_rank FROM employees e JOIN departments d ON d.id = e.department_id ORDER BY d.name, salary_rank, e.name;",
+    "hint": "RANK() OVER (PARTITION BY department ORDER BY salary DESC).",
+    "explanation": "RANK leaves gaps after ties (1, 1, 3), DENSE_RANK does not (1, 1, 2), ROW_NUMBER never ties. Interviewers ask for the difference almost every time a ranking appears, so state it unprompted.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-win-top2-per-dept",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 37,
+    "title": "Top two salaries per department",
+    "difficulty": "hard",
+    "topic": "window",
+    "prompt": "Return the two highest-paid employees in each department (include ties at the second position). Columns: `department`, `name`, `salary`, ordered by `department`, `salary` descending, `name`.",
+    "question": "Return the two highest-paid employees in each department (include ties at the second position). Columns: `department`, `name`, `salary`, ordered by `department`, `salary` descending, `name`.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "department",
+      "name",
+      "salary"
+    ],
+    "expected": [
+      [
+        "Engineering",
+        "Ava Patel",
+        150000
+      ],
+      [
+        "Engineering",
+        "Kai Nakamura",
+        130000
+      ],
+      [
+        "Finance",
+        "Jack Owens",
+        110000
+      ],
+      [
+        "Marketing",
+        "Ella Brown",
+        85000
+      ],
+      [
+        "Marketing",
+        "Finn Murphy",
+        70000
+      ],
+      [
+        "Sales",
+        "Ivy Zhang",
+        95000
+      ],
+      [
+        "Sales",
+        "Gia Rossi",
+        90000
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "WITH ranked AS (SELECT e.name, e.salary, e.department_id, DENSE_RANK() OVER (PARTITION BY e.department_id ORDER BY e.salary DESC) AS rk FROM employees e) SELECT d.name AS department, r.name, r.salary FROM ranked r JOIN departments d ON d.id = r.department_id WHERE r.rk <= 2 ORDER BY d.name, r.salary DESC, r.name;",
+    "hint": "Window functions cannot be used in WHERE; rank in a CTE, filter outside.",
+    "explanation": "The top-N-per-group pattern: compute the rank in a CTE or subquery, then filter `rk <= N`. DENSE_RANK keeps ties at position 2; ROW_NUMBER would arbitrarily drop one. Finance has one employee, so it returns only one row.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-win-day-over-day",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 38,
+    "title": "Day-over-day change",
+    "difficulty": "medium",
+    "topic": "window",
+    "prompt": "For each day, show revenue and the change from the previous day (NULL for the first day). Columns: `day`, `revenue`, `change`, ordered by `day`.",
+    "question": "For each day, show revenue and the change from the previous day (NULL for the first day). Columns: `day`, `revenue`, `change`, ordered by `day`.",
+    "schema": "CREATE TABLE daily_revenue (day TEXT, revenue INTEGER);\nINSERT INTO daily_revenue VALUES\n ('2024-07-01',120),\n ('2024-07-02',150),\n ('2024-07-03',90),\n ('2024-07-04',200),\n ('2024-07-05',170),\n ('2024-07-06',60),\n ('2024-07-07',210),\n ('2024-07-08',130);",
+    "columns": [
+      "day",
+      "revenue",
+      "change"
+    ],
+    "expected": [
+      [
+        "2024-07-01",
+        120,
+        null
+      ],
+      [
+        "2024-07-02",
+        150,
+        30
+      ],
+      [
+        "2024-07-03",
+        90,
+        -60
+      ],
+      [
+        "2024-07-04",
+        200,
+        110
+      ],
+      [
+        "2024-07-05",
+        170,
+        -30
+      ],
+      [
+        "2024-07-06",
+        60,
+        -110
+      ],
+      [
+        "2024-07-07",
+        210,
+        150
+      ],
+      [
+        "2024-07-08",
+        130,
+        -80
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT day, revenue, revenue - LAG(revenue) OVER (ORDER BY day) AS change FROM daily_revenue ORDER BY day;",
+    "hint": "LAG(revenue) OVER (ORDER BY day) gives yesterday's value.",
+    "explanation": "LAG looks back one row in the window order; LEAD looks forward. The first row has no predecessor so LAG returns NULL and the subtraction is NULL too. You can supply a default: `LAG(revenue, 1, 0)`.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-win-running-total",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 39,
+    "title": "Running total",
+    "difficulty": "medium",
+    "topic": "window",
+    "prompt": "Compute the running total of revenue by day. Columns: `day`, `revenue`, `running_total`, ordered by `day`.",
+    "question": "Compute the running total of revenue by day. Columns: `day`, `revenue`, `running_total`, ordered by `day`.",
+    "schema": "CREATE TABLE daily_revenue (day TEXT, revenue INTEGER);\nINSERT INTO daily_revenue VALUES\n ('2024-07-01',120),\n ('2024-07-02',150),\n ('2024-07-03',90),\n ('2024-07-04',200),\n ('2024-07-05',170),\n ('2024-07-06',60),\n ('2024-07-07',210),\n ('2024-07-08',130);",
+    "columns": [
+      "day",
+      "revenue",
+      "running_total"
+    ],
+    "expected": [
+      [
+        "2024-07-01",
+        120,
+        120
+      ],
+      [
+        "2024-07-02",
+        150,
+        270
+      ],
+      [
+        "2024-07-03",
+        90,
+        360
+      ],
+      [
+        "2024-07-04",
+        200,
+        560
+      ],
+      [
+        "2024-07-05",
+        170,
+        730
+      ],
+      [
+        "2024-07-06",
+        60,
+        790
+      ],
+      [
+        "2024-07-07",
+        210,
+        1000
+      ],
+      [
+        "2024-07-08",
+        130,
+        1130
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT day, revenue, SUM(revenue) OVER (ORDER BY day ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS running_total FROM daily_revenue ORDER BY day;",
+    "hint": "SUM(...) OVER (ORDER BY day) accumulates.",
+    "explanation": "An aggregate with ORDER BY in the OVER clause becomes cumulative. The default frame is RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW, which treats duplicate days as one group; spelling out ROWS is more explicit and is what you want when the order key is unique.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-win-days-to-next-order",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 40,
+    "title": "Days to next order",
+    "difficulty": "hard",
+    "topic": "window",
+    "prompt": "For each order, show the number of days until the same user's next order (NULL if there is none). Columns: `id`, `user_id`, `order_date`, `days_to_next`, ordered by `user_id`, `order_date`, `id`.",
+    "question": "For each order, show the number of days until the same user's next order (NULL if there is none). Columns: `id`, `user_id`, `order_date`, `days_to_next`, ordered by `user_id`, `order_date`, `id`.",
+    "schema": "CREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "id",
+      "user_id",
+      "order_date",
+      "days_to_next"
+    ],
+    "expected": [
+      [
+        1,
+        1,
+        "2024-01-20",
+        22
+      ],
+      [
+        2,
+        1,
+        "2024-02-11",
+        54
+      ],
+      [
+        8,
+        1,
+        "2024-04-05",
+        null
+      ],
+      [
+        3,
+        2,
+        "2024-02-15",
+        63
+      ],
+      [
+        10,
+        2,
+        "2024-04-18",
+        null
+      ],
+      [
+        4,
+        3,
+        "2024-03-01",
+        null
+      ],
+      [
+        5,
+        4,
+        "2024-03-12",
+        0
+      ],
+      [
+        6,
+        4,
+        "2024-03-12",
+        51
+      ],
+      [
+        11,
+        4,
+        "2024-05-02",
+        null
+      ],
+      [
+        7,
+        5,
+        "2024-03-30",
+        null
+      ],
+      [
+        9,
+        7,
+        "2024-04-10",
+        null
+      ],
+      [
+        12,
+        8,
+        "2024-05-09",
+        null
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT id, user_id, order_date, CAST(julianday(LEAD(order_date) OVER (PARTITION BY user_id ORDER BY order_date, id)) - julianday(order_date) AS INTEGER) AS days_to_next FROM orders ORDER BY user_id, order_date, id;",
+    "hint": "LEAD(order_date) partitioned by user, then julianday difference.",
+    "explanation": "LEAD fetches the next row's date within each user's partition. SQLite subtracts dates via `julianday`; PostgreSQL would use `next_date - order_date`. Dan's two same-day orders give 0 days, which is a good edge case to mention aloud.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-win-moving-average",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 41,
+    "title": "3-day moving average",
+    "difficulty": "hard",
+    "topic": "window",
+    "prompt": "Compute a 3-day moving average of revenue (the current day and the two before it; fewer days at the start), rounded to 2 decimals. Columns: `day`, `revenue`, `moving_avg_3d`, ordered by `day`.",
+    "question": "Compute a 3-day moving average of revenue (the current day and the two before it; fewer days at the start), rounded to 2 decimals. Columns: `day`, `revenue`, `moving_avg_3d`, ordered by `day`.",
+    "schema": "CREATE TABLE daily_revenue (day TEXT, revenue INTEGER);\nINSERT INTO daily_revenue VALUES\n ('2024-07-01',120),\n ('2024-07-02',150),\n ('2024-07-03',90),\n ('2024-07-04',200),\n ('2024-07-05',170),\n ('2024-07-06',60),\n ('2024-07-07',210),\n ('2024-07-08',130);",
+    "columns": [
+      "day",
+      "revenue",
+      "moving_avg_3d"
+    ],
+    "expected": [
+      [
+        "2024-07-01",
+        120,
+        120.0
+      ],
+      [
+        "2024-07-02",
+        150,
+        135.0
+      ],
+      [
+        "2024-07-03",
+        90,
+        120.0
+      ],
+      [
+        "2024-07-04",
+        200,
+        146.67
+      ],
+      [
+        "2024-07-05",
+        170,
+        153.33
+      ],
+      [
+        "2024-07-06",
+        60,
+        143.33
+      ],
+      [
+        "2024-07-07",
+        210,
+        146.67
+      ],
+      [
+        "2024-07-08",
+        130,
+        133.33
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT day, revenue, ROUND(AVG(revenue) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 2) AS moving_avg_3d FROM daily_revenue ORDER BY day;",
+    "hint": "AVG(...) OVER (ORDER BY day ROWS BETWEEN 2 PRECEDING AND CURRENT ROW).",
+    "explanation": "The frame clause defines the sliding window. ROWS BETWEEN 2 PRECEDING AND CURRENT ROW is three rows wide once there are enough rows; the first two days average over 1 and 2 rows. Say explicitly how you handle the warm-up period; that is the judgement call the interviewer wants to hear.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-win-first-purchase",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 42,
+    "title": "First purchase per user",
+    "difficulty": "medium",
+    "topic": "window",
+    "prompt": "Find each user's first ever order and the product they bought. Columns: `name`, `first_order_date`, `product`, ordered by `name`.",
+    "question": "Find each user's first ever order and the product they bought. Columns: `name`, `first_order_date`, `product`, ordered by `name`.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name",
+      "first_order_date",
+      "product"
+    ],
+    "expected": [
+      [
+        "Alice Chen",
+        "2024-01-20",
+        "Headphones"
+      ],
+      [
+        "Bob Okafor",
+        "2024-02-15",
+        "Notebook"
+      ],
+      [
+        "Carla Mendes",
+        "2024-03-01",
+        "Laptop Stand"
+      ],
+      [
+        "Dan Weiss",
+        "2024-03-12",
+        "Water Bottle"
+      ],
+      [
+        "Emeka Obi",
+        "2024-03-30",
+        "Smart Plug"
+      ],
+      [
+        "Grace Kim",
+        "2024-04-10",
+        "Headphones"
+      ],
+      [
+        "Hiro Tanaka",
+        "2024-05-09",
+        "Notebook"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "WITH ranked AS (SELECT o.user_id, o.order_date, o.product_id, ROW_NUMBER() OVER (PARTITION BY o.user_id ORDER BY o.order_date, o.id) AS rn FROM orders o) SELECT u.name, r.order_date AS first_order_date, p.name AS product FROM ranked r JOIN users u ON u.id = r.user_id JOIN products p ON p.id = r.product_id WHERE r.rn = 1 ORDER BY u.name;",
+    "hint": "ROW_NUMBER partitioned by user, keep rn = 1.",
+    "explanation": "First-event-per-entity is the single most common window question in analyst interviews (first purchase, first login, first session). ROW_NUMBER with a tiebreaker guarantees exactly one row per user; a GROUP BY with MIN(order_date) cannot also give you the product without another join.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-cte-best-month",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 43,
+    "title": "Best month",
+    "difficulty": "medium",
+    "topic": "cte",
+    "prompt": "Using a CTE for monthly revenue (quantity times price), return the month with the highest revenue. Columns: `month` (`YYYY-MM`), `revenue`.",
+    "question": "Using a CTE for monthly revenue (quantity times price), return the month with the highest revenue. Columns: `month` (`YYYY-MM`), `revenue`.",
+    "schema": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT, category TEXT, price REAL);\nINSERT INTO products VALUES\n (1,'Laptop Stand','Electronics',45.0),\n (2,'USB-C Cable','Electronics',12.0),\n (3,'Notebook','Stationery',6.5),\n (4,'Desk Lamp','Home',30.0),\n (5,'Headphones','Electronics',80.0),\n (6,'Pen Set','Stationery',9.0),\n (7,'Water Bottle','Home',15.0),\n (8,'Smart Plug','Electronics',25.0);\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "month",
+      "revenue"
+    ],
+    "expected": [
+      [
+        "2024-03",
+        146.0
+      ]
+    ],
+    "orderMatters": false,
+    "solution": "WITH monthly AS (SELECT strftime('%Y-%m', o.order_date) AS month, SUM(o.quantity * p.price) AS revenue FROM orders o JOIN products p ON p.id = o.product_id GROUP BY month) SELECT month, revenue FROM monthly ORDER BY revenue DESC LIMIT 1;",
+    "hint": "Aggregate in the CTE, then ORDER BY ... LIMIT 1 outside.",
+    "explanation": "A CTE names an intermediate result so the final query reads like a sentence. `LIMIT 1` is fine when you have verified there are no ties; otherwise use `WHERE revenue = (SELECT MAX(revenue) FROM monthly)`. March 2024: 45 + 15 + 36 + 50 = 146.0.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-cte-signup-cohorts",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 44,
+    "title": "Signup cohorts",
+    "difficulty": "medium",
+    "topic": "cte",
+    "prompt": "Build a cohort table: for each signup month, count the users who signed up that month and how many of them have placed at least one order. Columns: `cohort_month` (`YYYY-MM`), `signups`, `buyers`, ordered by `cohort_month`.",
+    "question": "Build a cohort table: for each signup month, count the users who signed up that month and how many of them have placed at least one order. Columns: `cohort_month` (`YYYY-MM`), `signups`, `buyers`, ordered by `cohort_month`.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "cohort_month",
+      "signups",
+      "buyers"
+    ],
+    "expected": [
+      [
+        "2023-11",
+        1,
+        1
+      ],
+      [
+        "2023-12",
+        1,
+        0
+      ],
+      [
+        "2024-01",
+        2,
+        2
+      ],
+      [
+        "2024-02",
+        1,
+        1
+      ],
+      [
+        "2024-03",
+        2,
+        2
+      ],
+      [
+        "2024-04",
+        1,
+        1
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "WITH buyers AS (SELECT DISTINCT user_id FROM orders) SELECT strftime('%Y-%m', u.signup_date) AS cohort_month, COUNT(*) AS signups, COUNT(b.user_id) AS buyers FROM users u LEFT JOIN buyers b ON b.user_id = u.id GROUP BY cohort_month ORDER BY cohort_month;",
+    "hint": "A CTE of distinct buyers, LEFT JOIN, COUNT(b.user_id) counts only matches.",
+    "explanation": "Cohort analysis starts with assigning each user to a cohort (signup month) and then measuring a behaviour. The DISTINCT CTE prevents fan-out from users with several orders; `COUNT(b.user_id)` counts only users with a match. Fatima (2023-12) signed up but never bought.",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-cte-churned-users",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 45,
+    "title": "Churned users",
+    "difficulty": "hard",
+    "topic": "cte",
+    "prompt": "A user has churned if their most recent subscription has ended (end_date is not NULL). Return churned users with the date they churned. Columns: `user_id`, `churn_date`, ordered by `user_id`.",
+    "question": "A user has churned if their most recent subscription has ended (end_date is not NULL). Return churned users with the date they churned. Columns: `user_id`, `churn_date`, ordered by `user_id`.",
+    "schema": "CREATE TABLE subscriptions (id INTEGER PRIMARY KEY, user_id INTEGER, plan TEXT, start_date TEXT, end_date TEXT, monthly_price REAL);\nINSERT INTO subscriptions VALUES\n (1,1,'basic','2023-10-01','2024-01-31',9.99),\n (2,1,'pro','2024-02-01',NULL,19.99),\n (3,2,'pro','2023-12-15','2024-03-14',19.99),\n (4,3,'basic','2024-01-01',NULL,9.99),\n (5,4,'team','2024-02-10','2024-05-09',49.99),\n (6,5,'basic','2024-03-05','2024-04-04',9.99),\n (7,5,'basic','2024-06-01',NULL,9.99),\n (8,6,'pro','2024-04-20',NULL,19.99),\n (9,7,'team','2024-01-15',NULL,49.99),\n (10,8,'basic','2023-09-01','2023-12-31',9.99);",
+    "columns": [
+      "user_id",
+      "churn_date"
+    ],
+    "expected": [
+      [
+        2,
+        "2024-03-14"
+      ],
+      [
+        4,
+        "2024-05-09"
+      ],
+      [
+        8,
+        "2023-12-31"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "WITH latest AS (SELECT user_id, plan, end_date, ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY start_date DESC) AS rn FROM subscriptions) SELECT user_id, end_date AS churn_date FROM latest WHERE rn = 1 AND end_date IS NOT NULL ORDER BY user_id;",
+    "hint": "Find each user's latest subscription with ROW_NUMBER, then check whether it ended.",
+    "explanation": "Churn must be defined on the latest subscription, not on any ended one: Alice ended basic but is active on pro, Emeka lapsed and came back. The CTE isolates 'latest row per user' so the outer query is a one-line business rule. Interviewers care that you state the definition before writing SQL.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-cte-recursive-chain",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 46,
+    "title": "Management chain",
+    "difficulty": "hard",
+    "topic": "cte",
+    "prompt": "Using a recursive CTE, list the management chain above `Dev Shah`, starting with his direct manager and ending at the top. Columns: `level` (1 = direct manager), `name`, ordered by `level`.",
+    "question": "Using a recursive CTE, list the management chain above `Dev Shah`, starting with his direct manager and ending at the top. Columns: `level` (1 = direct manager), `name`, ordered by `level`.",
+    "schema": "CREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "level",
+      "name"
+    ],
+    "expected": [
+      [
+        1,
+        "Ben Liu"
+      ],
+      [
+        2,
+        "Ava Patel"
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "WITH RECURSIVE chain AS (SELECT m.id, m.name, m.manager_id, 1 AS level FROM employees e JOIN employees m ON m.id = e.manager_id WHERE e.name = 'Dev Shah' UNION ALL SELECT m.id, m.name, m.manager_id, c.level + 1 FROM chain c JOIN employees m ON m.id = c.manager_id) SELECT level, name FROM chain ORDER BY level;",
+    "hint": "Anchor: Dev's manager. Recursive step: the manager's manager, until manager_id is NULL.",
+    "explanation": "A recursive CTE has an anchor query and a recursive member joined by UNION ALL; it repeats until the recursive part returns no rows. Dev reports to Ben, who reports to Ava, who has no manager. Hierarchies, bill-of-materials and date series are the three classic uses.",
+    "snack": false,
+    "xp": 30
+  },
+  {
+    "id": "sql-cte-payroll-concentration",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 47,
+    "title": "Payroll concentration",
+    "difficulty": "hard",
+    "topic": "cte",
+    "prompt": "For each department with employees, compute the share of its payroll earned by its top earner, rounded to 2 decimals. Return departments where that share is at least 0.40. Columns: `department`, `top_share`, ordered by `top_share` descending.",
+    "question": "For each department with employees, compute the share of its payroll earned by its top earner, rounded to 2 decimals. Return departments where that share is at least 0.40. Columns: `department`, `top_share`, ordered by `top_share` descending.",
+    "schema": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT, location TEXT);\nINSERT INTO departments VALUES\n (1,'Engineering','Seattle'),\n (2,'Marketing','New York'),\n (3,'Sales','Chicago'),\n (4,'Finance','New York'),\n (5,'Research','Seattle');\n\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT, department_id INTEGER, salary INTEGER, hire_date TEXT, manager_id INTEGER);\nINSERT INTO employees VALUES\n (1,'Ava Patel',1,150000,'2019-04-01',NULL),\n (2,'Ben Liu',1,120000,'2020-06-15',1),\n (3,'Chloe Diaz',1,125000,'2021-01-10',1),\n (4,'Dev Shah',1,95000,'2023-02-20',2),\n (5,'Ella Brown',2,85000,'2021-09-01',1),\n (6,'Finn Murphy',2,70000,'2022-11-11',5),\n (7,'Gia Rossi',3,90000,'2020-03-03',1),\n (8,'Hank Moore',3,60000,'2023-07-19',7),\n (9,'Ivy Zhang',3,95000,'2022-05-25',7),\n (10,'Jack Owens',4,110000,'2018-12-01',1),\n (11,'Kai Nakamura',1,130000,'2024-01-08',3);",
+    "columns": [
+      "department",
+      "top_share"
+    ],
+    "expected": [
+      [
+        "Finance",
+        1.0
+      ],
+      [
+        "Marketing",
+        0.55
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "WITH payroll AS (SELECT department_id, SUM(salary) AS total, MAX(salary) AS top_salary FROM employees GROUP BY department_id) SELECT d.name AS department, ROUND(p.top_salary * 1.0 / p.total, 2) AS top_share FROM payroll p JOIN departments d ON d.id = p.department_id WHERE p.top_salary * 1.0 / p.total >= 0.40 ORDER BY top_share DESC;",
+    "hint": "A CTE with SUM and MAX per department, then a ratio.",
+    "explanation": "Both the numerator and denominator come from the same grouped CTE, so no window function is needed. Finance is 1.0 (one person), Marketing 85/155 = 0.55, Sales 95/245 = 0.39 (excluded). Watch out for integer division: `* 1.0` matters.",
+    "snack": false,
+    "xp": 25
+  },
+  {
+    "id": "sql-dates-signup-to-first-order",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 48,
+    "title": "Days from signup to first order",
+    "difficulty": "medium",
+    "topic": "dates",
+    "prompt": "For each user who has ordered, compute the number of days between signup and their first order. Columns: `name`, `days_to_first_order`, ordered by `days_to_first_order` then `name`.",
+    "question": "For each user who has ordered, compute the number of days between signup and their first order. Columns: `name`, `days_to_first_order`, ordered by `days_to_first_order` then `name`.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');\n\nCREATE TABLE orders (id INTEGER PRIMARY KEY, user_id INTEGER, product_id INTEGER, quantity INTEGER, order_date TEXT);\nINSERT INTO orders VALUES\n (1,1,5,1,'2024-01-20'),\n (2,1,2,2,'2024-02-11'),\n (3,2,3,4,'2024-02-15'),\n (4,3,1,1,'2024-03-01'),\n (5,4,7,1,'2024-03-12'),\n (6,4,2,3,'2024-03-12'),\n (7,5,8,2,'2024-03-30'),\n (8,1,7,1,'2024-04-05'),\n (9,7,5,1,'2024-04-10'),\n (10,2,6,3,'2024-04-18'),\n (11,4,5,1,'2024-05-02'),\n (12,8,3,5,'2024-05-09');",
+    "columns": [
+      "name",
+      "days_to_first_order"
+    ],
+    "expected": [
+      [
+        "Dan Weiss",
+        2
+      ],
+      [
+        "Emeka Obi",
+        2
+      ],
+      [
+        "Alice Chen",
+        5
+      ],
+      [
+        "Grace Kim",
+        8
+      ],
+      [
+        "Bob Okafor",
+        12
+      ],
+      [
+        "Hiro Tanaka",
+        100
+      ],
+      [
+        "Carla Mendes",
+        102
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT u.name, CAST(julianday(MIN(o.order_date)) - julianday(u.signup_date) AS INTEGER) AS days_to_first_order FROM users u JOIN orders o ON o.user_id = u.id GROUP BY u.id, u.name ORDER BY days_to_first_order, u.name;",
+    "hint": "MIN(order_date) per user, then julianday difference.",
+    "explanation": "SQLite stores dates as text, so arithmetic needs `julianday()`. In PostgreSQL you would subtract DATE values directly; in BigQuery, `DATE_DIFF`. Carla signed up in November 2023 and first bought in March 2024 (102 days).",
+    "snack": false,
+    "xp": 20
+  },
+  {
+    "id": "sql-strings-email-domains",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 49,
+    "title": "Email domains",
+    "difficulty": "medium",
+    "topic": "strings",
+    "prompt": "Extract the email domain for each user and count users per domain. Columns: `domain`, `users`, ordered by `users` descending then `domain`.",
+    "question": "Extract the email domain for each user and count users per domain. Columns: `domain`, `users`, ordered by `users` descending then `domain`.",
+    "schema": "CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT, country TEXT, signup_date TEXT);\nINSERT INTO users VALUES\n (1,'Alice Chen','alice@gmail.com','US','2024-01-15'),\n (2,'Bob Okafor','bob@yahoo.com','CA','2024-02-03'),\n (3,'Carla Mendes','carla@gmail.com','BR','2023-11-20'),\n (4,'Dan Weiss','dan@outlook.com','US','2024-03-10'),\n (5,'Emeka Obi','emeka@gmail.com','NG','2024-03-28'),\n (6,'Fatima Noor','fatima@proton.me','GB','2023-12-05'),\n (7,'Grace Kim','grace@gmail.com','US','2024-04-02'),\n (8,'Hiro Tanaka','hiro@yahoo.com','JP','2024-01-30');",
+    "columns": [
+      "domain",
+      "users"
+    ],
+    "expected": [
+      [
+        "gmail.com",
+        4
+      ],
+      [
+        "yahoo.com",
+        2
+      ],
+      [
+        "outlook.com",
+        1
+      ],
+      [
+        "proton.me",
+        1
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT SUBSTR(email, INSTR(email, '@') + 1) AS domain, COUNT(*) AS users FROM users GROUP BY domain ORDER BY users DESC, domain;",
+    "hint": "INSTR finds the @, SUBSTR takes everything after it.",
+    "explanation": "String surgery is dialect-specific but the idea is universal: find the delimiter position, slice from the next character. PostgreSQL has `split_part(email, '@', 2)`; BigQuery has `SPLIT(email, '@')[OFFSET(1)]`. Mention LOWER() if domains could vary in case.",
+    "snack": true,
+    "xp": 15
+  },
+  {
+    "id": "sql-dates-active-subscriptions",
+    "unitId": "sql",
+    "type": "sql",
+    "order": 50,
+    "title": "Active on a given date",
+    "difficulty": "hard",
+    "topic": "dates",
+    "prompt": "Which subscriptions were active on `2024-03-01`, and how many days did each one last up to and including that date? A subscription is active if it started on or before the date and has either no end date or an end date on or after it. Columns: `id`, `user_id`, `plan`, `days_active`, ordered by `id`.",
+    "question": "Which subscriptions were active on `2024-03-01`, and how many days did each one last up to and including that date? A subscription is active if it started on or before the date and has either no end date or an end date on or after it. Columns: `id`, `user_id`, `plan`, `days_active`, ordered by `id`.",
+    "schema": "CREATE TABLE subscriptions (id INTEGER PRIMARY KEY, user_id INTEGER, plan TEXT, start_date TEXT, end_date TEXT, monthly_price REAL);\nINSERT INTO subscriptions VALUES\n (1,1,'basic','2023-10-01','2024-01-31',9.99),\n (2,1,'pro','2024-02-01',NULL,19.99),\n (3,2,'pro','2023-12-15','2024-03-14',19.99),\n (4,3,'basic','2024-01-01',NULL,9.99),\n (5,4,'team','2024-02-10','2024-05-09',49.99),\n (6,5,'basic','2024-03-05','2024-04-04',9.99),\n (7,5,'basic','2024-06-01',NULL,9.99),\n (8,6,'pro','2024-04-20',NULL,19.99),\n (9,7,'team','2024-01-15',NULL,49.99),\n (10,8,'basic','2023-09-01','2023-12-31',9.99);",
+    "columns": [
+      "id",
+      "user_id",
+      "plan",
+      "days_active"
+    ],
+    "expected": [
+      [
+        2,
+        1,
+        "pro",
+        30
+      ],
+      [
+        3,
+        2,
+        "pro",
+        78
+      ],
+      [
+        4,
+        3,
+        "basic",
+        61
+      ],
+      [
+        5,
+        4,
+        "team",
+        21
+      ],
+      [
+        9,
+        7,
+        "team",
+        47
+      ]
+    ],
+    "orderMatters": true,
+    "solution": "SELECT id, user_id, plan, CAST(julianday('2024-03-01') - julianday(start_date) AS INTEGER) + 1 AS days_active FROM subscriptions WHERE start_date <= '2024-03-01' AND (end_date IS NULL OR end_date >= '2024-03-01') ORDER BY id;",
+    "hint": "Open intervals: end_date IS NULL OR end_date >= the date.",
+    "explanation": "Point-in-time questions on interval tables always need the NULL-end case. Forgetting `end_date IS NULL` silently drops every current subscriber, which is the worst kind of bug because the query still runs. The +1 counts the start date itself as an active day; state your convention.",
+    "snack": false,
+    "xp": 25
+  }
+]

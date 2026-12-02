@@ -1,0 +1,1071 @@
+[
+  {
+    "id": "sort-incidents",
+    "unitId": "binary-search-sorting",
+    "pattern": "sorting",
+    "order": 61,
+    "title": "Reorder an incident feed",
+    "difficulty": "medium",
+    "statement": "Each incident is [severity, timestamp, label]. Return a new list ordered by decreasing severity and then increasing timestamp. Preserve arrival order when both fields tie.",
+    "examples": [
+      {
+        "input": "[[[1, 3, 'a'], [3, 8, 'b'], [3, 2, 'c']]]",
+        "output": "[[3, 2, 'c'], [3, 8, 'b'], [1, 3, 'a']]",
+        "explanation": "A higher severity wins even when its timestamp is later."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of incidents ≤ 100,000",
+      "Severity and timestamp are integers."
+    ],
+    "functionName": "sort_incidents",
+    "starter": "def sort_incidents(records):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              3,
+              "a"
+            ],
+            [
+              3,
+              8,
+              "b"
+            ],
+            [
+              3,
+              2,
+              "c"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            3,
+            2,
+            "c"
+          ],
+          [
+            3,
+            8,
+            "b"
+          ],
+          [
+            1,
+            3,
+            "a"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              3,
+              "z"
+            ],
+            [
+              1,
+              3,
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            3,
+            "z"
+          ],
+          [
+            1,
+            3,
+            "a"
+          ]
+        ]
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              0,
+              "a"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            4,
+            0,
+            "a"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2,
+              "a"
+            ],
+            [
+              1,
+              1,
+              "b"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            1,
+            1,
+            "b"
+          ],
+          [
+            1,
+            2,
+            "a"
+          ]
+        ]
+      },
+      {
+        "args": [
+          [
+            [
+              0,
+              1,
+              "a"
+            ],
+            [
+              9,
+              1,
+              "b"
+            ]
+          ]
+        ],
+        "expected": [
+          [
+            9,
+            1,
+            "b"
+          ],
+          [
+            0,
+            1,
+            "a"
+          ]
+        ]
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "A higher severity wins even when its timestamp is later.",
+      "Identical sort keys preserve order.",
+      "Empty feed."
+    ],
+    "hints": [
+      "Model the required ordering as a tuple.",
+      "Negate the field that sorts descending.",
+      "Python sorted is stable for equal keys."
+    ],
+    "solution": "def sort_incidents(records):\n    return sorted(records, key=lambda row: (-row[0], row[1]))\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "complexityOptions": [
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n²)",
+      "O(n log n)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "leaf-sum-at-depth",
+    "unitId": "trees",
+    "pattern": "trees-bfs-dfs",
+    "order": 62,
+    "title": "Sum leaf values at a target depth",
+    "difficulty": "medium",
+    "statement": "A binary tree uses array positions, with children of index i at 2*i+1 and 2*i+2. Null entries mark absent nodes, and no node appears below an absent parent. Return the sum of leaf values exactly depth edges below the root.",
+    "examples": [
+      {
+        "input": "[[9, 2, 3], 1]",
+        "output": "5",
+        "explanation": "At depth one, both children in the first case are leaves."
+      }
+    ],
+    "constraints": [
+      "0 ≤ length of nodes ≤ 100,000",
+      "Depth is a nonnegative integer."
+    ],
+    "functionName": "leaf_sum_at_depth",
+    "starter": "def leaf_sum_at_depth(nodes, depth):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            9,
+            2,
+            3
+          ],
+          1
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          [
+            1,
+            2,
+            3,
+            4
+          ],
+          1
+        ],
+        "expected": 3
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          [],
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            5
+          ],
+          0
+        ],
+        "expected": 5
+      },
+      {
+        "args": [
+          [
+            1,
+            -2,
+            null
+          ],
+          1
+        ],
+        "expected": -2
+      },
+      {
+        "args": [
+          [
+            2,
+            3
+          ],
+          2
+        ],
+        "expected": 0
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "At depth one, both children in the first case are leaves.",
+      "Root-only tree.",
+      "Negative leaf values."
+    ],
+    "hints": [
+      "Track depth during traversal.",
+      "An absent child might be out of bounds or null.",
+      "Stop descending at the target depth."
+    ],
+    "solution": "def leaf_sum_at_depth(nodes, depth):\n    def visit(index, level):\n        if index >= len(nodes) or nodes[index] is None:\n            return 0\n        left, right = 2 * index + 1, 2 * index + 2\n        leaf = all(child >= len(nodes) or nodes[child] is None for child in (left, right))\n        if level == depth:\n            return nodes[index] if leaf else 0\n        return visit(left, level + 1) + visit(right, level + 1)\n    return visit(0, 0)\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(log n)"
+    },
+    "complexityOptions": [
+      "O(log n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(n)",
+      "O(1)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "combine-batches",
+    "unitId": "heaps",
+    "pattern": "heap",
+    "order": 63,
+    "title": "Combine the smallest batches",
+    "difficulty": "medium",
+    "statement": "Combine two batches by paying the sum of their weights and replacing them with one batch of that weight. Return the minimum total cost to combine all batches.",
+    "examples": [
+      {
+        "input": "[[2, 3, 7]]",
+        "output": "17",
+        "explanation": "For 2, 3 and 7, pay 5 first and then 12."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of weights ≤ 100,000",
+      "All weights are nonnegative integers."
+    ],
+    "functionName": "combine_batches",
+    "starter": "def combine_batches(weights):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            2,
+            3,
+            7
+          ]
+        ],
+        "expected": 17
+      },
+      {
+        "args": [
+          [
+            1,
+            1,
+            1,
+            1
+          ]
+        ],
+        "expected": 8
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            10
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            0,
+            0,
+            8
+          ]
+        ],
+        "expected": 8
+      },
+      {
+        "args": [
+          [
+            6,
+            2
+          ]
+        ],
+        "expected": 8
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "For 2, 3 and 7, pay 5 first and then 12.",
+      "Single batch requires zero merges.",
+      "Weights can tie or be zero."
+    ],
+    "hints": [
+      "Batches merged early can contribute to cost repeatedly.",
+      "Merge the two lowest weights first.",
+      "Keep remaining batches in a min-heap."
+    ],
+    "solution": "from heapq import heapify, heappop, heappush\n\ndef combine_batches(weights):\n    pending = list(weights)\n    heapify(pending)\n    cost = 0\n    while len(pending) > 1:\n        combined = heappop(pending) + heappop(pending)\n        cost += combined\n        heappush(pending, combined)\n    return cost\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "complexityOptions": [
+      "O(n)",
+      "O(n²)",
+      "O(n log n)",
+      "O(1)",
+      "O(log n)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "relay-hops",
+    "unitId": "graphs",
+    "pattern": "graphs",
+    "order": 64,
+    "title": "Find the minimum relay hops",
+    "difficulty": "medium",
+    "statement": "graph[i] lists the relays that relay i can send a message to. Return the fewest directed transmissions from start to target, or -1 when no route exists.",
+    "examples": [
+      {
+        "input": "[[[1, 2], [], [3], []], 0, 3]",
+        "output": "2",
+        "explanation": "The first case reaches relay 3 through relay 2 in two hops."
+      }
+    ],
+    "constraints": [
+      "There is at least one relay.",
+      "All adjacency entries and both endpoints are valid indices."
+    ],
+    "functionName": "relay_hops",
+    "starter": "def relay_hops(graph, start, target):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [],
+            [
+              3
+            ],
+            []
+          ],
+          0,
+          3
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              0
+            ],
+            []
+          ],
+          0,
+          2
+        ],
+        "expected": -1
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          [
+            []
+          ],
+          0,
+          0
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            []
+          ],
+          1,
+          0
+        ],
+        "expected": -1
+      },
+      {
+        "args": [
+          [
+            [
+              1
+            ],
+            [
+              2
+            ],
+            [
+              0
+            ]
+          ],
+          0,
+          2
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2
+            ],
+            []
+          ],
+          0,
+          2
+        ],
+        "expected": 1
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "The first case reaches relay 3 through relay 2 in two hops.",
+      "Start equals target.",
+      "A reverse edge may be absent."
+    ],
+    "hints": [
+      "Each transmission has equal cost.",
+      "Visit nodes in increasing hop count.",
+      "Mark nodes when enqueuing so cycles cannot repeat work."
+    ],
+    "solution": "from collections import deque\n\ndef relay_hops(graph, start, target):\n    seen = {start}\n    queue = deque([(start, 0)])\n    while queue:\n        node, hops = queue.popleft()\n        if node == target:\n            return hops\n        for neighbor in graph[node]:\n            if neighbor not in seen:\n                seen.add(neighbor)\n                queue.append((neighbor, hops + 1))\n    return -1\n",
+    "complexity": {
+      "time": "O(V + E)",
+      "space": "O(V)"
+    },
+    "complexityOptions": [
+      "O(n log n)",
+      "O(V + E)",
+      "O(1)",
+      "O(log n)",
+      "O(n)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "shift-schedules",
+    "unitId": "backtracking",
+    "pattern": "backtracking",
+    "order": 65,
+    "title": "List valid short shift schedules",
+    "difficulty": "medium",
+    "statement": "Generate schedules containing exactly morning copies of M and evening copies of E, with no adjacent E. Return schedules in lexicographic order.",
+    "examples": [
+      {
+        "input": "[2, 1]",
+        "output": "['EMM', 'MEM', 'MME']",
+        "explanation": "With two M and one E, the E can go at the start, middle or end."
+      }
+    ],
+    "constraints": [
+      "Counts are nonnegative integers.",
+      "The sum of the counts is at most 16."
+    ],
+    "functionName": "shift_schedules",
+    "starter": "def shift_schedules(morning, evening):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          2,
+          1
+        ],
+        "expected": [
+          "EMM",
+          "MEM",
+          "MME"
+        ]
+      },
+      {
+        "args": [
+          1,
+          2
+        ],
+        "expected": [
+          "EME"
+        ]
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          0,
+          0
+        ],
+        "expected": [
+          ""
+        ]
+      },
+      {
+        "args": [
+          0,
+          2
+        ],
+        "expected": []
+      },
+      {
+        "args": [
+          3,
+          0
+        ],
+        "expected": [
+          "MMM"
+        ]
+      },
+      {
+        "args": [
+          0,
+          1
+        ],
+        "expected": [
+          "E"
+        ]
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "With two M and one E, the E can go at the start, middle or end.",
+      "No schedule if too many E are required.",
+      "The empty schedule is valid."
+    ],
+    "hints": [
+      "Keep a count of unused letters.",
+      "Prune an E when the previous letter is E.",
+      "Visit E before M to produce lexicographic order."
+    ],
+    "solution": "def shift_schedules(morning, evening):\n    results = []\n    path = []\n\n    def visit(m, e):\n        if not m and not e:\n            results.append(''.join(path))\n            return\n        if e and (not path or path[-1] != 'E'):\n            path.append('E')\n            visit(m, e - 1)\n            path.pop()\n        if m:\n            path.append('M')\n            visit(m - 1, e)\n            path.pop()\n\n    visit(morning, evening)\n    return results\n",
+    "complexity": {
+      "time": "O(n × 2^n)",
+      "space": "O(n) auxiliary"
+    },
+    "complexityOptions": [
+      "O(n × 2^n)",
+      "O(1)",
+      "O(log n)",
+      "O(n)",
+      "O(n log n)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "repair-savings",
+    "unitId": "dynamic-programming",
+    "pattern": "dp-1d",
+    "order": 66,
+    "title": "Schedule nonadjacent repairs",
+    "difficulty": "medium",
+    "statement": "Each entry is the expected savings from repairing that station. Adjacent stations share equipment and cannot both be selected. Return the maximum total savings, allowing an empty selection.",
+    "examples": [
+      {
+        "input": "[[5, 8, 5]]",
+        "output": "10",
+        "explanation": "In the first case, take both ends for 10 total."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of stations ≤ 100,000",
+      "Savings are signed integers."
+    ],
+    "functionName": "repair_savings",
+    "starter": "def repair_savings(savings):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            5,
+            8,
+            5
+          ]
+        ],
+        "expected": 10
+      },
+      {
+        "args": [
+          [
+            4,
+            1,
+            1,
+            4
+          ]
+        ],
+        "expected": 8
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            -3,
+            -1
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            7
+          ]
+        ],
+        "expected": 7
+      },
+      {
+        "args": [
+          [
+            1,
+            20,
+            1
+          ]
+        ],
+        "expected": 20
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "In the first case, take both ends for 10 total.",
+      "Every savings value can be negative.",
+      "A single station can be best."
+    ],
+    "hints": [
+      "At each position consider skipping it or selecting it.",
+      "Selecting it rules out the previous station.",
+      "Keep the best values for only the two most recent prefixes."
+    ],
+    "solution": "def repair_savings(savings):\n    two_back = one_back = 0\n    for value in savings:\n        two_back, one_back = one_back, max(one_back, two_back + value)\n    return one_back\n",
+    "complexity": {
+      "time": "O(n)",
+      "space": "O(1)"
+    },
+    "complexityOptions": [
+      "O(1)",
+      "O(log n)",
+      "O(n log n)",
+      "O(n²)",
+      "O(n)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "warehouse-routes",
+    "unitId": "dynamic-programming",
+    "pattern": "dp-2d",
+    "order": 67,
+    "title": "Count open warehouse routes",
+    "difficulty": "medium",
+    "statement": "Move from the upper-left to lower-right cell of a rectangular grid, taking only right or down steps. True cells are blocked. Return the number of routes.",
+    "examples": [
+      {
+        "input": "[[[False, False], [False, False]]]",
+        "output": "2",
+        "explanation": "An open 2×2 grid allows right-down and down-right."
+      }
+    ],
+    "constraints": [
+      "Grid has 1–100 rows and 1–100 columns.",
+      "Each cell is a boolean."
+    ],
+    "functionName": "warehouse_routes",
+    "starter": "def warehouse_routes(blocked):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              false,
+              false
+            ],
+            [
+              false,
+              false
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            [
+              false,
+              true
+            ],
+            [
+              false,
+              false
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          [
+            [
+              true
+            ]
+          ]
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            [
+              false
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            [
+              false,
+              false,
+              false
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            [
+              false,
+              false,
+              false
+            ],
+            [
+              false,
+              true,
+              false
+            ],
+            [
+              false,
+              false,
+              true
+            ]
+          ]
+        ],
+        "expected": 0
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "An open 2×2 grid allows right-down and down-right.",
+      "Blocked start or finish.",
+      "Only one row."
+    ],
+    "hints": [
+      "A cell receives paths from above and left.",
+      "Blocked cells receive zero paths.",
+      "The previous row can be overwritten from left to right."
+    ],
+    "solution": "def warehouse_routes(blocked):\n    ways = [0] * len(blocked[0])\n    ways[0] = 1\n    for row in blocked:\n        for column, is_blocked in enumerate(row):\n            if is_blocked:\n                ways[column] = 0\n            elif column:\n                ways[column] += ways[column - 1]\n    return ways[-1]\n",
+    "complexity": {
+      "time": "O(rows × cols)",
+      "space": "O(cols)"
+    },
+    "complexityOptions": [
+      "O(log n)",
+      "O(n)",
+      "O(n log n)",
+      "O(rows × cols)",
+      "O(1)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  },
+  {
+    "id": "rooms-needed",
+    "unitId": "tries-intervals-bits",
+    "pattern": "tries-intervals-bits",
+    "order": 68,
+    "title": "Count simultaneous room reservations",
+    "difficulty": "medium",
+    "statement": "Each reservation is a half-open range [start, end). Return the minimum number of rooms needed. A room can accept a new booking exactly when its previous booking ends.",
+    "examples": [
+      {
+        "input": "[[[0, 5], [2, 6], [6, 8]]]",
+        "output": "2",
+        "explanation": "The first two reservations overlap."
+      }
+    ],
+    "constraints": [
+      "0 ≤ number of reservations ≤ 100,000",
+      "For every reservation, start < end."
+    ],
+    "functionName": "rooms_needed",
+    "starter": "def rooms_needed(reservations):\n    pass\n",
+    "tests": [
+      {
+        "args": [
+          [
+            [
+              0,
+              5
+            ],
+            [
+              2,
+              6
+            ],
+            [
+              6,
+              8
+            ]
+          ]
+        ],
+        "expected": 2
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              4
+            ],
+            [
+              4,
+              7
+            ]
+          ]
+        ],
+        "expected": 1
+      }
+    ],
+    "hiddenTests": [
+      {
+        "args": [
+          []
+        ],
+        "expected": 0
+      },
+      {
+        "args": [
+          [
+            [
+              4,
+              5
+            ]
+          ]
+        ],
+        "expected": 1
+      },
+      {
+        "args": [
+          [
+            [
+              1,
+              8
+            ],
+            [
+              1,
+              4
+            ],
+            [
+              1,
+              3
+            ]
+          ]
+        ],
+        "expected": 3
+      },
+      {
+        "args": [
+          [
+            [
+              5,
+              7
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              2,
+              3
+            ],
+            [
+              6,
+              9
+            ]
+          ]
+        ],
+        "expected": 3
+      }
+    ],
+    "unordered": false,
+    "edgeCaseIdeas": [
+      "The first two reservations overlap.",
+      "Reservations that only touch.",
+      "Same starting time."
+    ],
+    "hints": [
+      "Track how many bookings are active.",
+      "Sort start and end events by time.",
+      "When timestamps tie, process ends before starts."
+    ],
+    "solution": "def rooms_needed(reservations):\n    events = []\n    for start, end in reservations:\n        events.append((start, 1))\n        events.append((end, -1))\n    active = peak = 0\n    for _, change in sorted(events):\n        active += change\n        peak = max(peak, active)\n    return peak\n",
+    "complexity": {
+      "time": "O(n log n)",
+      "space": "O(n)"
+    },
+    "complexityOptions": [
+      "O(n)",
+      "O(n²)",
+      "O(n log n)",
+      "O(1)",
+      "O(log n)"
+    ],
+    "leetcodeUrl": "",
+    "videoUrl": "",
+    "clarifyingQuestions": [
+      "Which input cases should this function support?"
+    ]
+  }
+]

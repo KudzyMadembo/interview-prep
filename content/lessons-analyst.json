@@ -1,0 +1,80 @@
+[
+  {
+    "id": "sql-worked-lesson",
+    "unitId": "sql",
+    "order": 1,
+    "title": "Set the row grain before writing a query",
+    "summary": "Define what one output row represents. If the task asks for one row per customer, grouping by order ID changes the grain. Before joining, check whether the key is unique on each side. A one-to-many join can multiply a customer-level metric.",
+    "keyPoints": [
+      "Define what one output row represents. If the task asks for one row per customer, grouping by order ID changes the grain. Before joining, check whether the key is unique on each side. A one-to-many join can multiply a customer-level metric.",
+      "A grouped aggregate collapses rows. A window function preserves rows and adds a value computed over a partition. For example, rank orders within a customer using ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC). The second key makes ties deterministic."
+    ],
+    "body": "Define what one output row represents. If the task asks for one row per customer, grouping by order ID changes the grain. Before joining, check whether the key is unique on each side. A one-to-many join can multiply a customer-level metric.\n\nA grouped aggregate collapses rows. A window function preserves rows and adds a value computed over a partition. For example, rank orders within a customer using ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC, id DESC). The second key makes ties deterministic.\n\n## Practice\n\nFind the latest order per customer. Hand-check a customer with two orders at the same timestamp and one with no orders.",
+    "resources": []
+  },
+  {
+    "id": "statistics-probability-worked-lesson",
+    "unitId": "statistics-probability",
+    "order": 1,
+    "title": "Separate observed variation from uncertainty",
+    "summary": "Standard deviation measures spread among observations. Standard error measures the uncertainty of an estimator under its sampling assumptions. For independent observations, the standard error of the sample mean is approximately the sample standard deviation divided by the square root of sample size.",
+    "keyPoints": [
+      "Standard deviation measures spread among observations. Standard error measures the uncertainty of an estimator under its sampling assumptions. For independent observations, the standard error of the sample mean is approximately the sample standard deviation divided by the square root of sample size.",
+      "A frequentist confidence procedure aims to cover the true value at its stated rate across repeated samples. Check for dependence, skew, selection bias and missing values before trusting an interval. Increasing sample size narrows sampling uncertainty but leaves systematic bias in place."
+    ],
+    "body": "Standard deviation measures spread among observations. Standard error measures the uncertainty of an estimator under its sampling assumptions. For independent observations, the standard error of the sample mean is approximately the sample standard deviation divided by the square root of sample size.\n\nA frequentist confidence procedure aims to cover the true value at its stated rate across repeated samples. Check for dependence, skew, selection bias and missing values before trusting an interval. Increasing sample size narrows sampling uncertainty but leaves systematic bias in place.\n\n## Practice\n\nCompare two samples of sizes 100 and 400 with equal sample standard deviations. Estimate the ratio of their standard errors and explain one assumption.",
+    "resources": []
+  },
+  {
+    "id": "experimentation-ab-worked-lesson",
+    "unitId": "experimentation-ab",
+    "order": 1,
+    "title": "Design an experiment before looking at outcomes",
+    "summary": "Choose the treatment, randomization unit, primary outcome, guardrails and minimum effect worth detecting. For a checkout interface, randomize by user to keep repeated visits in the same group. Specify how long to run and how to handle users who never see checkout.",
+    "keyPoints": [
+      "Choose the treatment, randomization unit, primary outcome, guardrails and minimum effect worth detecting. For a checkout interface, randomize by user to keep repeated visits in the same group. Specify how long to run and how to handle users who never see checkout.",
+      "Check the assignment ratio and instrumentation before interpreting lift. Compare cohorts using the planned analysis and report absolute effect, relative effect and uncertainty. Repeatedly checking significance and stopping early requires a sequential design."
+    ],
+    "body": "Choose the treatment, randomization unit, primary outcome, guardrails and minimum effect worth detecting. For a checkout interface, randomize by user to keep repeated visits in the same group. Specify how long to run and how to handle users who never see checkout.\n\nCheck the assignment ratio and instrumentation before interpreting lift. Compare cohorts using the planned analysis and report absolute effect, relative effect and uncertainty. Repeatedly checking significance and stopping early requires a sequential design.\n\n## Practice\n\nConversion moves from 8% to 9%. State absolute and relative lift, then name a guardrail that might change your recommendation.",
+    "resources": []
+  },
+  {
+    "id": "pandas-worked-lesson",
+    "unitId": "pandas",
+    "order": 1,
+    "title": "Make joins and missing values explicit",
+    "summary": "Decide which keys identify each observation. Use merge(validate=\"many_to_one\") when every event may match one row in a lookup table. Check unmatched keys and compare row counts before and after the merge.",
+    "keyPoints": [
+      "Decide which keys identify each observation. Use merge(validate=\"many_to_one\") when every event may match one row in a lookup table. Check unmatched keys and compare row counts before and after the merge.",
+      "Missing values can mean unknown, unrecorded, or inapplicable. Inspect missingness by group before filling it. A missing refund is only equivalent to zero when the data contract says so. Use groupby with explicit aggregation names to make the output grain readable."
+    ],
+    "body": "Decide which keys identify each observation. Use merge(validate=\"many_to_one\") when every event may match one row in a lookup table. Check unmatched keys and compare row counts before and after the merge.\n\nMissing values can mean unknown, unrecorded, or inapplicable. Inspect missingness by group before filling it. A missing refund is only equivalent to zero when the data contract says so. Use groupby with explicit aggregation names to make the output grain readable.\n\n## Practice\n\nJoin purchase rows to a product lookup, detect unknown products, and compute revenue by category without discarding unmatched purchases silently.",
+    "resources": []
+  },
+  {
+    "id": "metrics-product-sense-worked-lesson",
+    "unitId": "metrics-product-sense",
+    "order": 1,
+    "title": "Define a metric before explaining movement",
+    "summary": "Specify the eligible population, event, time window and unit. For day-seven retention, define when the cohort starts, what counts as return activity, and whether day seven means a calendar day or a 24-hour interval. Exclude cohorts that have not had a full observation window.",
+    "keyPoints": [
+      "Specify the eligible population, event, time window and unit. For day-seven retention, define when the cohort starts, what counts as return activity, and whether day seven means a calendar day or a 24-hour interval. Exclude cohorts that have not had a full observation window.",
+      "When a metric changes, check instrumentation and cohort composition first. Compare within device, acquisition channel or geography to see whether an overall trend reflects changed behavior or a shift toward a different population."
+    ],
+    "body": "Specify the eligible population, event, time window and unit. For day-seven retention, define when the cohort starts, what counts as return activity, and whether day seven means a calendar day or a 24-hour interval. Exclude cohorts that have not had a full observation window.\n\nWhen a metric changes, check instrumentation and cohort composition first. Compare within device, acquisition channel or geography to see whether an overall trend reflects changed behavior or a shift toward a different population.\n\n## Practice\n\nOverall retention fell after an acquisition campaign. Outline checks that distinguish weaker retention within channels from a change in channel mix.",
+    "resources": []
+  },
+  {
+    "id": "case-studies-storytelling-worked-lesson",
+    "unitId": "case-studies-storytelling",
+    "order": 1,
+    "title": "Turn analysis into a decision",
+    "summary": "Restate the decision and identify the audience. A product lead asking why orders fell may need to decide where to investigate first. Decompose orders into eligible visits, conversion and completed checkouts so you can locate the change before proposing causes.",
+    "keyPoints": [
+      "Restate the decision and identify the audience. A product lead asking why orders fell may need to decide where to investigate first. Decompose orders into eligible visits, conversion and completed checkouts so you can locate the change before proposing causes.",
+      "Present magnitude, comparison period and strongest supporting evidence. Say what remains uncertain and propose one action that can resolve it. For an observational finding, describe plausible confounders and the check or experiment you would run next."
+    ],
+    "body": "Restate the decision and identify the audience. A product lead asking why orders fell may need to decide where to investigate first. Decompose orders into eligible visits, conversion and completed checkouts so you can locate the change before proposing causes.\n\nPresent magnitude, comparison period and strongest supporting evidence. Say what remains uncertain and propose one action that can resolve it. For an observational finding, describe plausible confounders and the check or experiment you would run next.\n\n## Practice\n\nOrders are down 10% while visits are flat. Give a concise update that names the next breakdown and one plausible alternative explanation.",
+    "resources": []
+  }
+]

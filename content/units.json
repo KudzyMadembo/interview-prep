@@ -1,0 +1,301 @@
+[
+  {
+    "id": "arrays-strings",
+    "order": 1,
+    "track": "core",
+    "title": "Arrays and strings",
+    "week": 1,
+    "icon": "🧱",
+    "pillar": "ds",
+    "summary": "The baseline structure everything else is judged against: indexing, in-place swaps, prefix sums, and why strings need care in Python.",
+    "mupiwa": "Knowing the main data structures and what the use cases are. When you are given a problem, the expectation is that you solve it using the right data structure."
+  },
+  {
+    "id": "big-o-analysis",
+    "order": 2,
+    "track": "core",
+    "title": "Big-O and algorithm analysis",
+    "week": 1,
+    "icon": "📈",
+    "pillar": "algo",
+    "summary": "Read code and state its time and space complexity, then reason about what happens at a million or a billion rows.",
+    "mupiwa": "Algorithm analysis will come up in every interview: state the runtime and space complexity and explain how it behaves at scale, at a million or a billion rows."
+  },
+  {
+    "id": "hashing",
+    "order": 3,
+    "track": "core",
+    "title": "Hashing: maps and sets",
+    "week": 1,
+    "icon": "🗂️",
+    "pillar": "ds",
+    "summary": "Trade memory for O(1) lookups. The single most common way to turn a brute-force O(n^2) into O(n).",
+    "mupiwa": "Knowing the main data structures and what the use cases are. When you are given a problem, the expectation is that you solve it using the right data structure."
+  },
+  {
+    "id": "interview-conduct",
+    "order": 4,
+    "track": "core",
+    "title": "Interview conduct",
+    "week": 1,
+    "icon": "🎙️",
+    "pillar": "conduct",
+    "summary": "The habits that get graded: clarify first, plan aloud, test with breaking cases, state complexity.",
+    "mupiwa": "Clarify before solving, think aloud and explain trade-offs, test with cases that break it, then state complexity."
+  },
+  {
+    "id": "two-pointers-sliding-window",
+    "order": 5,
+    "track": "core",
+    "title": "Two pointers and sliding window",
+    "week": 1,
+    "icon": "↔️",
+    "pillar": "algo",
+    "summary": "Walk an array from both ends or keep a moving window to replace nested loops."
+  },
+  {
+    "id": "stacks-queues",
+    "order": 6,
+    "track": "core",
+    "title": "Stacks and queues",
+    "week": 1,
+    "icon": "📚",
+    "pillar": "ds",
+    "summary": "LIFO and FIFO, monotonic stacks, and the problems that scream 'use a stack'.",
+    "mupiwa": "Knowing the main data structures and what the use cases are. When you are given a problem, the expectation is that you solve it using the right data structure."
+  },
+  {
+    "id": "linked-lists",
+    "order": 7,
+    "track": "core",
+    "title": "Linked lists",
+    "week": 2,
+    "icon": "🔗",
+    "pillar": "ds",
+    "summary": "Pointer manipulation, fast and slow runners, reversal and merging without losing nodes."
+  },
+  {
+    "id": "binary-search-sorting",
+    "order": 8,
+    "track": "core",
+    "title": "Binary search and sorting",
+    "week": 2,
+    "icon": "🔍",
+    "pillar": "algo",
+    "summary": "Halve the search space, know the sort you get for free, and when to sort first."
+  },
+  {
+    "id": "trees",
+    "order": 9,
+    "track": "core",
+    "title": "Trees and BSTs",
+    "week": 2,
+    "icon": "🌳",
+    "pillar": "ds",
+    "summary": "Recursion made visible: DFS and BFS traversals, depth, diameter, BST invariants."
+  },
+  {
+    "id": "heaps",
+    "order": 10,
+    "track": "core",
+    "title": "Heaps and priority queues",
+    "week": 3,
+    "icon": "⛰️",
+    "pillar": "ds",
+    "summary": "Top-k, k-way merge and scheduling problems with heapq."
+  },
+  {
+    "id": "graphs",
+    "order": 11,
+    "track": "core",
+    "title": "Graphs",
+    "week": 3,
+    "icon": "🕸️",
+    "pillar": "ds",
+    "summary": "Adjacency lists, BFS and DFS, connected components, topological sort, shortest paths."
+  },
+  {
+    "id": "resume-star",
+    "order": 12,
+    "track": "core",
+    "title": "Resume defence and STAR",
+    "week": 3,
+    "icon": "📄",
+    "pillar": "resume",
+    "summary": "Every project explainable in depth with scale numbers, plus STAR stories ready to tell.",
+    "mupiwa": "The resume will be grilled. Every project must be explainable in depth, with scale numbers and an answer to 'make it work for 100 million users'."
+  },
+  {
+    "id": "backtracking",
+    "order": 13,
+    "track": "core",
+    "title": "Backtracking",
+    "week": 4,
+    "icon": "🔙",
+    "pillar": "algo",
+    "summary": "Build candidates incrementally and undo: subsets, permutations, combination sums."
+  },
+  {
+    "id": "dynamic-programming",
+    "order": 14,
+    "track": "core",
+    "title": "Dynamic programming",
+    "week": 4,
+    "icon": "🧮",
+    "pillar": "algo",
+    "summary": "Overlapping subproblems: memoise top-down, tabulate bottom-up, 1-D then 2-D."
+  },
+  {
+    "id": "tries-intervals-bits",
+    "order": 15,
+    "track": "core",
+    "title": "Tries, intervals and bit tricks",
+    "week": 5,
+    "icon": "🧩",
+    "pillar": "algo",
+    "summary": "Lighter topics that still show up: prefix trees, merging intervals, bit manipulation."
+  },
+  {
+    "id": "sdlc",
+    "order": 16,
+    "track": "core",
+    "title": "Software development lifecycle",
+    "week": 5,
+    "icon": "🔄",
+    "pillar": "sdlc",
+    "summary": "Requirements, Agile, Git and PRs, code review, testing pyramid, CI/CD, deployment, monitoring, docs."
+  },
+  {
+    "id": "ai-tools",
+    "order": 17,
+    "track": "core",
+    "title": "AI coding tools",
+    "week": 6,
+    "icon": "🤖",
+    "pillar": "ai",
+    "summary": "Using Copilot, Claude Code and Cursor well, and talking about them credibly in interviews.",
+    "mupiwa": "Be familiar with AI coding tools such as Copilot and Claude Code."
+  },
+  {
+    "id": "company-prep",
+    "order": 18,
+    "track": "core",
+    "title": "Company-specific prep",
+    "week": 7,
+    "icon": "🏢",
+    "pillar": "company",
+    "summary": "Google, Meta, Amazon (Leadership Principles), Microsoft, Apple and the Fortune 500: process, style, what each grades."
+  },
+  {
+    "id": "system-design-fundamentals",
+    "order": 19,
+    "track": "developer",
+    "title": "System design fundamentals",
+    "week": 3,
+    "icon": "🏗️",
+    "pillar": "design",
+    "summary": "Load balancers, caches, databases, queues, CDNs, and a framework for a 40-minute design answer.",
+    "mupiwa": "High-level system design: the core components, how they fit together, and the ability to go deeper on one part. Example: design a URL shortener."
+  },
+  {
+    "id": "testing-debugging",
+    "order": 20,
+    "track": "developer",
+    "title": "Testing and debugging",
+    "week": 5,
+    "icon": "🧪",
+    "pillar": "testing",
+    "summary": "Unit, integration and end-to-end tests, TDD, reading stack traces, bisecting bugs."
+  },
+  {
+    "id": "design-worked-examples",
+    "order": 21,
+    "track": "developer",
+    "title": "System design worked examples",
+    "week": 5,
+    "icon": "📐",
+    "pillar": "design",
+    "summary": "URL shortener, rate limiter, news feed, chat, file storage: full walkthroughs with deep dives.",
+    "mupiwa": "High-level system design: the core components, how they fit together, and the ability to go deeper on one part. Example: design a URL shortener."
+  },
+  {
+    "id": "oop-low-level-design",
+    "order": 22,
+    "track": "developer",
+    "title": "OOP and low-level design",
+    "week": 6,
+    "icon": "🧬",
+    "pillar": "oop",
+    "summary": "Classes, interfaces, SOLID in plain language, and designing a parking lot or a library system."
+  },
+  {
+    "id": "computing-basics",
+    "order": 23,
+    "track": "developer",
+    "title": "Computing basics",
+    "week": 6,
+    "icon": "💻",
+    "pillar": "computing",
+    "summary": "Processes and threads, memory, networking basics, HTTP, databases and indexes at a glance."
+  },
+  {
+    "id": "sql",
+    "order": 24,
+    "track": "analyst",
+    "title": "SQL from SELECT to window functions",
+    "week": 1,
+    "icon": "🗄️",
+    "pillar": "sql",
+    "summary": "Joins, aggregates, subqueries, CTEs, window functions. Run everything in the browser."
+  },
+  {
+    "id": "statistics-probability",
+    "order": 25,
+    "track": "analyst",
+    "title": "Statistics and probability",
+    "week": 3,
+    "icon": "🎲",
+    "pillar": "stats",
+    "summary": "Distributions, expectation, variance, conditional probability, Bayes, confidence intervals, hypothesis tests."
+  },
+  {
+    "id": "experimentation-ab",
+    "order": 26,
+    "track": "analyst",
+    "title": "Experimentation and A/B testing",
+    "week": 5,
+    "icon": "🧪",
+    "pillar": "experiments",
+    "summary": "Designing an experiment, sample size, p-values and their traps, reading results honestly."
+  },
+  {
+    "id": "pandas",
+    "order": 27,
+    "track": "analyst",
+    "title": "Pandas and data wrangling",
+    "week": 5,
+    "icon": "🐼",
+    "pillar": "pandas",
+    "summary": "Group-by, merges, reshaping, missing data, and the SQL-to-pandas mapping."
+  },
+  {
+    "id": "metrics-product-sense",
+    "order": 28,
+    "track": "analyst",
+    "title": "Metrics and product sense",
+    "week": 6,
+    "icon": "📊",
+    "pillar": "metrics",
+    "summary": "Define a north-star metric, diagnose a drop, pick guardrails, and argue with data."
+  },
+  {
+    "id": "case-studies-storytelling",
+    "order": 29,
+    "track": "analyst",
+    "title": "Case studies and storytelling",
+    "week": 7,
+    "icon": "🗣️",
+    "pillar": "cases",
+    "summary": "Structure an analytics case, present findings in three minutes, and handle pushback."
+  }
+]

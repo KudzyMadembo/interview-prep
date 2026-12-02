@@ -1,0 +1,663 @@
+[
+  {
+    "id": "sd-interview-and-framework",
+    "unitId": "system-design-fundamentals",
+    "order": 1,
+    "title": "What the design interview is, and a 40-minute framework",
+    "summary": "A design interview gives you a vague prompt and a whiteboard. The grade is for how you scope, draw the main boxes, follow the data, and go deep on one bottleneck. A fixed six-step framework stops you freezing and makes the clock work for you.",
+    "keyPoints": [
+      "You lead the conversation. Clarify before you draw anything.",
+      "Six steps: requirements, estimates, API, high-level design, deep dive, trade-offs.",
+      "Budget the 40 minutes: roughly 5 / 3 / 3 / 12 / 12 / 5.",
+      "Breadth first, then depth where the interviewer steers you.",
+      "There is no single right answer; the grade is for reasoning and trade-offs."
+    ],
+    "body": "## What is actually being graded\n\nA system design interview is not a test of whether you have built Twitter. It is a 40 to 60 minute conversation that starts with a deliberately vague prompt (\"design a URL shortener\", \"design a news feed\") and watches how you turn it into a concrete, defensible plan. The mentor who prompted this course put it well: they want the core components, how they fit together, and the ability to go deeper on one part when asked.\n\nInterviewers are scoring four things. **Scoping**: did you ask what the system must do and for how many people before drawing? **Structure**: can you name the standard building blocks and connect them so data flows end to end? **Depth**: when they poke one piece (how do you make the IDs unique? what if the cache dies?), can you reason instead of guess? **Trade-offs**: do you present choices as choices, with a cost, rather than as the only way?\n\nNew graduates often fail by doing one of two things: drawing a single box labelled \"server\" and \"database\" and stopping, or diving straight into Kafka and consistent hashing for a system with a thousand users. The framework below protects you from both.\n\n## The six steps and the clock\n\nTreat the 40 minutes as a budget. Write the step names on the board at the start; interviewers like seeing a plan, and it lets you say \"I will come back to that in the deep dive\" without losing credit.\n\n1. **Requirements (about 5 minutes).** Split them into *functional* (what it does: shorten a URL, redirect, maybe expiry and custom aliases) and *non-functional* (how well: how many users, read or write heavy, latency target, availability versus consistency). Ask, do not assume. \"Make Facebook\" is unanswerable; \"let users upload a photo and show it to their followers\" is a design.\n2. **Estimates (about 3 minutes).** Users per day, requests per second, storage per year. Round aggressively. The point is to know whether you are building for one machine or a thousand.\n3. **API (about 3 minutes).** Two to four endpoints with their inputs and outputs. `POST /urls {longUrl} -> {shortUrl}` and `GET /{code} -> 302` is a complete API for a shortener.\n4. **High-level design (about 12 minutes).** Draw client, load balancer, stateless application servers, database, cache, and whichever extras the requirements demand (object storage, queue, CDN). Walk one request through the diagram for each endpoint, out loud.\n5. **Deep dive (about 12 minutes).** Pick the hardest part, or let the interviewer pick, and go properly deep: ID generation, hot keys, fan-out, consistency of a counter. This is where senior-sounding answers come from.\n6. **Bottlenecks and trade-offs (about 5 minutes).** Single points of failure, what breaks at 10x traffic, what you would monitor, and what you deliberately left simple.\n\n## Habits that make it go well\n\nTalk while you draw. Silence reads as being stuck. Narrate: \"I am putting a cache here because reads are a hundred times more common than writes.\"\n\nAnchor every choice to a requirement. \"Because we need the redirect under 100 ms, I am caching hot codes in memory\" is a graded answer. \"I will use Redis\" alone is not.\n\nWhen you do not know, reason from first principles rather than bluffing. \"I have not used Cassandra, but a wide-column store that partitions by key would fit because our access pattern is always by code\" is a strong answer from a new graduate.\n\nKeep a list of things you parked. If the interviewer interrupts with a question, answer it, then say \"returning to the API\" and carry on.\n\n## In the interview\n\nOpen by restating the prompt in your own words and asking three to five clarifying questions, then write the six step headings on the board. Spend the first ten minutes on requirements, numbers and the API even if it feels slow; it earns the right to say \"given 10,000 reads per second, we need a cache\". When the interviewer pushes on one component, treat it as the deep dive and go as far as you can, presenting at least two options and the reason you prefer one. Finish by naming the weakest point of your design yourself, before they do.",
+    "resources": [
+      {
+        "title": "Hello Interview: System design in a hurry (introduction)",
+        "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/introduction",
+        "type": "course",
+        "free": true
+      },
+      {
+        "title": "Hello Interview: Delivery framework",
+        "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/delivery",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer: How to approach a system design interview question",
+        "url": "https://github.com/donnemartin/system-design-primer#how-to-approach-a-system-design-interview-question",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-building-blocks",
+    "unitId": "system-design-fundamentals",
+    "order": 2,
+    "title": "Building blocks: load balancer, cache, CDN, queue, database",
+    "summary": "Ten boxes draw almost every system. Learn what each one is for, where it sits in the request path, and the one trade-off it introduces, and you can assemble a credible high-level design for any prompt.",
+    "keyPoints": [
+      "Client -> DNS -> load balancer -> stateless app servers -> database is the skeleton.",
+      "Cache in front of the database for hot reads; invalidation is the hard part.",
+      "CDN pushes static content to edge servers near users.",
+      "Queue plus workers move slow work off the request path.",
+      "Replication scales reads and gives failover; sharding scales writes and storage.",
+      "Pick SQL by default; pick NoSQL for a stated reason."
+    ],
+    "body": "## The skeleton\n\nEvery web-scale system starts from the same spine: a **client** resolves a hostname through **DNS**, hits a **load balancer**, which forwards to one of several **application servers**, which read and write a **database**. If you can draw that from memory you can begin any design. Everything below is about what you add when the skeleton creaks.\n\n## Load balancer\n\nA load balancer spreads incoming requests across many identical servers. It lets you add machines (horizontal scaling) instead of buying a bigger one (vertical scaling, which has a ceiling and a single point of failure). Common algorithms are round robin, least connections, and hashing on a client attribute for stickiness. For a load balancer to work well, servers should be **stateless**: session data lives in a shared store (database or cache), not in server memory, so any server can serve any request. Mention that the balancer itself is replicated, otherwise you have just moved the single point of failure.\n\n## Cache\n\nA cache is a fast in-memory store (Redis, Memcached) that sits between servers and the database. The usual pattern is **cache-aside**: look in the cache; on a miss read the database and write the result into the cache with a time-to-live. Caches turn a 10 ms disk read into a 0.1 ms memory read and absorb the read load that would otherwise flatten the database. The costs: stale data (hence TTLs or explicit invalidation on write), extra memory, and the \"thundering herd\" when a hot key expires and a thousand requests hit the database at once. Caches are the right answer whenever reads greatly outnumber writes and slightly stale data is acceptable.\n\n## CDN\n\nA content delivery network caches static assets (images, video, JavaScript, CSS) on edge servers geographically near users. It cuts latency by hundreds of milliseconds and takes most bandwidth off your origin. Dynamic, personalised responses do not belong on a CDN. In a photo-sharing design the CDN is the view path for every image.\n\n## Object storage\n\nFiles do not go in the database. Put them in an object store (S3-style), and store only the key or URL in the database. Object stores are cheap, durable, and effectively infinite. The database stays small and fast.\n\n## Message queue and workers\n\nAnything slow or failure-prone that the user does not need to wait for (sending an email, generating a thumbnail, updating a feed) goes on a **queue** (Kafka, SQS, RabbitMQ). The request path writes a message and returns; **background workers** consume messages and do the work. Benefits: the user gets a fast response, spikes are absorbed by the queue, and a failing downstream service does not take the API down with it. Cost: eventual consistency (the thumbnail appears a second later) and the need to handle retries and duplicate messages (make the worker idempotent).\n\n## Database choice\n\nStart with a **relational database** (Postgres, MySQL). It gives you transactions, joins, and a schema, and it will take you a long way. Choose a **NoSQL** store for a stated reason: key-value (Redis, DynamoDB) when access is always by a single key at very high throughput; document (MongoDB) when records are self-contained and schema changes often; wide-column (Cassandra) when writes are enormous and you can live with eventual consistency. \"I would use NoSQL because it scales\" is not a reason; \"all our reads are by short code and we need 100k reads per second\" is.\n\n## Replication and sharding\n\n**Replication** copies the whole database to several machines. Writes go to a primary; reads can go to replicas. It scales reads and gives you a failover if the primary dies, at the cost of replication lag (a read right after a write may see old data). **Sharding** splits the data across machines by a key (user id, short code), so each machine holds a fraction. It scales writes and storage, at the cost of cross-shard queries and joins becoming hard. Say the order: index, then cache, then replicate, then shard. Sharding is a last resort, not an opening move.\n\n## In the interview\n\nDraw the skeleton first and name every box aloud. Then add blocks one at a time, each with a sentence linking it to a requirement: \"100 to 1 reads, so a cache\"; \"thumbnails are slow, so a queue\". When asked \"what breaks at 10x\", walk the diagram from left to right and say which box saturates first and what you would add. Resist introducing a block you cannot justify; a simple, fully explained design beats a crowded one.",
+    "resources": [
+      {
+        "title": "System Design Primer (GitHub)",
+        "url": "https://github.com/donnemartin/system-design-primer",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "ByteByteGo: System Design 101 (GitHub)",
+        "url": "https://github.com/ByteByteGoHq/system-design-101",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Hello Interview: Key technologies",
+        "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/key-technologies",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-estimation",
+    "unitId": "system-design-fundamentals",
+    "order": 3,
+    "title": "Back-of-envelope estimation and the numbers to memorise",
+    "summary": "Interviewers do not want exact arithmetic; they want to see you reach a rough order of magnitude for traffic and storage and then let it drive design decisions. A dozen memorised numbers and a repeatable method get you there in three minutes.",
+    "keyPoints": [
+      "Daily users -> requests per day -> requests per second: divide by about 100,000.",
+      "Peak is 2 to 5 times average. Design for peak.",
+      "Storage = writes per day x size per record x retention days.",
+      "Memory read ~100 ns, SSD read ~100 us, disk seek ~10 ms, same-region network ~0.5 ms, cross-continent ~150 ms.",
+      "A single Postgres node handles thousands of writes per second; one Redis node around 100k ops per second."
+    ],
+    "body": "## Why estimate at all\n\nNumbers decide designs. A system with 100 requests per second runs on one server with one database. A system with 100,000 requests per second needs a cache, replicas and probably sharding. If you skip estimation you cannot justify a single component you add, and interviewers notice. The goal is not precision but the right power of ten.\n\n## The method\n\nWork from users to requests to bytes, and round at every step.\n\n**Step 1: requests per second.** Start with daily active users (ask, or assume and state it). Multiply by actions per user per day to get requests per day. There are 86,400 seconds in a day; call it 100,000. So requests per second is requests per day divided by 100,000.\n\nExample, a URL shortener: 100 million new URLs a day is 100,000,000 / 100,000 = 1,000 writes per second. With a 10 to 1 read ratio that is 10,000 reads per second. Peak traffic is typically 2 to 5 times average, so plan for 20,000 to 50,000 reads per second at peak.\n\n**Step 2: storage.** Multiply writes per day by bytes per record by retention. A shortener record (short code, long URL, user id, timestamps) is about 500 bytes. 100 million a day x 500 bytes is 50 GB a day, about 18 TB a year, about 90 TB over five years. That fits comfortably in a sharded database, and the hot set (recent URLs) fits in memory on a few cache nodes.\n\n**Step 3: bandwidth.** Requests per second times response size. 10,000 redirects per second at 500 bytes each is 5 MB per second: trivial. A video service serving 10,000 streams at 5 Mbps each is 50 Gbps: not trivial, and the reason you put video on a CDN.\n\n**Step 4: memory for a cache.** The 80/20 rule: 20 percent of items get 80 percent of reads. For the shortener, caching one day of URLs is 100 million x 500 bytes = 50 GB; caching the hot 20 percent is 10 GB. One Redis node can hold that.\n\n## Numbers worth memorising\n\nPowers of two: 2^10 is about a thousand (KB), 2^20 a million (MB), 2^30 a billion (GB), 2^40 a trillion (TB).\n\nLatency: an L1 cache reference is about 1 ns, main memory about 100 ns, reading 1 MB from memory about 250 us, an SSD random read about 100 us, a disk seek about 10 ms, a round trip within a data centre about 0.5 ms, a round trip across an ocean about 150 ms. The lesson hidden in this list: memory is a thousand times faster than SSD and a hundred thousand times faster than disk, and network trips cost more than almost anything you do locally.\n\nThroughput, as rough single-node ceilings: a relational database does low thousands of writes per second and perhaps ten thousand simple reads; Redis does around 100,000 operations per second; a well-tuned Kafka broker ingests on the order of a million small messages per second; a web server handles thousands of requests per second.\n\nAvailability: 99.9 percent is about 9 hours of downtime a year; 99.99 percent is under an hour. Each extra nine is a lot more engineering.\n\n## Common mistakes\n\nDoing exact arithmetic on the board and running out of time. Say \"call it a thousand\" and move on.\n\nForgetting peak. Average traffic is a lie; a feed system at 9 pm looks nothing like at 4 am.\n\nEstimating and then ignoring the result. The number has to change the drawing: \"10,000 reads a second exceeds one database node, so I am adding a cache and read replicas.\"\n\n## In the interview\n\nSay the formula aloud as you go (\"100 million a day, divide by 100,000 seconds, about a thousand a second, times ten for reads\"), write the two or three results in a corner of the board, and refer back to them when you add a component. If the interviewer gives you a number, use theirs. If they do not, state your assumption and ask whether it is reasonable; this reads as collaboration, not weakness.",
+    "resources": [
+      {
+        "title": "System Design Primer: Powers of two table",
+        "url": "https://github.com/donnemartin/system-design-primer#powers-of-two-table",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer: Latency numbers every programmer should know",
+        "url": "https://github.com/donnemartin/system-design-primer#latency-numbers-every-programmer-should-know",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Hello Interview: Core concepts",
+        "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-consistency-availability",
+    "unitId": "system-design-fundamentals",
+    "order": 4,
+    "title": "Consistency, availability and the trade-offs you must name",
+    "summary": "Distributed systems force you to choose: when machines cannot talk to each other, do you return possibly stale data or refuse to answer? Knowing CAP, consistency models, idempotency and failure handling lets you explain the choices instead of hand-waving.",
+    "keyPoints": [
+      "CAP: under a network partition you choose consistency or availability. Partitions will happen.",
+      "Strong consistency: every read sees the latest write. Eventual: replicas converge after a delay.",
+      "Choose per feature: payments strong, like-counts eventual.",
+      "Idempotency keys make retries safe.",
+      "Design for failure: replicas, health checks, timeouts, retries with backoff, circuit breakers."
+    ],
+    "body": "## The theorem everyone asks about\n\nCAP says a distributed data store can guarantee at most two of **Consistency** (every read returns the most recent write), **Availability** (every request gets a non-error response), and **Partition tolerance** (the system keeps working when the network between nodes fails). Networks do fail, so partition tolerance is not optional. The real choice is: when two replicas cannot talk, do you keep serving (and risk returning old data), or do you refuse writes until they can agree?\n\nBanking picks consistency: better a declined card than a double spend. A social feed picks availability: better a slightly stale like-count than an error page. Most systems are a mix, and saying so is the mark of a thoughtful candidate. \"The ledger is strongly consistent; the notification counter is eventually consistent\" is a sentence that gets written down by interviewers.\n\n## Consistency models in plain words\n\n**Strong consistency**: after a write completes, every reader everywhere sees it. Achieved by writing to a single primary and reading from it, or by consensus protocols (Paxos, Raft) that make a majority agree before acknowledging. Costs latency and limits availability.\n\n**Eventual consistency**: writes propagate to replicas over time; readers may see old data for a moment. Cheap, fast, highly available. Fine for anything where a few seconds of staleness is invisible to users.\n\n**Read-your-writes**: a useful middle ground. The user who just posted should see their own post immediately, even if others see it a second later. Implement by routing that user's next reads to the primary, or by caching their own writes on the client.\n\nA frequent source of this in practice is **replication lag**: you write to the primary, then read from a replica that has not caught up. Name it, and say how you handle it.\n\n## ACID versus BASE\n\nRelational databases offer ACID transactions: atomic (all or nothing), consistent (constraints hold), isolated (concurrent transactions do not see each other's half-done work), durable (committed means written). Many NoSQL stores offer BASE instead: basically available, soft state, eventually consistent. Neither is better; they fit different problems. Transferring money needs ACID. Counting video views does not.\n\n## Idempotency and retries\n\nNetworks time out. Clients retry. If \"charge the card\" is retried, the customer is charged twice. The fix is an **idempotency key**: the client sends a unique id with the request; the server stores the id with the result and returns the stored result on a repeat. Any operation that can be retried (payments, order creation, queue consumers) should be idempotent. Mention this in any design with a queue, because queues deliver at least once, which means sometimes twice.\n\n## Designing for failure\n\nAssume every box in your diagram will die. For each one, have an answer:\n\n- **Servers**: stateless and behind a load balancer with health checks, so a dead one is simply skipped.\n- **Database**: a primary with replicas and automatic failover; replicate across availability zones.\n- **Cache**: a miss on cache failure falls through to the database; size the database to survive a cold cache or warm the cache before switching.\n- **Downstream services**: timeouts on every call, retries with exponential backoff and jitter, and a circuit breaker that stops calling a service that keeps failing so one slow dependency does not consume all your threads.\n- **Queue consumers**: at-least-once delivery, idempotent handlers, a dead-letter queue for messages that fail repeatedly.\n\nAvailability targets are expressed in nines. Each extra nine roughly means removing a single point of failure and adding monitoring and automation to recover faster than a human could.\n\n## In the interview\n\nWhen you place a database or cache on the board, say which consistency it gives and why that is acceptable for that feature. When the interviewer asks \"what if this fails\", answer with the pattern (replica, retry, fallback) rather than \"it would not fail\". If you are asked about CAP directly, give the one-line version and immediately apply it to the system in front of you: which parts choose consistency, which choose availability, and what the user experiences in each case.",
+    "resources": [
+      {
+        "title": "Hello Interview: Core concepts",
+        "url": "https://www.hellointerview.com/learn/system-design/in-a-hurry/core-concepts",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer: Consistency patterns and availability patterns",
+        "url": "https://github.com/donnemartin/system-design-primer#consistency-patterns",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "ByteByteGo: System Design 101 (GitHub)",
+        "url": "https://github.com/ByteByteGoHq/system-design-101",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-example-url-shortener",
+    "unitId": "design-worked-examples",
+    "order": 1,
+    "title": "Worked example: URL shortener, start to finish",
+    "summary": "The prompt the mentor named. A complete walkthrough using the six-step framework: requirements, numbers, API, the data model, the high-level diagram, and the two deep dives interviewers always reach for: generating unique short codes and surviving 100 million users.",
+    "keyPoints": [
+      "API: POST /urls creates a code; GET /{code} returns a 302 redirect.",
+      "Base62 of a 7-character code gives 3.5 trillion possibilities.",
+      "ID generation: counter plus base62, pre-allocated ranges, or a key generation service.",
+      "Reads dominate: cache hot codes, add read replicas, then shard by code.",
+      "301 caches at the browser and loses analytics; 302 does not."
+    ],
+    "body": "## Step 1: requirements\n\nFunctional: given a long URL, return a short one; given a short one, redirect to the long one. Ask about custom aliases (yes, optional), expiry (yes, optional, default none), analytics (click counts, nice to have), and deletion. Non-functional: redirects must be fast (under 100 ms) and highly available; a broken redirect is a broken link on someone else's website. Creating a short URL can be slower. Codes must be unique and hard to guess if the owner wants that.\n\n## Step 2: estimates\n\nAssume 100 million new URLs a day and a 10 to 1 read-to-write ratio. That is about 1,000 writes per second and 10,000 reads per second, with peaks several times higher. Storage: 500 bytes per record x 100 million a day = 50 GB a day, about 18 TB a year. Over ten years that is 365 billion records, so the code must support hundreds of billions of values.\n\n## Step 3: API\n\n```\nPOST /urls        body {longUrl, alias?, expiresAt?}  ->  201 {shortUrl}\nGET  /{code}                                           ->  302 Location: longUrl\nGET  /urls/{code}/stats                                ->  200 {clicks}\n```\n\n## Step 4: data model and high-level design\n\nOne table: `code (primary key), long_url, user_id, created_at, expires_at`. Clicks, if required, go in a separate append-only table or counter so writes to the hot path stay cheap.\n\nDiagram: client -> load balancer -> stateless API servers -> Redis cache -> database (primary plus read replicas). A redirect checks the cache first, falls back to the database, caches the result, and returns 302. A create writes the database, optionally warms the cache, and returns.\n\n## Deep dive 1: generating unique codes\n\n**How long must the code be?** Base62 uses `[0-9a-zA-Z]`: 62 symbols. 62^6 is about 56 billion; 62^7 is about 3.5 trillion. Seven characters covers our ten-year estimate with room to spare.\n\n**Option A: hash the URL.** Take MD5 or SHA-256 of the long URL and keep the first seven base62 characters. Simple, but collisions are possible and must be checked with a database read; on collision, append a salt and retry. Two users shortening the same URL get the same code unless you salt with user id.\n\n**Option B: auto-increment counter plus base62.** Take the database's next integer id and encode it in base62. Guaranteed unique, no collision check. Problems: codes are sequential and guessable, and a single counter is a single point of failure and a write bottleneck across many servers.\n\n**Option C: pre-allocated ranges.** A coordination service hands each API server a block of a million ids. Servers encode from their block locally with zero coordination per request and fetch a new block when they run out. Codes are still predictable within a block; shuffle the bits or XOR with a secret if that matters.\n\n**Option D: key generation service.** A separate service pre-generates random unique seven-character keys into a \"free\" table and moves them to \"used\" on allocation. Codes are random, generation is off the hot path, and the service can be replicated. This is the answer most senior engineers give for a system of this scale.\n\nPrefer option C or D and say why: no collision check on the write path, no single counter, codes not trivially enumerable.\n\n## Deep dive 2: 100 million users\n\nReads are the problem. Cache the hot codes in Redis (the daily working set is a few tens of gigabytes), add read replicas, and put the API servers in multiple regions behind a global load balancer so redirects are served near the user. If writes outgrow one primary, shard the table by code (hash the code to pick a shard); every lookup is by code, so this never needs a cross-shard query. For analytics, do not update a counter synchronously; publish a click event to a queue and aggregate in the background.\n\n**301 or 302?** A 301 (permanent) is cached by the browser, which means the next click never reaches your server: faster for users, but you lose every analytics event. A 302 (temporary) hits your server every time. Pick 302 if analytics matter, 301 if pure speed matters, and say the trade-off aloud.\n\n## Pitfalls\n\nStoring files or clicks in the main table; forgetting expiry (a background job or lazy deletion on read); not handling custom alias collisions with a unique constraint; forgetting that a cache miss storm after a restart can hit the database.\n\n## In the interview\n\nDraw the skeleton, then spend most of the time on the code-generation deep dive, presenting at least two options and choosing one. When asked \"make it work for 100 million users\", go left to right: global load balancing, cache, replicas, sharding by code, asynchronous analytics. Volunteer the 301 versus 302 trade-off before you are asked; it is the question they are holding in reserve.",
+    "resources": [
+      {
+        "title": "Hello Interview: Design a URL shortener (Bitly)",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/bitly",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer: Design Pastebin (a near-identical problem)",
+        "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/pastebin/README.md",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "ByteByteGo: System Design 101 (GitHub)",
+        "url": "https://github.com/ByteByteGoHq/system-design-101",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-example-rate-limiter",
+    "unitId": "design-worked-examples",
+    "order": 2,
+    "title": "Worked example: rate limiter",
+    "summary": "A rate limiter decides, per client and per rule, whether a request may proceed. It is small enough to finish in 40 minutes and rich enough to show algorithms, distributed state, and failure modes. It also appears inside almost every other design as a protective component.",
+    "keyPoints": [
+      "Algorithms: fixed window, sliding window log, sliding window counter, token bucket, leaky bucket.",
+      "Token bucket is the usual choice: allows bursts up to the bucket size, refills at a steady rate.",
+      "State lives in Redis; use atomic operations or Lua scripts to avoid races.",
+      "Return 429 with Retry-After and rate limit headers.",
+      "Fail open or fail closed when Redis is unavailable, and say which you chose."
+    ],
+    "body": "## Requirements\n\nFunctional: limit each client (identified by API key, user id or IP) to N requests per time window per endpoint; reject excess requests with a clear error; let rules be configured without redeploying. Non-functional: the check must add well under a millisecond, must work across all API servers (a client should not get N requests per server), and should be highly available. Ask: is a small amount of over-admission acceptable during failures? Usually yes.\n\n## Estimates\n\nSuppose 10,000 requests per second across the API and 1 million distinct clients. Each client needs a counter of a few bytes plus a key: about 100 bytes, so 100 MB of state. Trivial for memory, which is why Redis is the standard choice.\n\n## Where it lives\n\nPut the limiter in the API gateway or as middleware in front of the application servers, so limited requests never consume application resources. The gateway calls a shared store to read and update the client's counter.\n\n## The algorithms\n\n**Fixed window counter.** Key `client:endpoint:minute`, increment, reject if above the limit. Simple and cheap, but a client can send the full limit at 12:00:59 and again at 12:01:00, doubling the intended rate at the boundary.\n\n**Sliding window log.** Store a timestamp for every request in a sorted set; count entries newer than now minus the window. Exact, but memory grows with the request rate.\n\n**Sliding window counter.** Keep the current and previous fixed-window counts and weight the previous one by how far into the current window you are. Approximate, constant memory, and smooths the boundary problem. Good default when you want a smooth limit.\n\n**Token bucket.** Each client has a bucket with capacity B that refills at R tokens per second. A request takes a token; if the bucket is empty, reject. Allows bursts up to B while enforcing an average rate R. Store `(tokens, last_refill_time)` per client and compute the refill lazily on each request. This is what most cloud providers describe in their documentation, and the one to lead with.\n\n**Leaky bucket.** Requests enter a fixed-size queue drained at a constant rate; overflow is rejected. Smooths output perfectly but adds queuing latency; better for shaping than for API protection.\n\n## Making it correct across servers\n\nIf two API servers read the counter, both see 99, both increment, both allow: the limit was 100 but 101 went through. Avoid it by making the read-modify-write atomic in Redis: `INCR` with `EXPIRE` for fixed windows, or a Lua script for token bucket so the refill-and-decrement happens in one step. Mention that a very small over-admission is acceptable in most products, which lets you avoid locks entirely.\n\n## The response\n\nReject with HTTP 429 Too Many Requests. Include `Retry-After` in seconds and informational headers such as `X-RateLimit-Limit`, `X-RateLimit-Remaining` and `X-RateLimit-Reset` so well-behaved clients back off instead of hammering.\n\n## Failure modes and deep dives\n\n**Redis unavailable.** Fail open (allow everything, protect availability) or fail closed (reject everything, protect the backend). Most consumer APIs fail open with an alarm; a payment API might fail closed. Say which and why.\n\n**Hot keys.** One abusive client hits one Redis shard. Shard by client id so load is spread; a single client's counter is tiny anyway.\n\n**Multiple regions.** Each region keeps its own counters and the effective limit is per region, or you accept cross-region latency to a single store. For most APIs, per-region limits with the global limit divided by region count is good enough.\n\n**Rule configuration.** Rules in a config store, cached in each gateway with a short TTL, so product teams can change limits without a deploy.\n\n## In the interview\n\nLead with token bucket and sketch the Redis data structure. Then show you know the alternatives by naming the fixed-window boundary problem and the sliding window fix. Spend the deep dive on atomicity across servers and on what happens when Redis is down. Finish with the 429 response and headers; it shows you have built or used real APIs.",
+    "resources": [
+      {
+        "title": "Hello Interview: Rate limiter (low-level design breakdown)",
+        "url": "https://www.hellointerview.com/learn/low-level-design/problem-breakdowns/rate-limiter",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer (GitHub)",
+        "url": "https://github.com/donnemartin/system-design-primer",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "MDN: 429 Too Many Requests",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/429",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-example-news-feed",
+    "unitId": "design-worked-examples",
+    "order": 3,
+    "title": "Worked example: news feed",
+    "summary": "The classic Meta prompt. Users post; followers see a reverse-chronological or ranked feed. The whole interview turns on one question: do you build each feed at write time (push) or at read time (pull), and what do you do about accounts with 50 million followers?",
+    "keyPoints": [
+      "Two paths: post creation (write) and feed retrieval (read). Draw them separately.",
+      "Fan-out on write: precompute each follower's feed into a cache. Fast reads, expensive for celebrities.",
+      "Fan-out on read: query recent posts from everyone you follow at request time. Cheap writes, slow reads.",
+      "Hybrid: push for normal users, pull for celebrities, merge at read time.",
+      "Media goes to object storage and a CDN; the feed holds post ids and metadata only."
+    ],
+    "body": "## Requirements\n\nFunctional: a user can publish a post (text, maybe an image); a user sees a feed of posts from people they follow, newest first; the feed loads in pages. Ask about ranking (start chronological, mention ranking as an extension), follow versus friend (asymmetric follow is simpler), and whether comments and likes are in scope (defer them). Non-functional: feed load under about 500 ms, high availability, eventual consistency is fine (a post appearing a few seconds late is acceptable).\n\n## Estimates\n\nSay 300 million daily active users, each opening the feed 10 times a day: 3 billion feed reads a day, about 30,000 per second, peaking far higher. Posts: perhaps 1 in 10 users posts once a day, 30 million posts a day, about 350 per second. Reads outnumber writes by roughly 100 to 1. Follow graph: average 200 follows, a long tail with celebrities at tens of millions of followers.\n\n## API\n\n```\nPOST /posts        {text, mediaId?}           -> {postId}\nGET  /feed?cursor=...&limit=20                -> {posts[], nextCursor}\nPOST /follow       {targetUserId}\n```\n\nUse a cursor (last seen post id or timestamp) rather than page numbers; page numbers break when new posts arrive.\n\n## Data model\n\n`posts (post_id, author_id, text, media_url, created_at)`, `follows (follower_id, followee_id)`, and a per-user feed cache: a list of post ids ordered by time, in Redis. Media lives in object storage behind a CDN; the post stores only a URL.\n\n## Write path: publishing a post\n\nClient -> load balancer -> post service -> write to posts table -> publish \"new post\" event to a queue. A fan-out worker reads the event, looks up the author's followers, and pushes the post id onto each follower's feed cache. The user sees their own post immediately because the client adds it locally (read-your-writes).\n\n## Read path: loading the feed\n\nClient -> feed service -> read the user's feed cache (a list of post ids) -> hydrate the ids from a post cache or the posts table -> return. Two cache lookups and no joins. This is why feeds feel instant.\n\n## The deep dive: fan-out\n\n**Fan-out on write (push).** When a post is created, write it into every follower's feed. Reads are O(1). The problem is a celebrity with 50 million followers: one post means 50 million cache writes, taking minutes and flooding the workers. Also wasteful for inactive users whose feeds are built and never read.\n\n**Fan-out on read (pull).** Store nothing per feed. On read, fetch the follow list, query recent posts from each followee, merge and sort. Writes are trivial; reads for someone following 2,000 accounts are slow and hit the database hard.\n\n**Hybrid.** Push for authors below a follower threshold (say 10,000). For celebrities, do not fan out; at read time, fetch the user's precomputed feed and separately fetch recent posts from the celebrities they follow, then merge. Almost every real feed system does this, and saying so with the threshold idea is the strongest answer.\n\n## Ranking as an extension\n\nChronological is the baseline. A ranked feed scores candidate posts (recency, author affinity, engagement) and sorts by score. The architecture barely changes: the feed cache holds more candidates than one page, and a ranking service scores them at read time. Mention it; do not build it unless asked.\n\n## Scaling and failure\n\nShard the posts table by post id and the feed caches by user id. Replicate Redis so a cache node failure does not blank a feed; on a cold cache, fall back to pull for that user. Workers are idempotent (pushing the same post id twice is harmless with a set or a de-duplication step). Old feed entries are trimmed to a few hundred items; older history is served from the database.\n\n## In the interview\n\nDraw the write path and the read path as two separate flows, then say the word \"fan-out\" and present push, pull and hybrid with the celebrity example. That single deep dive, done well, carries the interview. If time remains, discuss ranking, cursors versus pages, and what happens when the feed cache is lost.",
+    "resources": [
+      {
+        "title": "Hello Interview: Design Facebook's news feed",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/fb-news-feed",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer: Design the Twitter timeline and search",
+        "url": "https://github.com/donnemartin/system-design-primer/blob/master/solutions/system_design/twitter/README.md",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Hello Interview: Design Instagram",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/instagram",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-example-chat",
+    "unitId": "design-worked-examples",
+    "order": 4,
+    "title": "Worked example: chat and messaging",
+    "summary": "Chat is the design that introduces persistent connections. Messages must arrive in order, exactly once from the user's point of view, and within a second, to a device that may be offline. The deep dives are delivery, ordering, and presence.",
+    "keyPoints": [
+      "HTTP request-response is wrong for chat; use WebSockets (or long polling as fallback).",
+      "A chat server holds many open connections; a registry maps user to server.",
+      "Messages are persisted first, then pushed; the store is the source of truth.",
+      "Per-conversation sequence numbers give ordering; client acks give delivery status.",
+      "Group chat fans out to members; presence uses heartbeats with a timeout."
+    ],
+    "body": "## Requirements\n\nFunctional: one-to-one chat, group chat (say up to 500 members), message history, delivery and read receipts, online presence, and push notifications when the app is closed. Ask whether media is in scope (defer; it goes to object storage with a URL in the message) and whether end-to-end encryption is required (note it, do not design it). Non-functional: delivery within a second to online users, no lost messages, messages in a consistent order per conversation, availability over strict consistency.\n\n## Estimates\n\nSay 50 million daily active users sending 40 messages each: 2 billion messages a day, about 25,000 per second. Each message about 100 bytes plus metadata: about 200 GB a day, 70 TB a year. Connections: if 10 million users are online at once and one server holds 100,000 WebSocket connections, you need about 100 chat servers.\n\n## Why not plain HTTP\n\nHTTP is client-initiated. The server cannot push a new message to a phone unless the phone asks. Polling every second from 10 million devices is 10 million requests a second mostly returning nothing. **WebSockets** keep one connection open per device and let the server push instantly. Long polling (the server holds the request until there is data) is the fallback where WebSockets are blocked.\n\n## High-level design\n\nClient -> load balancer -> **chat servers** (hold WebSocket connections) -> **message store**. A **session registry** (Redis) records which chat server each user is connected to. A **notification service** sends push notifications through Apple or Google for offline users. A **presence service** tracks online status.\n\nMessage flow for Alice to Bob: Alice's client sends over her WebSocket to chat server 1. Server 1 writes the message to the store and acks Alice (one tick). Server 1 looks up Bob in the registry: he is on server 7. Server 1 forwards to server 7 (directly, or via a message queue). Server 7 pushes to Bob and Bob's client acks. The delivered status is written back (two ticks). If Bob is offline, the message waits in the store and a push notification is sent; when Bob reconnects, his client asks for messages since its last sequence number.\n\n## Storage\n\nMessages are written once and read sequentially per conversation. A wide-column store (Cassandra or HBase style) with partition key `conversation_id` and clustering key `message_id` fits exactly: all of a conversation's messages live together, sorted. A relational database works at smaller scale; say what would make you switch.\n\n## Deep dive 1: message ids and ordering\n\nGlobal timestamps from different servers are not reliable; clocks drift. Use a **per-conversation sequence number** assigned by the store or a single writer for that conversation, or a time-ordered id generator (Snowflake style: timestamp bits plus machine id plus counter) which gives roughly sortable ids and uniqueness without coordination. Clients render by sequence number, and a gap tells the client it missed something and should fetch.\n\n## Deep dive 2: exactly-once from the user's view\n\nNetworks retry, so the same message may arrive twice. The client attaches a unique client-generated id to each send; the server deduplicates on it. Delivery is at-least-once underneath, exactly-once in the interface. Say this sentence; it covers the hardest theoretical point.\n\n## Deep dive 3: group chat\n\nThe sender writes once; a fan-out step delivers to each member's server. For small groups, fan out at send time to each member's inbox; for very large groups, store once per group and have members read from the group's log. The same push versus pull tension as a news feed.\n\n## Deep dive 4: presence\n\nClients send a heartbeat every 30 seconds; the presence service marks a user offline if a heartbeat is missed for a minute. Online status changes are published to friends who are currently online, not to everyone. Avoid flapping by requiring a short grace period before marking offline.\n\n## In the interview\n\nSay \"WebSockets\" in the first five minutes and explain why HTTP polling fails. Draw the registry that maps users to servers; it is the piece new graduates forget. Then spend the deep dive on ordering and deduplication, using the client id and sequence number. If asked about scale, add chat servers behind the load balancer, shard the message store by conversation, and move inter-server delivery onto a queue.",
+    "resources": [
+      {
+        "title": "Hello Interview: Design WhatsApp",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/whatsapp",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "MDN: WebSockets API",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer (GitHub)",
+        "url": "https://github.com/donnemartin/system-design-primer",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "sd-example-file-storage",
+    "unitId": "design-worked-examples",
+    "order": 5,
+    "title": "Worked example: file storage and sync (Dropbox-like)",
+    "summary": "Users upload files from one device and see them on another. The interesting problems are large uploads, syncing only what changed, detecting conflicts, and keeping metadata and file content in separate, differently-shaped stores.",
+    "keyPoints": [
+      "Separate metadata (small, relational) from blobs (large, object storage).",
+      "Upload directly to object storage with a presigned URL; do not stream files through your servers.",
+      "Chunk files (say 4 MB): resumable uploads, de-duplication, and delta sync.",
+      "Sync via a notification channel plus a metadata query, not by polling file contents.",
+      "Conflicts: last-writer-wins is lossy; keep both versions and let the user resolve."
+    ],
+    "body": "## Requirements\n\nFunctional: upload and download files up to, say, 10 GB; sync a folder across a user's devices; share a file or folder with another user; keep version history. Ask about offline edits (yes) and how to handle two devices editing the same file (surface a conflict copy). Non-functional: never lose a file, so durability is paramount; strong consistency on metadata (you must not see a file that does not exist); upload bandwidth-limited rather than latency-sensitive; sync should feel near-instant when online.\n\n## Estimates\n\nSay 100 million users with 1 GB stored each on average: 100 PB of blobs, which is why this is object storage and not a database. Daily uploads: 10 million users upload 2 files of 1 MB a day, about 20 TB a day, about 250 uploads per second. Metadata is small: a few hundred bytes per file, so even billions of files fit a sharded relational database.\n\n## The core separation\n\n**Metadata** (file name, path, size, owner, version, chunk list, modified time) is small, structured and must be consistent: relational database, sharded by user id, with read replicas.\n\n**Content** is large and immutable per version: object storage (S3-style), with replication across regions for durability. The database never holds bytes; it holds references.\n\n## High-level design\n\nClient -> load balancer -> **metadata service** (database) and **block service** that hands out presigned URLs for direct upload and download to object storage. A **notification service** (long polling or WebSocket) tells other devices \"something changed\". A **sync service** answers \"what changed since version N\".\n\nUpload flow: the client splits the file into chunks, hashes each, and asks the block service which chunks are already stored (de-duplication). It uploads only the missing chunks directly to object storage with presigned URLs, then commits the new file version to the metadata service with the ordered chunk list. The metadata service records the version and publishes a change event. Other devices receive the event, ask for changes since their last version, and download only the chunks they lack.\n\n## Deep dive 1: chunking\n\nFixed 4 MB chunks give you three things. **Resumable uploads**: a dropped connection loses one chunk, not 10 GB. **De-duplication**: identical chunks (the same photo in two folders, or across users if you dedupe globally) are stored once, keyed by content hash. **Delta sync**: editing a document changes a few chunks, so only those are uploaded. Mention the trade-off: fixed chunks shift on insert, which content-defined chunking (rolling hash) fixes at the cost of complexity.\n\n## Deep dive 2: sync and consistency\n\nEach user's metadata carries a monotonically increasing version or change cursor. A device stores the last cursor it saw. On a notification (or reconnect), it asks for changes after that cursor and applies them. Because metadata is strongly consistent and content is immutable per version, a device can never see a version whose chunks are missing: commit happens only after chunks are stored.\n\n## Deep dive 3: conflicts\n\nTwo devices edit the same file offline, then both sync. Last-writer-wins silently loses work. Instead, the metadata service rejects a commit whose base version is stale, and the client saves its copy as \"filename (conflicted copy)\" and uploads it as a new file. Simple, honest, and what real products do. For collaborative real-time editing you would need operational transforms or CRDTs; say so and leave it there.\n\n## Deep dive 4: bandwidth and cost\n\nDo not proxy bytes through application servers; presigned URLs let the client talk directly to object storage. Compress chunks for text-like content. Store cold versions in cheaper storage tiers. Cap version history by count or age.\n\n## Sharing and permissions\n\nA `shares (file_id, grantee_user_id, permission)` table checked by the metadata service on every request. Shared folders mean changes fan out to every participant's cursor; a change event per participant handles it.\n\n## In the interview\n\nSay \"metadata in a database, blobs in object storage, presigned URLs\" in the first few minutes; it is the structural insight. Then go deep on chunking and what it buys (resume, dedupe, delta). If pressed on correctness, explain the version cursor and why a commit after upload prevents dangling references. Finish with conflicts: name last-writer-wins, reject it, and describe the conflicted copy.",
+    "resources": [
+      {
+        "title": "Hello Interview: Design Dropbox",
+        "url": "https://www.hellointerview.com/learn/system-design/problem-breakdowns/dropbox",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "System Design Primer: Object store and other storage patterns",
+        "url": "https://github.com/donnemartin/system-design-primer#database",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "ByteByteGo: System Design 101 (GitHub)",
+        "url": "https://github.com/ByteByteGoHq/system-design-101",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "oop-classes-interfaces",
+    "unitId": "oop-low-level-design",
+    "order": 1,
+    "title": "Classes, interfaces and composition in Python",
+    "summary": "Object-oriented design is about deciding what the nouns in a problem are, what each one is responsible for, and how they talk to each other. Python gives you classes, dataclasses, abstract base classes and Protocols; knowing when to use each is what the interviewer is listening for.",
+    "keyPoints": [
+      "A class bundles state and the behaviour that keeps that state valid.",
+      "Dataclasses for plain records; regular classes when there are invariants to protect.",
+      "Interfaces in Python: abc.ABC with @abstractmethod, or typing.Protocol for duck typing.",
+      "Prefer composition (has-a) over inheritance (is-a) unless the subtype truly is a supertype.",
+      "Encapsulation: expose methods that express intent, not raw attributes to poke."
+    ],
+    "body": "## What a class is for\n\nA class groups data with the operations that are allowed to change it. The reason to write one is not \"the textbook said so\"; it is that some rule must always hold about the data, and a class is where you enforce it. A `BankAccount` whose balance can be set to any number by anyone is a dictionary with a fancy name. One that only changes through `deposit` and `withdraw`, which refuse negative amounts and overdrafts, is a class worth having.\n\n```python\nclass BankAccount:\n    def __init__(self, owner: str, balance: int = 0):\n        self._owner = owner\n        self._balance = balance   # cents, never float for money\n\n    @property\n    def balance(self) -> int:\n        return self._balance\n\n    def deposit(self, amount: int) -> None:\n        if amount <= 0:\n            raise ValueError(\"deposit must be positive\")\n        self._balance += amount\n\n    def withdraw(self, amount: int) -> None:\n        if amount > self._balance:\n            raise ValueError(\"insufficient funds\")\n        self._balance -= amount\n```\n\nThe leading underscore is Python's convention for \"internal, do not touch\". The `@property` exposes the balance read-only. This is **encapsulation**: callers express intent (`withdraw`) and the class protects the invariant (never negative).\n\n## Dataclasses for plain records\n\nWhen a type is just a bundle of fields with no rules, do not hand-write `__init__`, `__repr__` and `__eq__`. Use a dataclass:\n\n```python\nfrom dataclasses import dataclass\n\n@dataclass(frozen=True)\nclass Point:\n    x: float\n    y: float\n```\n\n`frozen=True` makes instances immutable and hashable, so they work as dictionary keys. In a design interview, model value objects (money, coordinates, a licence plate) as frozen dataclasses and entities with identity and lifecycle (an account, a parking ticket) as regular classes.\n\n## Interfaces: abstract base classes and Protocols\n\nAn interface says \"anything that can do these operations will do\". Python has two ways to express it.\n\n**Abstract base classes** enforce it at instantiation time:\n\n```python\nfrom abc import ABC, abstractmethod\n\nclass PaymentMethod(ABC):\n    @abstractmethod\n    def charge(self, amount_cents: int) -> str: ...\n\nclass CardPayment(PaymentMethod):\n    def charge(self, amount_cents: int) -> str:\n        return \"card-txn-123\"\n```\n\nTrying to instantiate `PaymentMethod()` or a subclass that forgot `charge` raises `TypeError`. Use this when you own all the implementations and want the error early.\n\n**Protocols** describe the shape without requiring inheritance (structural typing, the formal version of duck typing):\n\n```python\nfrom typing import Protocol\n\nclass Chargeable(Protocol):\n    def charge(self, amount_cents: int) -> str: ...\n```\n\nAny object with a matching `charge` method satisfies `Chargeable` for the type checker, including classes from libraries you do not control. Use this when you want flexibility and rely on `mypy` or `pyright` to check.\n\n## Inheritance versus composition\n\nInheritance (`class Car(Vehicle)`) says a car *is a* vehicle and can be used anywhere a vehicle can. It is right when the relationship is genuinely \"is a kind of\" and the subclass does not break the parent's promises. It goes wrong when used for code reuse alone: a `Stack(list)` inherits `insert` and `pop(0)`, which a stack must not have.\n\nComposition (`class Car: def __init__(self, engine: Engine)`) says a car *has an* engine. It is more flexible: you can swap the engine, test the car with a fake engine, and change the engine's internals without touching the car. The rule of thumb: reach for composition first, and use inheritance only for true subtype relationships or to implement an interface.\n\n## Other tools worth knowing\n\n`@classmethod` for alternative constructors (`Money.from_string(\"12.50\")`). `@staticmethod` for helpers that need neither instance nor class. `__str__` for users and `__repr__` for developers. `__eq__` and `__hash__` together, never one without the other. `enum.Enum` for a fixed set of states (`VehicleType.CAR`), which is clearer than strings and catches typos.\n\n## In the interview\n\nWhen given a low-level design prompt, list the nouns, then for each decide: value object (frozen dataclass), entity with rules (class with private state and intent-named methods), or role that several things can play (ABC or Protocol). Say \"I am making this an interface so I can add a new payment type without changing the checkout code\". Prefer composition and say why. Write a small amount of real Python rather than UML; it shows you can actually build what you drew.",
+    "resources": [
+      {
+        "title": "Python tutorial: Classes",
+        "url": "https://docs.python.org/3/tutorial/classes.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: abc, abstract base classes",
+        "url": "https://docs.python.org/3/library/abc.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: dataclasses",
+        "url": "https://docs.python.org/3/library/dataclasses.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Real Python: Implementing an interface in Python",
+        "url": "https://realpython.com/python-interface/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "oop-solid",
+    "unitId": "oop-low-level-design",
+    "order": 2,
+    "title": "SOLID in plain words",
+    "summary": "Five principles that are really five ways of saying 'make change cheap'. Each one is a smell to recognise and a fix to apply; you are graded on using them naturally while designing, not on reciting the acronym.",
+    "keyPoints": [
+      "Single responsibility: one class, one reason to change.",
+      "Open/closed: add behaviour with new code, not by editing working code.",
+      "Liskov substitution: a subclass must be usable wherever its parent is.",
+      "Interface segregation: many small interfaces beat one fat one.",
+      "Dependency inversion: depend on abstractions; inject the concrete thing."
+    ],
+    "body": "## Why these five\n\nSOLID is five observations about code that stays easy to change. None is a law. Each names a specific pain (a class you are afraid to edit, a test you cannot write) and a specific fix. Interviewers do not want the acronym recited; they want to see you apply one when it matters and skip it when it does not.\n\n## S: Single responsibility\n\nA class should have one reason to change. A `Report` class that fetches data from the database, computes totals and renders a PDF has three reasons: the schema changes, the business rule changes, the layout changes. Each change risks the other two. Split it: `ReportRepository` (fetch), `ReportCalculator` (totals), `PdfRenderer` (layout). Each is small, testable alone, and understandable in a minute.\n\nThe smell: a class name with \"and\" in its description, or a class whose methods use disjoint sets of its attributes.\n\n## O: Open for extension, closed for modification\n\nYou should be able to add new behaviour without editing code that already works. The smell is a growing `if/elif` chain on a type:\n\n```python\ndef area(shape):\n    if shape.kind == \"circle\":\n        return 3.14159 * shape.r ** 2\n    elif shape.kind == \"square\":\n        return shape.side ** 2\n    # every new shape edits this function\n```\n\nThe fix is polymorphism: each shape knows its own area, and `area` becomes `shape.area()`. Adding a triangle is a new class, not an edit to a function that already has tests passing.\n\n```python\nclass Shape(ABC):\n    @abstractmethod\n    def area(self) -> float: ...\n\nclass Circle(Shape):\n    def __init__(self, r): self.r = r\n    def area(self): return 3.14159 * self.r ** 2\n```\n\n## L: Liskov substitution\n\nIf `Square` inherits from `Rectangle`, every piece of code that works on a `Rectangle` must still work when handed a `Square`. The famous failure: `Rectangle.set_width(5)` leaves the height alone, but `Square.set_width(5)` must also change the height to stay square. Code that set width then checked area now gets a surprise. The subclass broke the parent's promise. The fix is not to inherit: make both implement a `Shape` interface, or make shapes immutable so the question never arises.\n\nSmell: a subclass that overrides a method to raise `NotImplementedError`, or that needs `isinstance` checks in the caller.\n\n## I: Interface segregation\n\nDo not force a class to implement methods it does not need. A `Printer` interface with `print`, `scan` and `fax` forces a cheap printer to implement `fax` with a stub. Split into `Printable`, `Scannable`, `Faxable` and let each device implement the ones it supports. In Python, small `Protocol`s are the natural tool, and this principle is almost free to follow.\n\n## D: Dependency inversion\n\nHigh-level code should depend on abstractions, not on concrete details, and the concrete thing should be passed in rather than constructed inside. Compare:\n\n```python\nclass OrderService:\n    def __init__(self):\n        self.db = PostgresDatabase()      # hard-wired\n\nclass OrderService:\n    def __init__(self, repo: OrderRepository):\n        self.repo = repo                  # injected\n```\n\nThe second version can be tested with an in-memory fake, swapped to a different database, and read without knowing anything about Postgres. This is **dependency injection**, and it is the single SOLID habit with the biggest payoff in interviews because it makes your design visibly testable.\n\n## Using them without preaching\n\nIn a 45-minute design you will not mention all five. You will, if you are doing well, naturally do these things: keep each class to one job (S), use an interface where a new variant is likely (O and D), avoid inheritance unless it is a true is-a (L), and keep interfaces small (I). If the interviewer asks \"why an interface here?\", answer with the concrete benefit: \"so adding a new fee rule does not touch the parking lot code, and so I can test with a fixed fee.\"\n\nEqually, know when to stop. A one-off script does not need an abstract repository. Over-applying SOLID produces a maze of tiny classes, and a good interviewer will probe that too.\n\n## In the interview\n\nDesign first, name principles second. When you make a choice that embodies one, say the benefit, and only then the name if it helps: \"I am injecting the pricing strategy so we can add weekend rates without editing the lot; that is dependency inversion.\" If asked to define SOLID cold, give each letter as one sentence of smell plus fix, and use the shape and rectangle-square examples; they are short, standard and show you understand the why.",
+    "resources": [
+      {
+        "title": "Real Python: SOLID principles in Python",
+        "url": "https://realpython.com/solid-principles-python/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: typing.Protocol",
+        "url": "https://docs.python.org/3/library/typing.html#typing.Protocol",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: abc",
+        "url": "https://docs.python.org/3/library/abc.html",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "oop-parking-lot",
+    "unitId": "oop-low-level-design",
+    "order": 3,
+    "title": "Worked example: design a parking lot",
+    "summary": "The standard low-level design prompt. You clarify, list nouns, assign responsibilities, pick interfaces where variation is likely, and write enough Python to show it works. The same moves solve a library system, a vending machine or an elevator.",
+    "keyPoints": [
+      "Clarify: vehicle types, spot sizes, floors, payment, entry and exit flow.",
+      "Nouns become classes; verbs become methods on the class that owns the data.",
+      "Enums for fixed sets (VehicleType, SpotSize); dataclasses for Ticket.",
+      "Strategy interface for pricing; the lot does not know how fees are computed.",
+      "Walk one scenario end to end and name the edge cases."
+    ],
+    "body": "## Step 1: clarify the scope\n\nAsk before drawing. Which vehicles? (Motorcycle, car, truck.) Do spot sizes matter? (A motorcycle fits anywhere; a car needs compact or large; a truck needs large.) Multiple floors? (Yes, keep it simple.) How is payment handled? (Pay on exit, fee by duration; the pricing rule will change.) Multiple entrances? (Mention concurrency, do not design for it unless asked.) Write the agreed scope in one line: \"A multi-floor lot that assigns the smallest fitting free spot, issues a ticket on entry, and charges on exit by a pluggable pricing rule.\"\n\n## Step 2: find the nouns and responsibilities\n\n`ParkingLot` (owns floors, the entry and exit operations), `Floor` (owns spots, finds a free one), `Spot` (size, occupied state), `Vehicle` (type, plate), `Ticket` (which vehicle, which spot, entry time), `PricingStrategy` (fee from a ticket and exit time). Keep each class to one job and let the data owner do the work: the floor finds a spot because it holds the spots.\n\n## Step 3: fixed sets and value objects\n\n```python\nfrom enum import Enum\nfrom dataclasses import dataclass\nfrom datetime import datetime\n\nclass VehicleType(Enum):\n    MOTORCYCLE = 1\n    CAR = 2\n    TRUCK = 3\n\nclass SpotSize(Enum):\n    SMALL = 1\n    MEDIUM = 2\n    LARGE = 3\n\nFITS = {VehicleType.MOTORCYCLE: {SpotSize.SMALL, SpotSize.MEDIUM, SpotSize.LARGE},\n        VehicleType.CAR: {SpotSize.MEDIUM, SpotSize.LARGE},\n        VehicleType.TRUCK: {SpotSize.LARGE}}\n\n@dataclass(frozen=True)\nclass Vehicle:\n    plate: str\n    kind: VehicleType\n\n@dataclass\nclass Ticket:\n    ticket_id: str\n    vehicle: Vehicle\n    spot_id: str\n    entered_at: datetime\n```\n\n## Step 4: entities with rules\n\n```python\nclass Spot:\n    def __init__(self, spot_id: str, size: SpotSize):\n        self.spot_id, self.size, self.vehicle = spot_id, size, None\n\n    def is_free(self) -> bool:\n        return self.vehicle is None\n\n    def fits(self, v: Vehicle) -> bool:\n        return self.is_free() and self.size in FITS[v.kind]\n\nclass Floor:\n    def __init__(self, spots: list[Spot]):\n        self.spots = sorted(spots, key=lambda s: s.size.value)  # smallest first\n\n    def find_spot(self, v: Vehicle) -> Spot | None:\n        return next((s for s in self.spots if s.fits(v)), None)\n```\n\nSorting spots smallest-first means a motorcycle takes a small spot before a large one, leaving large spots for trucks: a design decision you should say aloud.\n\n## Step 5: the interface where change is likely\n\nPricing will change (hourly, flat, weekend rates, by vehicle type). Put it behind an interface and inject it:\n\n```python\nfrom abc import ABC, abstractmethod\n\nclass PricingStrategy(ABC):\n    @abstractmethod\n    def fee(self, ticket: Ticket, exited_at: datetime) -> int: ...  # cents\n\nclass HourlyPricing(PricingStrategy):\n    def __init__(self, cents_per_hour: int): self.rate = cents_per_hour\n    def fee(self, ticket, exited_at):\n        hours = max(1, -(-int((exited_at - ticket.entered_at).total_seconds()) // 3600))\n        return hours * self.rate\n```\n\n## Step 6: the lot ties it together\n\n```python\nclass ParkingLot:\n    def __init__(self, floors: list[Floor], pricing: PricingStrategy):\n        self.floors, self.pricing = floors, pricing\n        self.active: dict[str, Ticket] = {}\n\n    def enter(self, v: Vehicle, now: datetime) -> Ticket:\n        for floor in self.floors:\n            spot = floor.find_spot(v)\n            if spot:\n                spot.vehicle = v\n                t = Ticket(f\"T-{len(self.active)+1}\", v, spot.spot_id, now)\n                self.active[t.ticket_id] = t\n                return t\n        raise RuntimeError(\"lot full\")\n\n    def exit(self, ticket_id: str, now: datetime) -> int:\n        t = self.active.pop(ticket_id)\n        self._spot(t.spot_id).vehicle = None\n        return self.pricing.fee(t, now)\n```\n\n## Step 7: walk a scenario and name the edges\n\nA car enters at 9:00, gets a medium spot on floor 1, exits at 11:30, pays three hours. Edge cases to name: lot full (raise or return None, and say which), the same plate entering twice, exit with an unknown ticket, a clock that goes backwards, two entrances allocating the same spot at once (a lock per floor, or an atomic reservation). Extensions to offer: reserved and electric spots (a `SpotType` enum and a `fits` rule), a display board of free counts per floor (the floor already knows), and persistence (a repository interface).\n\n## In the interview\n\nSpend five minutes clarifying, five listing classes and responsibilities, then write code for the two or three classes that carry the logic (`Spot.fits`, `Floor.find_spot`, `ParkingLot.enter`). Make exactly one thing pluggable, pricing, and say why. Finish by walking a scenario and listing edge cases unprompted. The library-system version of this prompt uses the same skeleton: `Book`, `Copy`, `Member`, `Loan`, and a `FinePolicy` interface.",
+    "resources": [
+      {
+        "title": "Python docs: enum",
+        "url": "https://docs.python.org/3/library/enum.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: dataclasses",
+        "url": "https://docs.python.org/3/library/dataclasses.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Real Python: SOLID principles in Python",
+        "url": "https://realpython.com/solid-principles-python/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "test-pyramid-pytest",
+    "unitId": "testing-debugging",
+    "order": 1,
+    "title": "The testing pyramid and pytest basics",
+    "summary": "Tests are the part of the job that interviewers use to separate people who have shipped from people who have only solved puzzles. Know the three layers, what each one catches, and how to write a clean pytest test with fixtures and parametrisation.",
+    "keyPoints": [
+      "Unit tests: fast, many, one function in isolation. Integration: components together. End-to-end: the whole system as a user.",
+      "The pyramid: most tests at the bottom, few at the top, because cost and flakiness rise as you go up.",
+      "pytest discovers test_*.py files and test_ functions; plain assert is enough.",
+      "Fixtures build and tear down shared setup; parametrize runs one test over many inputs.",
+      "Mock the boundary (network, clock, database), not the logic you are testing."
+    ],
+    "body": "## The three layers\n\n**Unit tests** check one function or class in isolation with no network, disk or database. They run in milliseconds, so you can have thousands and run them on every save. They catch logic errors and tell you exactly which function broke.\n\n**Integration tests** check that components work together: your repository class against a real (test) database, your API handler against a real HTTP client. Slower, fewer, and they catch the bugs unit tests cannot: a wrong SQL column name, a serialisation mismatch.\n\n**End-to-end tests** drive the whole system as a user would: open the browser, log in, place an order. Slowest, most brittle, and the only kind that proves the product works. Keep a handful for the critical paths.\n\nThe **pyramid** is the recommended ratio: a wide base of unit tests, a narrower band of integration tests, a few end-to-end tests at the top. Inverting it (mostly end-to-end) gives a slow, flaky suite nobody trusts. In an interview, say which layer a given test belongs in and why.\n\n## pytest in five minutes\n\npytest finds files named `test_*.py` or `*_test.py` and runs functions that start with `test_`. A plain `assert` is the whole assertion library; pytest rewrites it to show you both sides on failure.\n\n```python\n# shorten.py\ndef to_base62(n: int) -> str:\n    if n < 0:\n        raise ValueError(\"negative\")\n    chars = \"0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ\"\n    out = \"\"\n    while True:\n        n, r = divmod(n, 62)\n        out = chars[r] + out\n        if n == 0:\n            return out\n\n# test_shorten.py\nimport pytest\nfrom shorten import to_base62\n\ndef test_zero():\n    assert to_base62(0) == \"0\"\n\ndef test_round_trip_example():\n    assert to_base62(125) == \"21\"   # 2*62 + 1\n\ndef test_negative_raises():\n    with pytest.raises(ValueError):\n        to_base62(-1)\n```\n\nRun with `pytest -q`. Add `-x` to stop at the first failure, `-k name` to select tests, and `--lf` to re-run only those that failed last time.\n\n## Parametrize: one test, many cases\n\n```python\n@pytest.mark.parametrize(\"n, expected\", [\n    (0, \"0\"), (61, \"Z\"), (62, \"10\"), (3843, \"ZZ\"), (3844, \"100\"),\n])\ndef test_known_values(n, expected):\n    assert to_base62(n) == expected\n```\n\nEach row is a separate test with its own pass or fail. This is how you encode the edge cases you listed while thinking aloud: boundaries (61 and 62), zero, the largest value you care about.\n\n## Fixtures: shared setup without copy-paste\n\n```python\n@pytest.fixture\ndef lot():\n    floor = Floor([Spot(\"A1\", SpotSize.MEDIUM), Spot(\"A2\", SpotSize.LARGE)])\n    return ParkingLot([floor], HourlyPricing(300))\n\ndef test_car_gets_medium_spot(lot):\n    t = lot.enter(Vehicle(\"ABC\", VehicleType.CAR), datetime(2025, 1, 1, 9))\n    assert t.spot_id == \"A1\"\n```\n\nA fixture is a function whose return value is injected into any test that names it as a parameter. Use `yield` inside a fixture to run teardown after the test. `conftest.py` holds fixtures shared across files. Scope (`function`, `module`, `session`) controls how often the fixture is rebuilt; default to function scope so tests stay independent.\n\n## Mocking the boundary\n\nUnit tests should not call the real network or clock. Use `unittest.mock` or pytest's `monkeypatch` to replace the dependency at the edge:\n\n```python\ndef test_fee_uses_injected_clock(lot):\n    t = lot.enter(Vehicle(\"ABC\", VehicleType.CAR), datetime(2025, 1, 1, 9))\n    assert lot.exit(t.ticket_id, datetime(2025, 1, 1, 11, 30)) == 900\n```\n\nNotice this needed no mock at all because the clock was passed in. Designing for injection (the D in SOLID) is what makes code testable; mocking is the fallback when you cannot.\n\n## What a good test looks like\n\nOne behaviour per test, named for the behaviour (`test_negative_raises`, not `test_1`). Arrange, act, assert, in that order, visibly. No logic in tests (no loops or ifs); if you need many cases, parametrize. Independent of order and of other tests. Fast enough to run constantly.\n\n## In the interview\n\nWhen you finish a coding solution, say \"I would test this with pytest: a happy path, the boundaries, and the failure case\", and write two or three `assert` lines. If asked how you would test a larger feature, place tests on the pyramid: unit tests for the pricing rule, an integration test for the repository against a test database, one end-to-end test for enter-then-exit. Mention parametrize and fixtures by name; they signal real pytest use rather than theory.",
+    "resources": [
+      {
+        "title": "pytest documentation: Get started",
+        "url": "https://docs.pytest.org/en/stable/getting-started.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "pytest documentation: How to use fixtures",
+        "url": "https://docs.pytest.org/en/stable/how-to/fixtures.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "pytest documentation: How to parametrize",
+        "url": "https://docs.pytest.org/en/stable/how-to/parametrize.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Real Python: Effective Python testing with pytest",
+        "url": "https://realpython.com/pytest-python-testing/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "test-tdd-breaking-tests",
+    "unitId": "testing-debugging",
+    "order": 2,
+    "title": "TDD and writing tests that break things",
+    "summary": "Test-driven development is a rhythm: write a failing test, make it pass, clean up. The deeper skill is choosing tests that would actually catch a bug, which is the same skill the mentor described as 'test with cases that break it'.",
+    "keyPoints": [
+      "Red, green, refactor: a failing test first, the smallest code that passes, then clean up.",
+      "TDD is a design tool: it forces small, injectable units.",
+      "Breaking cases: empty, one, boundaries, duplicates, negatives, huge, malformed, concurrent.",
+      "Test behaviour and contracts, not implementation details.",
+      "Property-based thinking: what must always be true for any input?"
+    ],
+    "body": "## The rhythm\n\nTest-driven development has three steps, repeated in minutes-long cycles.\n\n**Red.** Write a test for the next small piece of behaviour. Run it. It must fail, and it must fail for the right reason (the feature is missing, not a typo in the test). A test you have never seen fail proves nothing.\n\n**Green.** Write the smallest amount of code that makes the test pass. Resist generality; hard-coding is allowed at this step because the next test will force the real logic.\n\n**Refactor.** With the suite green, tidy: remove duplication, rename, extract. The tests guarantee you did not change behaviour.\n\n```python\n# Red\ndef test_empty_cart_total_is_zero():\n    assert Cart().total() == 0\n\n# Green\nclass Cart:\n    def total(self): return 0\n\n# Red again\ndef test_single_item():\n    c = Cart(); c.add(\"apple\", 120)\n    assert c.total() == 120\n\n# Green: now the real logic appears\nclass Cart:\n    def __init__(self): self.items = []\n    def add(self, name, cents): self.items.append((name, cents))\n    def total(self): return sum(c for _, c in self.items)\n```\n\n## Why bother\n\nThree concrete payoffs. You end up with a regression suite for free. You design from the caller's side, which produces small functions with explicit inputs (anything hard to test is a design smell, usually a hidden dependency on a clock, a database or global state). And you always have a known-good state to return to; when something breaks you know it was the last five minutes of work.\n\nTDD is not mandatory everywhere. Exploratory code and throwaway scripts do not need it. But when an interviewer asks \"how do you make sure your code is correct?\", describing this cycle, with an example, is a complete and credible answer.\n\n## Tests that break things\n\nA test suite that only checks the happy path is decoration. The mentor's phrase was \"test with cases that break it\", and there is a checklist for finding them. For any function, ask:\n\n- **Empty**: empty list, empty string, zero, None. Does `average([])` divide by zero?\n- **One**: a single element. Off-by-one errors live here.\n- **Boundaries**: the largest and smallest allowed values, and one past each. If base62 uses 7 characters, test 62^7 - 1 and 62^7.\n- **Duplicates**: repeated values where uniqueness was assumed.\n- **Negatives and signs**: negative numbers, negative durations, dates before the epoch.\n- **Huge**: a million items. Does it finish? Does it blow the recursion limit?\n- **Malformed**: wrong type, bad encoding, trailing whitespace, unicode.\n- **Ordering**: unsorted input where sorted was assumed; reverse order.\n- **Concurrency**: two callers at once. Hard to unit test; at least name the race.\n- **Time**: midnight, month end, leap day, daylight saving, timezone boundaries.\n\n```python\n@pytest.mark.parametrize(\"values\", [[], [5], [5, 5], [-1, 1], [10**9] * 1000])\ndef test_average_never_crashes(values):\n    result = average(values)\n    assert result is None if not values else isinstance(result, float)\n```\n\n## Test the contract, not the implementation\n\nA test that asserts a method was called three times, or that a list has a particular internal order, breaks every time you refactor and catches nothing. Test what the caller can observe: return values, raised exceptions, state visible through the public interface, side effects at the boundary. If you find yourself mocking your own classes to test another of your own classes, the design is probably too coupled.\n\n## Property-based thinking\n\nInstead of listing inputs, state an invariant: decoding the encoding of any integer returns the integer; sorting twice equals sorting once; the total after adding an item is the old total plus the price. Libraries like Hypothesis generate hundreds of random inputs and hunt for a counterexample. Even without the library, phrasing a test as \"for any x, f(g(x)) == x\" finds bugs that chosen examples miss. In an interview, saying \"the property here is round-trip: decode(encode(n)) == n\" is a strong sentence.\n\n## Regression tests\n\nWhen you fix a bug, first write the test that reproduces it, watch it fail, then fix. The bug can never come back silently, and the test documents what went wrong. This is the one TDD habit worth following even if you follow no other.\n\n## In the interview\n\nAfter writing a solution, do not say \"I think that works\". Say \"let me break it\", then run through empty, one, boundary, duplicates and huge aloud, tracing your code on each. Fix what you find without embarrassment; finding your own bug is scored higher than not having one. If asked about your development process, describe red-green-refactor with a two-line example and mention that every bug you fix gets a regression test.",
+    "resources": [
+      {
+        "title": "pytest documentation",
+        "url": "https://docs.pytest.org/en/stable/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Hypothesis documentation (property-based testing)",
+        "url": "https://hypothesis.readthedocs.io/en/latest/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Real Python: Effective Python testing with pytest",
+        "url": "https://realpython.com/pytest-python-testing/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "debugging-method",
+    "unitId": "testing-debugging",
+    "order": 3,
+    "title": "Debugging method: stack traces, bisecting and logging",
+    "summary": "Debugging is a procedure, not a mood. Reproduce, read the trace from the bottom up, form one hypothesis, test it with the cheapest experiment, and narrow by halving. Good logs and a debugger make each step faster.",
+    "keyPoints": [
+      "Reproduce first; a bug you cannot reproduce you cannot fix.",
+      "Read a Python traceback bottom-up: the last line is the error, the frame above it is where.",
+      "One hypothesis at a time; change one thing; observe.",
+      "Bisect: halve the input, the code path, or the commit history (git bisect).",
+      "Log with levels and context; use pdb/breakpoint() instead of scattered prints."
+    ],
+    "body": "## A procedure, not a panic\n\nEvery experienced engineer debugs roughly the same way, whether they say so or not.\n\n1. **Reproduce.** Get the failure to happen on demand, ideally as a failing test. Note exact input, environment and steps. If it is intermittent, note what varies: time, load, order.\n2. **Read the evidence.** The error message, the stack trace, the logs. Most bugs are explained by text you have not read carefully yet.\n3. **Hypothesise.** Form one specific, testable guess: \"the list is empty on the second call\".\n4. **Experiment.** Do the cheapest thing that confirms or refutes it: a print, a breakpoint, a smaller input.\n5. **Narrow.** If the guess was wrong, halve the search space and repeat.\n6. **Fix and prove.** Fix, run the reproducing test, then run the whole suite. Add the regression test.\n7. **Ask why it happened.** A wrong assumption, a missing validation, a misleading name. Fix that too if you can.\n\n## Reading a traceback\n\n```\nTraceback (most recent call last):\n  File \"app.py\", line 42, in <module>\n    main()\n  File \"app.py\", line 30, in main\n    total = checkout(cart)\n  File \"pricing.py\", line 12, in checkout\n    return sum(prices) / len(prices)\nZeroDivisionError: division by zero\n```\n\nRead from the **bottom**. The last line is what went wrong (`ZeroDivisionError`). The frame just above it is where (`pricing.py` line 12). The frames above that are how you got there (`main` called `checkout`). The fix is rarely at the bottom line; `len(prices)` being zero means `cart` was empty, which means the caller or the data is the real question. Walk up until you find the frame where the data first became wrong.\n\nChained exceptions (\"During handling of the above exception, another exception occurred\") show two tracebacks; the first is usually the cause. `raise ... from e` preserves this chain on purpose; use it.\n\n## The debugger\n\n`breakpoint()` on any line drops you into `pdb` when execution reaches it. Commands: `n` (next line), `s` (step into), `c` (continue), `p expr` (print), `pp` (pretty print), `l` (list source), `u`/`d` (move up and down the stack), `q` (quit). Being able to inspect a live frame beats guessing with prints, and `pytest --pdb` opens the debugger at the point a test fails. In an interview, mentioning `breakpoint()` and `pytest --pdb` says you have debugged real code.\n\n## Bisecting\n\nWhen you do not know where the problem is, halve the space.\n\n**Bisect the input.** A 10,000-row file fails; does the first half fail? The second? Four or five halvings get you to the row.\n\n**Bisect the code path.** Comment out or short-circuit half the pipeline. Does the bug survive? Halve again.\n\n**Bisect history.** The suite passed last Tuesday and fails today across 40 commits. `git bisect start`, `git bisect bad HEAD`, `git bisect good <tuesday-sha>`, then test each commit it checks out and mark `good` or `bad`. Six steps instead of forty, and it names the commit. With a test command, `git bisect run pytest -x tests/test_thing.py` does it automatically.\n\n## Logging\n\nPrints are fine for a five-minute investigation and wrong for anything that ships. The `logging` module gives you levels (`DEBUG`, `INFO`, `WARNING`, `ERROR`, `CRITICAL`), timestamps, module names and the ability to turn verbosity up in production without redeploying.\n\n```python\nimport logging\nlog = logging.getLogger(__name__)\n\ndef checkout(cart_id, prices):\n    log.info(\"checkout start cart=%s items=%d\", cart_id, len(prices))\n    if not prices:\n        log.warning(\"empty cart at checkout cart=%s\", cart_id)\n        return 0\n    ...\n```\n\nTwo habits make logs useful. Include **context** (ids, counts, the value that mattered), because a log line saying \"error\" with no identifiers is noise. Log at **boundaries** (request in, external call out, decision made), not every line. In distributed systems add a request id to every line so you can follow one request across services. `log.exception(...)` inside an `except` block records the traceback for you.\n\n## Common root causes to check first\n\nOff-by-one at a boundary. Mutating a default argument (`def f(items=[])`). Shadowing a variable in a loop. Comparing floats with `==`. Timezone-naive datetimes. Mutable shared state between tests. An exception swallowed by a bare `except:`. Stale cache or environment. Checking these before deep investigation saves hours.\n\n## In the interview\n\nIf your code fails a test case live, narrate the procedure: \"Let me read the error: index out of range on line 8. That means `right` reached `len(nums)`. My loop condition is `<=`; it should be `<`.\" Interviewers grade calm, methodical narrowing far higher than a lucky guess. If asked how you debug a production issue, say reproduce, read the logs with the request id, form a hypothesis, bisect, fix with a regression test; then mention `git bisect` and `breakpoint()` as tools you actually use.",
+    "resources": [
+      {
+        "title": "Python tutorial: Errors and exceptions",
+        "url": "https://docs.python.org/3/tutorial/errors.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: pdb, the Python debugger",
+        "url": "https://docs.python.org/3/library/pdb.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python Logging HOWTO",
+        "url": "https://docs.python.org/3/howto/logging.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "git-bisect documentation",
+        "url": "https://git-scm.com/docs/git-bisect",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "comp-processes-threads-async",
+    "unitId": "computing-basics",
+    "order": 1,
+    "title": "Processes, threads, async and the GIL",
+    "summary": "Four ways to do more than one thing at a time, and the Python-specific twist that decides which one to use. Interviewers ask this to check you know what your code is doing when it waits on a network or chews through numbers.",
+    "keyPoints": [
+      "A process has its own memory; threads share memory within a process.",
+      "Concurrency is dealing with many things at once; parallelism is doing many things at once.",
+      "The GIL lets one thread run Python bytecode at a time, so threads do not speed up CPU-bound Python.",
+      "I/O-bound: threads or asyncio. CPU-bound: multiprocessing (or a C extension that releases the GIL).",
+      "Shared state needs locks; prefer queues and immutable messages."
+    ],
+    "body": "## Processes and threads\n\nA **process** is a running program with its own memory space, file handles and at least one thread. Two processes cannot see each other's variables; they communicate by pipes, sockets, files or shared memory you set up explicitly. Crashing one does not crash the other. Starting one costs milliseconds and tens of megabytes.\n\nA **thread** is an execution path inside a process. Threads in the same process share all its memory, so passing data between them is free, and so is corrupting it: two threads incrementing the same counter without a lock will lose updates. Threads are cheap to start and switch between. The operating system schedules both processes and threads across CPU cores.\n\n**Concurrency** means structuring a program to handle many tasks in overlapping time (one cook juggling several pans). **Parallelism** means tasks literally run at the same instant on different cores (several cooks). You can have concurrency without parallelism, which is exactly what Python threads give you.\n\n## The GIL\n\nCPython has a **Global Interpreter Lock**: only one thread executes Python bytecode at a time. The interpreter switches threads every few milliseconds or whenever a thread blocks on I/O. Consequences:\n\n- **CPU-bound** work (parsing, hashing, number crunching in pure Python) does not get faster with threads. Four threads on four cores take as long as one, plus switching overhead.\n- **I/O-bound** work (waiting on the network, disk, a database) does get faster, because a thread waiting on a socket releases the GIL and another thread runs.\n- Libraries written in C (NumPy, many database drivers) often release the GIL during heavy work, so threads can help there.\n\nPython 3.13 added an experimental free-threaded build without the GIL; say you know it exists and that the standard interpreter still has the lock.\n\n## Choosing the tool\n\n```python\n# I/O-bound: threads\nfrom concurrent.futures import ThreadPoolExecutor\nwith ThreadPoolExecutor(max_workers=20) as pool:\n    pages = list(pool.map(fetch_url, urls))\n\n# CPU-bound: processes (each has its own interpreter and GIL)\nfrom concurrent.futures import ProcessPoolExecutor\nwith ProcessPoolExecutor() as pool:\n    results = list(pool.map(hash_file, paths))\n```\n\n**Threads** when you have tens to hundreds of blocking I/O calls and existing synchronous code. **Processes** when the work is CPU-heavy pure Python. **asyncio** when you have thousands of concurrent I/O operations and can use async libraries.\n\n## asyncio in one picture\n\nasyncio runs a single thread with an **event loop**. A coroutine (`async def`) runs until it hits `await` on something that would block (a network read), at which point it hands control back to the loop, which runs another coroutine. No OS threads, no locks for most shared state, and tens of thousands of concurrent connections on one core, which is why chat servers and web crawlers use it.\n\n```python\nimport asyncio\n\nasync def fetch(session, url):\n    async with session.get(url) as resp:\n        return await resp.text()\n\nasync def main(urls):\n    async with aiohttp.ClientSession() as s:\n        return await asyncio.gather(*(fetch(s, u) for u in urls))\n```\n\nThe cost: everything in the call chain must be async; one blocking call (a plain `time.sleep` or synchronous database driver) freezes the entire loop. CPU-heavy work still belongs in a process pool (`loop.run_in_executor`).\n\n## Shared state and races\n\nWhenever two threads or processes touch the same data, ask who else might change it between your read and your write. The classic:\n\n```python\ncounter += 1   # read, add, write: another thread can run between them\n```\n\nFix with a `threading.Lock`, or better, avoid shared mutable state: hand work out through a `queue.Queue`, return results instead of mutating, and keep data immutable. Deadlock (two threads each holding a lock the other wants) is avoided by always acquiring locks in the same order or by holding one lock at a time.\n\n## Vocabulary interviewers expect\n\nContext switch (the OS saving one thread's registers and loading another's), blocking versus non-blocking call, thread pool (reuse a fixed number of threads instead of creating one per task), race condition, deadlock, and the difference between a thread and a coroutine (the OS schedules threads pre-emptively; coroutines yield cooperatively at `await`).\n\n## In the interview\n\nIf asked \"how would you speed this up?\", first classify: CPU-bound or I/O-bound? Then: \"I/O-bound, so a thread pool or asyncio; CPU-bound in pure Python, so multiprocessing because of the GIL.\" If asked about the GIL, define it in one sentence and give the two consequences. If you mention threads anywhere in a design, say what shared state exists and how it is protected, or that there is none because you used a queue.",
+    "resources": [
+      {
+        "title": "Real Python: What is the Python GIL?",
+        "url": "https://realpython.com/python-gil/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: concurrent.futures",
+        "url": "https://docs.python.org/3/library/concurrent.futures.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: asyncio",
+        "url": "https://docs.python.org/3/library/asyncio.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Real Python: Async IO in Python",
+        "url": "https://realpython.com/async-io-python/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "comp-memory-gc",
+    "unitId": "computing-basics",
+    "order": 2,
+    "title": "Memory: stack versus heap, references and garbage collection",
+    "summary": "Knowing where values live explains Python's behaviour: why lists are passed 'by reference', why `is` differs from `==`, what makes a memory leak, and why recursion depth is limited. Interviewers use these to check you understand the machine under the language.",
+    "keyPoints": [
+      "Stack: function frames and local variable slots, freed automatically on return, limited depth.",
+      "Heap: every Python object lives here; variables are references to heap objects.",
+      "CPython frees objects by reference counting, with a cycle collector for reference cycles.",
+      "Mutable default arguments and long-lived caches are the usual leaks.",
+      "sys.getsizeof, tracemalloc and __slots__ are the tools to know."
+    ],
+    "body": "## Two regions of memory\n\nPrograms use two main regions. The **stack** is a last-in, first-out region that grows and shrinks with function calls. Each call pushes a **frame** holding the function's local variables and return address; returning pops it. Allocation is a pointer bump, deallocation is free, and that is why stack memory is fast and automatically reclaimed. It is also limited: the operating system gives each thread a few megabytes, and Python caps recursion at about 1,000 frames by default. A recursive function on a million-element list raises `RecursionError`; the iterative version uses a loop and a heap-allocated list instead.\n\nThe **heap** is the large, unordered region where objects live for as long as something refers to them. Allocation and deallocation cost more, and something has to decide when an object is no longer needed.\n\n## Where Python puts things\n\nIn Python, **every value is an object on the heap**: integers, strings, lists, functions, classes. A variable is a name bound to a reference (a pointer) to an object. The stack frame holds only the reference.\n\n```python\na = [1, 2, 3]\nb = a          # b refers to the same list object\nb.append(4)\nprint(a)       # [1, 2, 3, 4]\n```\n\nThis is why \"pass by reference versus value\" questions have a Python-specific answer: arguments are passed by **object reference**. Mutating the object inside a function is visible to the caller; rebinding the parameter name is not.\n\n```python\ndef f(xs):\n    xs.append(9)      # caller sees this\n    xs = [0]          # caller does not see this\n```\n\n`is` compares identity (same object); `==` compares value. Small integers (-5 to 256) and short strings are cached by CPython, which is why `a is b` can be True for them and False for larger numbers; never rely on it.\n\n## Reference counting\n\nCPython keeps a **reference count** on every object: how many names, container slots and frames point to it. When the count hits zero, the memory is freed immediately. This makes most deallocation deterministic and cheap: a list created inside a function is gone the moment the function returns, unless it was returned or stored.\n\n```python\nimport sys\nx = []\nprint(sys.getrefcount(x))   # 2: x plus the temporary argument\n```\n\nReference counting cannot free **cycles**: two objects that point at each other have count 1 each forever even when nothing else can reach them. The **cyclic garbage collector** (the `gc` module) periodically scans container objects in generations (new objects are checked often, long-lived ones rarely) and frees unreachable cycles. You rarely need to touch it, but you should know it exists and that `gc.collect()` forces a pass.\n\nOther languages differ: Java and Go use tracing garbage collectors exclusively (pauses, no immediate frees); C and C++ have manual memory management (fast, and the source of leaks and use-after-free bugs); Rust uses ownership checked at compile time.\n\n## Memory leaks in a garbage-collected language\n\nLeaks still happen: an object stays reachable when you thought it was gone.\n\n- A **module-level cache** or dictionary that grows forever; cap it (`functools.lru_cache(maxsize=...)`) or use a TTL.\n- A **mutable default argument** `def f(items=[])` shares one list across every call for the life of the program.\n- **Closures and callbacks** registered on a long-lived object (an event loop, a logger) hold references to everything they captured.\n- **Unclosed resources**: files and sockets are released when their object is freed, but relying on that is fragile; use `with`.\n\n`tracemalloc` shows which lines allocated the most memory between two snapshots; it is the first tool to reach for when a process grows.\n\n## Making objects smaller\n\nA plain instance stores attributes in a per-object `__dict__`, roughly 100+ bytes of overhead. `__slots__ = (\"x\", \"y\")` replaces the dict with fixed slots, cutting memory by half or more for millions of small objects. Tuples are smaller than lists; `array` and NumPy arrays store raw numbers instead of boxed Python objects, which is a 5 to 10x saving and the real reason data work uses them.\n\n## In the interview\n\nIf asked about stack versus heap, give the two-sentence version and tie it to recursion depth and object lifetime. If asked why a function modified the caller's list, explain object references and the mutation-versus-rebinding distinction with the two-line example. If asked how Python frees memory, say reference counting plus a cycle collector, and name one way a leak still happens. If a complexity question mentions space, remember that a recursive solution costs O(depth) stack frames even when it allocates nothing.",
+    "resources": [
+      {
+        "title": "Real Python: Memory management in Python",
+        "url": "https://realpython.com/python-memory-management/",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: gc, garbage collector interface",
+        "url": "https://docs.python.org/3/library/gc.html",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Python docs: tracemalloc",
+        "url": "https://docs.python.org/3/library/tracemalloc.html",
+        "type": "article",
+        "free": true
+      }
+    ]
+  },
+  {
+    "id": "comp-networking-http-db-indexes",
+    "unitId": "computing-basics",
+    "order": 3,
+    "title": "Networking basics: HTTP, DNS, TLS, and how databases use indexes",
+    "summary": "What happens when a browser loads a page, step by step, and what happens inside the database when your query runs. Both are 'explain this to me' questions that reveal whether you understand the systems you build on.",
+    "keyPoints": [
+      "DNS turns a name into an IP; TCP gives an ordered, reliable byte stream; TLS encrypts it; HTTP is the request-response protocol on top.",
+      "HTTP: methods (GET, POST, PUT, PATCH, DELETE), status classes (2xx, 3xx, 4xx, 5xx), headers, statelessness, cookies.",
+      "A database index is a B-tree keyed on a column: O(log n) lookups instead of a full scan.",
+      "Indexes speed reads and slow writes; composite indexes are used left to right.",
+      "Use EXPLAIN to see whether the planner used your index."
+    ],
+    "body": "## What happens when you load a page\n\nYou type `https://example.com/feed` and press enter.\n\n**DNS.** The browser needs an IP address. It checks its cache, then asks a resolver (your ISP's or a public one), which walks the hierarchy (root servers, `.com` servers, `example.com`'s authoritative server) and returns an address, cached for the record's TTL. Large sites return different addresses by region, which is how they route you to a nearby data centre.\n\n**TCP.** The browser opens a connection with a three-way handshake (SYN, SYN-ACK, ACK). TCP gives you a reliable, ordered byte stream over an unreliable network by numbering segments, acknowledging them and retransmitting losses. UDP skips all that for speed; it is used for DNS itself, video calls and QUIC (HTTP/3).\n\n**TLS.** For `https`, a TLS handshake follows: the server presents a certificate signed by a certificate authority the browser trusts; the two sides agree on keys; from then on everything is encrypted and tamper-evident. TLS gives you confidentiality, integrity and server authentication. It does not hide which host you connected to, and it does not make the application itself secure.\n\n**HTTP.** Now the request goes: `GET /feed HTTP/1.1`, with headers (`Host`, `Accept`, `Cookie`, `Authorization`). The server replies with a status line, headers (`Content-Type`, `Cache-Control`, `Set-Cookie`) and a body. HTTP is **stateless**: each request stands alone, so identity is carried in a cookie or a bearer token on every request. HTTP/1.1 reuses the connection for several requests; HTTP/2 multiplexes many requests over one connection.\n\n## HTTP vocabulary you will be asked about\n\nMethods: `GET` reads and must be safe and idempotent; `POST` creates or triggers; `PUT` replaces (idempotent); `PATCH` partially updates; `DELETE` removes (idempotent). Status classes: `2xx` success (200, 201 Created, 204 No Content), `3xx` redirect (301 permanent, 302 temporary, 304 Not Modified), `4xx` client error (400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404, 429 Too Many Requests), `5xx` server error (500, 502 Bad Gateway, 503 Unavailable). Caching headers (`Cache-Control`, `ETag`) are what make CDNs and browser caches work. REST is the convention of mapping resources to URLs and operations to methods.\n\n## Inside the database: why queries are slow\n\nA table is, physically, pages of rows on disk. `SELECT * FROM urls WHERE code = 'abc123'` with no index means a **full table scan**: read every page, check every row, O(n). At a billion rows that is minutes.\n\nAn **index** is a separate structure, almost always a **B-tree**, keyed on one or more columns, with each entry pointing to the row. A B-tree is a balanced, wide tree (hundreds of keys per node), so a lookup touches three or four pages even for billions of rows: O(log n) with a tiny constant. Range queries (`WHERE created_at > ...`) and `ORDER BY` on the indexed column also benefit because the leaves are sorted and linked.\n\n```sql\nCREATE INDEX idx_urls_code ON urls (code);\nEXPLAIN SELECT long_url FROM urls WHERE code = 'abc123';\n```\n\n`EXPLAIN` shows the plan; \"Index Scan\" means it worked, \"Seq Scan\" means it did not. This is the tool to name when asked how you would speed up a slow query.\n\n## Index trade-offs\n\nEvery index must be updated on every insert, update and delete of the indexed columns, so writes get slower and storage grows. Index the columns you filter and join on, not everything. A **composite index** on `(user_id, created_at)` serves queries that filter on `user_id` alone or on both, but not on `created_at` alone: the leftmost column must be used. A **unique index** also enforces uniqueness (the custom alias in a URL shortener). A **covering index** that includes every column the query needs lets the database skip the table entirely.\n\nIndexes do not help when the query applies a function to the column (`WHERE lower(email) = ...` needs an index on `lower(email)`), when the leading `%` in a `LIKE` pattern defeats the sort order, or when the table is small enough that a scan is cheaper anyway.\n\nPrimary keys are indexed automatically. Foreign keys usually are not; forgetting to index them is the most common cause of a slow join.\n\n## In the interview\n\nFor \"what happens when you type a URL\", walk DNS, TCP, TLS, HTTP in order, one sentence each, then say where caching happens (browser, CDN, server). For \"this query is slow\", say: `EXPLAIN` it, look for a sequential scan, add an index on the filter column, and mention the write cost and the leftmost rule. In a design, whenever you draw a database, name the column you would index and why it matches the access pattern.",
+    "resources": [
+      {
+        "title": "MDN: An overview of HTTP",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Overview",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "MDN: HTTP response status codes",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Status",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "MDN glossary: TLS",
+        "url": "https://developer.mozilla.org/en-US/docs/Glossary/TLS",
+        "type": "article",
+        "free": true
+      },
+      {
+        "title": "Use The Index, Luke: SQL indexing explained",
+        "url": "https://use-the-index-luke.com/",
+        "type": "article",
+        "free": true
+      }
+    ]
+  }
+]

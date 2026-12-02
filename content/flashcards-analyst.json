@@ -1,0 +1,38 @@
+[
+  {
+    "id": "sql-recall-1",
+    "unitId": "sql",
+    "q": "Why can a LEFT JOIN lose rows after a WHERE filter?",
+    "a": "A predicate on the right table can reject unmatched rows because their right-table columns are NULL. Put the predicate in ON when those rows should survive."
+  },
+  {
+    "id": "statistics-probability-recall-1",
+    "unitId": "statistics-probability",
+    "q": "How does quadrupling the sample size change the mean’s standard error?",
+    "a": "It halves the standard error when observations are independent and their variability stays the same."
+  },
+  {
+    "id": "experimentation-ab-recall-1",
+    "unitId": "experimentation-ab",
+    "q": "What is the relative lift from 8% conversion to 9%?",
+    "a": "12.5% relative lift. The absolute change is 1 percentage point."
+  },
+  {
+    "id": "pandas-recall-1",
+    "unitId": "pandas",
+    "q": "What does merge(validate=\"many_to_one\") assert?",
+    "a": "The join keys are unique on the right side. Repeated matching keys on the left are allowed."
+  },
+  {
+    "id": "metrics-product-sense-recall-1",
+    "unitId": "metrics-product-sense",
+    "q": "Why exclude immature cohorts from a day-seven retention denominator?",
+    "a": "Those users have not yet had the opportunity to return during the observation window, so including them biases retention downward."
+  },
+  {
+    "id": "case-studies-storytelling-recall-1",
+    "unitId": "case-studies-storytelling",
+    "q": "How should you summarize a suspected cause supported only by observational data?",
+    "a": "State the association, identify a plausible confounder, and propose a follow-up that could test the explanation."
+  }
+]
