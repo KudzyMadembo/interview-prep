@@ -34,7 +34,7 @@ Without an API key everything works except the AI coach, mocks and AI grading (s
 
 ```bash
 npm run build
-npm start          # serves client/dist and the API on :8787
+API_HOST=127.0.0.1 npm start   # serves the built app and API on this Mac at :8787
 ```
 
 ### Password gate (for a deployed copy)

@@ -41,6 +41,7 @@ if (existsSync(dist)) {
 
 // API_PORT, not PORT: dev-server launchers set PORT for the front end.
 const port = Number(process.env.API_PORT ?? 8787);
-app.listen(port, "0.0.0.0", () => {
+const host = process.env.API_HOST ?? "0.0.0.0";
+app.listen(port, host, () => {
   console.log(`interview-prep server on http://localhost:${port} (auth ${authEnabled ? "on" : "off"}, AI ${process.env.ANTHROPIC_API_KEY ? "on" : "off: set ANTHROPIC_API_KEY in .env"})`);
 });
